@@ -161,7 +161,7 @@ uz:{volSrc:"ERA5-Land model bahosi",gapM:"to'liq tasvir yo'q",charts:"Grafiklar"
  M:["","Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],
  MS:["","Yan","Fev","Mar","Apr","May","Iyn","Iyl","Avg","Sen","Okt","Noy","Dek"],
  info:`<h2>Usul va cheklovlar</h2>
- <h4>Havza</h4>Chorvoq to'g'onidan MERIT Hydro (90 m) bo'yicha ajratilgan suv yig'ish havzasi — 10 004 km². Bu hududga tushgan qor va yomg'ir suvi Chorvoqqa oqadi. Copernicus GLO-30 (30 m) bilan tekshiruv: 9 994,6 km², moslik 99,76%. Xaritadagi chegara chizig'i 30 m DEM bo'yicha, chiqish nuqtasi to'g'on ustida (9 968 km²) — tizmalardan o'tadi. 2016-yanvar, 2016-fevral, 2016-oktabr, 2017-sentabr, 2017-oktabr va 2021-fevral ko'rsatilmaydi: Sentinel-2, Landsat va MODIS birgalikda ham to'liq va izchil bulutsiz tasvir bermadi.
+ <h4>Havza</h4>Chorvoq to'g'onidan MERIT Hydro (90 m) bo'yicha ajratilgan suv yig'ish havzasi — 10 004 km². Bu hududga tushgan qor va yomg'ir suvi Chorvoqqa oqadi. Copernicus GLO-30 (30 m) bilan tekshiruv: 9 994,6 km², moslik 99,76%. Xaritadagi chegara chizig'i 30 m DEM bo'yicha, chiqish nuqtasi to'g'on ustida (9 968 km²) — tizmalardan o'tadi. 2016-yanvar, 2016-fevral, 2016-oktabr, 2017-sentabr, 2017-oktabr va 2021-fevral ko'rsatilmaydi: Sentinel-2, Landsat va MODIS birgalikda ham to'liq va izchil bulutsiz tasvir bermadi. 2020-noyabr ham ko'rsatilmaydi: Sentinel-2 orbitalari ustma-ust tushgan joylarda chiziqlar bor va qor maydoni MODIS'dan 30 foiz punktdan ko'p farq qiladi.
  <h4>Qor</h4>Sentinel-2 (20 m): NDSI &gt; 0,4 va B8 &gt; 0,11, bulutlar s2cloudless + SCL bilan olib tashlangan. Har piksel uchun oy davomidagi qorli kunlar ulushi. Sentinel-2 ko'rmagan joylar avval Landsat 8/9 (30 m, xuddi shu NDSI usuli), keyin NASA MODIS (MOD10A1/MYD10A1, 500 m, har kuni) bilan to'ldirilgan. Sentinel-2 havzaning 50% idan kamini ko'rgan yoki to'ldiruvchidan ±15 foiz punktdan ko'p farq qilsa — butun oy Landsat (bo'shliqlari MODIS), Landsat ham 50% dan kam bo'lsa — MODIS. Har oy ostida manbalar ulushi yozilgan.
  <h4>Erigan qor</h4>Maydon: qor maydonining oldingi oyga nisbatan qisqarishi (km²). Hajm: ECMWF ERA5-Land (≈ 9 km) qayta tahlilining oylik qor erishi (snowmelt) havza bo'yicha, mln m³. Bu model bahosi: tog'da qorni ertaroq eritishi va xatoligi katta bo'lishi mumkin; hajm Chorvoqqa kelgan suv miqdori emas (bug'lanish, yerga singish bor).
  <h4>Yashillik</h4>NDVI = (NIR − Qizil)/(NIR + Qizil): Sentinel-2 oylik median, bo'shliqlar Landsat 8/9, keyin MODIS MOD13Q1 (250 m). O'simlik: NDVI &gt; 0,2 — NDVI chegara usulida tuproq/tosh va o'simlik orasidagi chegara (Sobrino va boshq., 2004). Qor bilan qoplangan piksellar (oy kuzatuvlarining ≥ 50%) yashillikka kirmaydi, shuning uchun qor va yashillik ustma-ust tushmaydi. Ulush va NDVI qiymatlari havzaning qorsiz qismi bo'yicha. Min va max — 1- va 99-persentil (alohida shovqinli piksellarsiz).
@@ -178,7 +178,7 @@ en:{volSrc:"ERA5-Land model estimate",gapM:"no complete image",charts:"Charts",l
  M:["","January","February","March","April","May","June","July","August","September","October","November","December"],
  MS:["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
  info:`<h2>Method and limitations</h2>
- <h4>Catchment</h4>Delineated from the Charvak dam with MERIT Hydro (90 m): 10 004 km². Snow and rain falling here drain into Charvak. Check with Copernicus GLO-30 (30 m): 9 994.6 km², 99.76 % overlap. The outline on the map follows the 30 m DEM with the outlet on the dam (9 968 km²) and runs along the ridges. January, February and October 2016, September and October 2017 and February 2021 are not shown: even Sentinel-2, Landsat and MODIS together gave no complete, consistent cloud-free image.
+ <h4>Catchment</h4>Delineated from the Charvak dam with MERIT Hydro (90 m): 10 004 km². Snow and rain falling here drain into Charvak. Check with Copernicus GLO-30 (30 m): 9 994.6 km², 99.76 % overlap. The outline on the map follows the 30 m DEM with the outlet on the dam (9 968 km²) and runs along the ridges. January, February and October 2016, September and October 2017 and February 2021 are not shown: even Sentinel-2, Landsat and MODIS together gave no complete, consistent cloud-free image. November 2020 is not shown either: Sentinel-2 orbit-overlap stripes, and its snow cover differs from MODIS by more than 30 percentage points.
  <h4>Snow</h4>Sentinel-2 (20 m): NDSI &gt; 0.4 and B8 &gt; 0.11, clouds removed with s2cloudless + SCL; per-pixel share of snow days in the month. Areas Sentinel-2 did not see are filled first with Landsat 8/9 (30 m, same NDSI rule), then with NASA MODIS (MOD10A1/MYD10A1, 500 m, daily). If Sentinel-2 saw < 50 % of the catchment or differs from the filler by more than ±15 percentage points, the whole month uses Landsat (gaps MODIS); if Landsat also saw < 50 %, MODIS. Source shares are shown for every month.
  <h4>Snowmelt</h4>Area: decrease of snow cover versus the previous month (km²). Volume: monthly snowmelt from the ECMWF ERA5-Land reanalysis (≈ 9 km) summed over the catchment, million m³. This is a model estimate: in mountains it may melt snow too early and carries large errors; it is not the inflow to Charvak (evaporation, infiltration).
  <h4>Vegetation</h4>NDVI = (NIR − Red)/(NIR + Red): Sentinel-2 monthly median, gaps Landsat 8/9, then MODIS MOD13Q1 (250 m). Vegetation: NDVI &gt; 0.2 — the soil/rock vs vegetation boundary of the NDVI threshold method (Sobrino et al., 2004). Snow-covered pixels (≥ 50 % of the month's observations) are never counted as vegetation, so snow and vegetation do not overlap. Shares and NDVI values refer to the snow-free part of the catchment. Min and max are the 1st and 99th percentiles (without isolated noisy pixels).
@@ -195,7 +195,7 @@ ru:{volSrc:"оценка модели ERA5-Land",gapM:"нет полного с�
  M:["","Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
  MS:["","Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"],
  info:`<h2>Методика и ограничения</h2>
- <h4>Водосбор</h4>Выделен от плотины Чарвака по MERIT Hydro (90 м): 10 004 км². Снег и дождь, выпавшие здесь, стекают в Чарвак. Проверка по Copernicus GLO-30 (30 м): 9 994,6 км², совпадение 99,76 %. Линия границы на карте — по ЦМР 30 м с замыкающим створом на плотине (9 968 км²), идёт по хребтам. Январь, февраль и октябрь 2016, сентябрь и октябрь 2017 и февраль 2021 не показаны: даже Sentinel-2, Landsat и MODIS вместе не дали полного согласованного безоблачного снимка.
+ <h4>Водосбор</h4>Выделен от плотины Чарвака по MERIT Hydro (90 м): 10 004 км². Снег и дождь, выпавшие здесь, стекают в Чарвак. Проверка по Copernicus GLO-30 (30 м): 9 994,6 км², совпадение 99,76 %. Линия границы на карте — по ЦМР 30 м с замыкающим створом на плотине (9 968 км²), идёт по хребтам. Январь, февраль и октябрь 2016, сентябрь и октябрь 2017 и февраль 2021 не показаны: даже Sentinel-2, Landsat и MODIS вместе не дали полного согласованного безоблачного снимка. Ноябрь 2020 тоже не показан: полосы в зонах перекрытия орбит Sentinel-2, а площадь снега расходится с MODIS более чем на 30 п.п.
  <h4>Снег</h4>Sentinel-2 (20 м): NDSI &gt; 0,4 и B8 &gt; 0,11, облака удалены s2cloudless + SCL; доля снежных дней за месяц в каждом пикселе. Участки, не увиденные Sentinel-2, заполнены сначала Landsat 8/9 (30 м, то же правило NDSI), затем NASA MODIS (MOD10A1/MYD10A1, 500 м, ежедневно). Если Sentinel-2 видел < 50 % водосбора или расходится с заполнителем более чем на ±15 п.п., весь месяц берётся по Landsat (пропуски — MODIS); если и Landsat < 50 % — по MODIS. Доли источников указаны для каждого месяца.
  <h4>Таяние</h4>Площадь: сокращение снежного покрова к прошлому месяцу (км²). Объём: месячное таяние снега по реанализу ECMWF ERA5-Land (≈ 9 км) по водосбору, млн м³. Это модельная оценка: в горах снег может таять раньше, ошибка велика; это не приток в Чарвак (испарение, инфильтрация).
  <h4>Растительность</h4>NDVI = (NIR − Red)/(NIR + Red): месячная медиана Sentinel-2, пропуски — Landsat 8/9, затем MODIS MOD13Q1 (250 м). Растительность: NDVI &gt; 0,2 — граница почва/скалы и растительность в пороговом методе NDVI (Sobrino и др., 2004). Пиксели под снегом (≥ 50 % наблюдений месяца) не считаются растительностью, поэтому снег и растительность не перекрываются. Доли и значения NDVI — по бесснежной части водосбора. Мин. и макс. — 1-й и 99-й процентили (без отдельных шумных пикселей).
@@ -301,7 +301,7 @@ function initGL(H){
   controls.enableZoom=false; controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.ROTATE};
   controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};
   window.MESH=mesh; cv.addEventListener("dblclick",flyTo); cv.addEventListener("contextmenu",e=>e.preventDefault());
-  cv.addEventListener("wheel",e=>{ e.preventDefault(); cancelAnimationFrame(anim); $("pop").style.display="none";
+  cv.addEventListener("wheel",e=>{ e.preventDefault(); cancelAnimationFrame(anim);
     const k=Math.exp(Math.max(-1,Math.min(1,e.deltaY*(e.deltaMode?0.05:0.0015))));
     const P=pick(e.clientX,e.clientY)||controls.target.clone();
     const d=camera.position.distanceTo(P), nd=Math.min(420,Math.max(1.0,d*k)), f=nd/d;
@@ -309,13 +309,13 @@ function initGL(H){
     controls.target.copy(P.clone().add(controls.target.clone().sub(P).multiplyScalar(f))); dirty=true;
   },{passive:false});
   let down=null;
-  cv.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]; $("pop").style.display="none";});
+  cv.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY];});
   cv.addEventListener("pointerup",e=>{ if(down&&e.button===0&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5) showElev(e.clientX,e.clientY); down=null;});
   view("basin",true);
   const rs=()=>{const r=cv.parentElement.getBoundingClientRect(); if(!r.width||!r.height)return; renderer.setSize(r.width,r.height,false); camera.aspect=r.width/r.height; camera.updateProjectionMatrix(); dirty=true;};
   addEventListener("resize",rs); new ResizeObserver(rs).observe(cv.parentElement); rs();
   controls.addEventListener("change",()=>{dirty=true;});
-  (function loop(){requestAnimationFrame(loop); const ch=controls.update(); if(ch||dirty||controls.autoRotate){dirty=false; renderer.render(scene,camera); placeLabels();}})();
+  (function loop(){requestAnimationFrame(loop); const ch=controls.update(); if(ch||dirty||controls.autoRotate){dirty=false; renderer.render(scene,camera); placeLabels(); placePop();}})();
 }
 function terrainGeo(H,st){ const W=META.width_m/1000,Hh=META.height_m/1000,EX=2.0, nx=Math.floor((META.nx-1)/st)+1, ny=Math.floor((META.ny-1)/st)+1;
   const geo=new THREE.PlaneGeometry(W*(nx-1)*st/(META.nx-1),Hh*(ny-1)*st/(META.ny-1),nx-1,ny-1), p=geo.attributes.position, uv=geo.attributes.uv;
@@ -350,14 +350,25 @@ function placeLabels(){
 let ELEV=null,elevLoading=null;
 function loadElev(){ if(elevLoading)return elevLoading; elevLoading=new Promise(res=>{const im=new Image(); im.onload=()=>{const c=document.createElement("canvas"); c.width=im.width; c.height=im.height;
   const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(im,0,0); ELEV={w:im.width,h:im.height,d:g.getImageData(0,0,im.width,im.height).data}; res(ELEV);}; im.src="img/elev.png";}); return elevLoading;}
+let MARK=null, markP=null;
+function marker(P){
+  if(!MARK){ const c=document.createElement("canvas"); c.width=c.height=64; const g=c.getContext("2d");
+    g.fillStyle="rgba(226,181,90,.35)"; g.beginPath(); g.arc(32,32,30,0,7); g.fill();
+    g.fillStyle="#ffcf5a"; g.strokeStyle="#0a0f18"; g.lineWidth=5; g.beginPath(); g.arc(32,32,13,0,7); g.fill(); g.stroke();
+    MARK=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,sizeAttenuation:false}));
+    MARK.scale.set(0.035,0.035,1); MARK.renderOrder=10; scene.add(MARK); }
+  MARK.visible=!!P; if(P){MARK.position.copy(P); markP=P.clone();} else markP=null; dirty=true;
+}
+function placePop(){ const pop=$("pop"); if(!markP||pop.style.display==="none")return; const v=markP.clone().project(camera), r=$("gl").getBoundingClientRect();
+  if(v.z>1){pop.style.visibility="hidden";return;} pop.style.visibility=""; pop.style.left=((v.x+1)/2*r.width)+"px"; pop.style.top=((1-v.y)/2*r.height-8)+"px"; }
 async function showElev(x,y){
-  const P=pick(x,y); if(!P)return; const W=META.width_m/1000,Hh=META.height_m/1000;
+  const P=pick(x,y); if(!P){marker(null); $("pop").style.display="none"; return;} marker(P); const W=META.width_m/1000,Hh=META.height_m/1000;
   const u=(P.x+W/2)/W, v=(P.z+Hh/2)/Hh; if(u<0||u>1||v<0||v>1)return;
   const E=await loadElev(); const c=Math.min(E.w-1,Math.floor(u*E.w)), r=Math.min(E.h-1,Math.floor(v*E.h)), i=(r*E.w+c)*4;
   const h=E.d[i]*256+E.d[i+1]; const [la,lo]=utm2ll(META.x0+u*META.width_m, META.y1-v*META.height_m);
   const rr=$("gl").getBoundingClientRect(), pop=$("pop");
   pop.innerHTML=`<b>${fmt(h)} ${t("elev")}</b> &nbsp;<span style="color:var(--mut)">${la.toFixed(4)}° N, ${lo.toFixed(4)}° E</span>`;
-  pop.style.left=(x-rr.left)+"px"; pop.style.top=(y-rr.top)+"px"; pop.style.display="block";
+  pop.style.display="block"; placePop();
 }
 function utm2ll(E,N){ // WGS84 UTM zone 42N -> lat/lon
   const a=6378137,f=1/298.257223563,k0=0.9996,e2=f*(2-f),ep2=e2/(1-e2),x=E-500000,y=N,M=y/k0;
@@ -458,7 +469,7 @@ function togglePlay(){
   $("play").textContent="❚❚"; if(idx>=months.length-1)go(0);
   playing=setInterval(()=>{ if(idx>=months.length-1){togglePlay();return;} go(idx+1);},900);
 }
-addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return; if(e.key==="ArrowRight")go(idx+1); if(e.key==="ArrowLeft")go(idx-1); if(e.key===" "){e.preventDefault();togglePlay();}});
+addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return; if(e.key==="Escape"){marker(null); $("pop").style.display="none";} if(e.key==="ArrowRight")go(idx+1); if(e.key==="ArrowLeft")go(idx-1); if(e.key===" "){e.preventDefault();togglePlay();}});
 
 /* ---------- charts ---------- */
 let ch1,ch2;
