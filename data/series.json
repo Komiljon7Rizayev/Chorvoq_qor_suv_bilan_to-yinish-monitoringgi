@@ -31,7 +31,11 @@ null
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": null
+"snow_pct": null,
+"s2_km2": 110,
+"melt": 0.3,
+"swe": 3654.2,
+"snowfall": 658.8
 },
 {
 "k": "2016-02",
@@ -54,7 +58,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": null
+"snow_pct": null,
+"s2_km2": 9146,
+"melt": 5.4,
+"swe": 4013.1,
+"snowfall": 160.8
 },
 {
 "k": "2016-03",
@@ -77,7 +85,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": null
+"snow_pct": null,
+"s2_km2": 9450,
+"melt": 489.4,
+"swe": 4230.2,
+"snowfall": 998.9
 },
 {
 "k": "2016-04",
@@ -100,7 +112,11 @@ null,
 "water_date": "2016-04-27",
 "water_png": true,
 "rgb": true,
-"snow_pct": 43.9
+"snow_pct": 43.9,
+"s2_km2": 4362,
+"melt": 2522.9,
+"swe": 4027.0,
+"snowfall": 398.7
 },
 {
 "k": "2016-05",
@@ -123,7 +139,11 @@ null,
 "water_date": "2016-05-07",
 "water_png": true,
 "rgb": true,
-"snow_pct": 33.8
+"snow_pct": 33.8,
+"s2_km2": 3365,
+"melt": 2624.4,
+"swe": 1011.6,
+"snowfall": 223.0
 },
 {
 "k": "2016-06",
@@ -146,7 +166,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": null
+"snow_pct": null,
+"s2_km2": 1208,
+"melt": 152.4,
+"swe": 14.3,
+"snowfall": 2.3
 },
 {
 "k": "2016-07",
@@ -169,7 +193,11 @@ null,
 "water_date": "2016-07-26",
 "water_png": true,
 "rgb": true,
-"snow_pct": 4.1
+"snow_pct": 4.1,
+"s2_km2": 407,
+"melt": 5.0,
+"swe": 0.2,
+"snowfall": 8.7
 },
 {
 "k": "2016-08",
@@ -192,7 +220,11 @@ null,
 "water_date": "2016-08-15",
 "water_png": true,
 "rgb": true,
-"snow_pct": 1.3
+"snow_pct": 1.3,
+"s2_km2": 127,
+"melt": 3.8,
+"swe": 0.1,
+"snowfall": 0.0
 },
 {
 "k": "2016-09",
@@ -215,7 +247,11 @@ null,
 "water_date": "2016-09-04",
 "water_png": true,
 "rgb": true,
-"snow_pct": 0.9
+"snow_pct": 0.9,
+"s2_km2": 86,
+"melt": 11.6,
+"swe": 0.8,
+"snowfall": 29.2
 },
 {
 "k": "2016-10",
@@ -238,7 +274,11 @@ null,
 "water_date": "2016-10-14",
 "water_png": true,
 "rgb": true,
-"snow_pct": 67.3
+"snow_pct": 67.3,
+"s2_km2": 6692,
+"melt": 205.8,
+"swe": 268.2,
+"snowfall": 764.1
 },
 {
 "k": "2016-11",
@@ -261,7 +301,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 92.9
+"snow_pct": 92.9,
+"s2_km2": 9237,
+"melt": 76.2,
+"swe": 989.4,
+"snowfall": 847.2
 },
 {
 "k": "2016-12",
@@ -284,7 +328,11 @@ null,
 "water_date": "2016-12-13",
 "water_png": true,
 "rgb": true,
-"snow_pct": 90.8
+"snow_pct": 90.8,
+"s2_km2": 9026,
+"melt": 8.2,
+"swe": 2470.8,
+"snowfall": 1889.0
 },
 {
 "k": "2017-01",
@@ -307,7 +355,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 98.3
+"snow_pct": 98.3,
+"s2_km2": 9775,
+"melt": 0.0,
+"swe": 3648.3,
+"snowfall": 769.3
 },
 {
 "k": "2017-02",
@@ -330,7 +382,11 @@ null,
 "water_date": "2017-02-21",
 "water_png": true,
 "rgb": true,
-"snow_pct": 98.8
+"snow_pct": 98.8,
+"s2_km2": 9829,
+"melt": 1.8,
+"swe": 5059.9,
+"snowfall": 1699.7
 },
 {
 "k": "2017-03",
@@ -353,7 +409,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 98.6
+"snow_pct": 98.6,
+"s2_km2": 9802,
+"melt": 124.8,
+"swe": 6134.2,
+"snowfall": 810.6
 },
 {
 "k": "2017-04",
@@ -376,7 +436,11 @@ null,
 "water_date": "2017-04-22",
 "water_png": true,
 "rgb": true,
-"snow_pct": 71.5
+"snow_pct": 71.5,
+"s2_km2": 7113,
+"melt": 1720.3,
+"swe": 6671.1,
+"snowfall": 1071.8
 },
 {
 "k": "2017-05",
@@ -399,7 +463,11 @@ null,
 "water_date": "2017-05-12",
 "water_png": true,
 "rgb": true,
-"snow_pct": 44.0
+"snow_pct": 44.0,
+"s2_km2": 4377,
+"melt": 4947.7,
+"swe": 3795.0,
+"snowfall": 149.6
 },
 {
 "k": "2017-06",
@@ -422,7 +490,11 @@ null,
 "water_date": "2017-06-21",
 "water_png": true,
 "rgb": true,
-"snow_pct": 19.4
+"snow_pct": 19.4,
+"s2_km2": 1926,
+"melt": 1235.4,
+"swe": 305.0,
+"snowfall": 3.1
 },
 {
 "k": "2017-07",
@@ -445,7 +517,11 @@ null,
 "water_date": "2017-07-16",
 "water_png": true,
 "rgb": true,
-"snow_pct": 3.4
+"snow_pct": 3.4,
+"s2_km2": 339,
+"melt": 0.0,
+"swe": -0.0,
+"snowfall": 0.0
 },
 {
 "k": "2017-08",
@@ -468,7 +544,11 @@ null,
 "water_date": "2017-08-05",
 "water_png": true,
 "rgb": true,
-"snow_pct": 2.0
+"snow_pct": 2.0,
+"s2_km2": 197,
+"melt": 1.4,
+"swe": 0.1,
+"snowfall": 1.4
 },
 {
 "k": "2017-09",
@@ -491,7 +571,11 @@ null,
 "water_date": "2017-09-09",
 "water_png": true,
 "rgb": true,
-"snow_pct": 3.8
+"snow_pct": 3.8,
+"s2_km2": 382,
+"melt": 49.3,
+"swe": 21.8,
+"snowfall": 355.3
 },
 {
 "k": "2017-10",
@@ -514,7 +598,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 50.5
+"snow_pct": 50.5,
+"s2_km2": 5018,
+"melt": 498.6,
+"swe": 360.8,
+"snowfall": 509.2
 },
 {
 "k": "2017-11",
@@ -537,7 +625,11 @@ null,
 "water_date": "2017-11-08",
 "water_png": true,
 "rgb": true,
-"snow_pct": 40.1
+"snow_pct": 40.1,
+"s2_km2": 3987,
+"melt": 97.4,
+"swe": 372.4,
+"snowfall": 346.4
 },
 {
 "k": "2017-12",
@@ -560,7 +652,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 84.0
+"snow_pct": 84.0,
+"s2_km2": 8352,
+"melt": 0.5,
+"swe": 1064.5,
+"snowfall": 1146.9
 },
 {
 "k": "2018-01",
@@ -583,7 +679,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 90.6
+"snow_pct": 90.6,
+"s2_km2": 9014,
+"melt": 0.0,
+"swe": 2191.7,
+"snowfall": 739.2
 },
 {
 "k": "2018-02",
@@ -606,7 +706,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 96.2
+"snow_pct": 96.2,
+"s2_km2": 9572,
+"melt": 10.8,
+"swe": 2793.2,
+"snowfall": 771.3
 },
 {
 "k": "2018-03",
@@ -629,7 +733,11 @@ null,
 "water_date": "2018-03-23",
 "water_png": true,
 "rgb": true,
-"snow_pct": 88.5
+"snow_pct": 88.5,
+"s2_km2": 8806,
+"melt": 334.1,
+"swe": 4136.1,
+"snowfall": 1441.9
 },
 {
 "k": "2018-04",
@@ -652,7 +760,11 @@ null,
 "water_date": "2018-04-12",
 "water_png": true,
 "rgb": true,
-"snow_pct": 52.6
+"snow_pct": 52.6,
+"s2_km2": 5227,
+"melt": 2395.1,
+"swe": 3683.1,
+"snowfall": 422.1
 },
 {
 "k": "2018-05",
@@ -675,7 +787,11 @@ null,
 "water_date": "2018-05-07",
 "water_png": true,
 "rgb": true,
-"snow_pct": 30.8
+"snow_pct": 30.8,
+"s2_km2": 3063,
+"melt": 2313.0,
+"swe": 1139.8,
+"snowfall": 106.1
 },
 {
 "k": "2018-06",
@@ -698,7 +814,11 @@ null,
 "water_date": "2018-06-21",
 "water_png": true,
 "rgb": true,
-"snow_pct": 14.0
+"snow_pct": 14.0,
+"s2_km2": 1395,
+"melt": 307.1,
+"swe": 42.6,
+"snowfall": 11.6
 },
 {
 "k": "2018-07",
@@ -721,7 +841,11 @@ null,
 "water_date": "2018-07-16",
 "water_png": true,
 "rgb": true,
-"snow_pct": 4.7
+"snow_pct": 4.7,
+"s2_km2": 465,
+"melt": 0.0,
+"swe": 0.0,
+"snowfall": 0.0
 },
 {
 "k": "2018-08",
@@ -744,7 +868,11 @@ null,
 "water_date": "2018-08-15",
 "water_png": true,
 "rgb": true,
-"snow_pct": 1.3
+"snow_pct": 1.3,
+"s2_km2": 132,
+"melt": 0.3,
+"swe": 0.0,
+"snowfall": 0.5
 },
 {
 "k": "2018-09",
@@ -767,7 +895,11 @@ null,
 "water_date": "2018-09-14",
 "water_png": true,
 "rgb": true,
-"snow_pct": 1.9
+"snow_pct": 1.9,
+"s2_km2": 193,
+"melt": 15.1,
+"swe": 0.7,
+"snowfall": 15.1
 },
 {
 "k": "2018-10",
@@ -790,7 +922,11 @@ null,
 "water_date": "2018-10-24",
 "water_png": true,
 "rgb": true,
-"snow_pct": 32.1
+"snow_pct": 32.1,
+"s2_km2": 3195,
+"melt": 263.8,
+"swe": 246.9,
+"snowfall": 663.4
 },
 {
 "k": "2018-11",
@@ -813,7 +949,11 @@ null,
 "water_date": "2018-11-13",
 "water_png": true,
 "rgb": true,
-"snow_pct": 69.2
+"snow_pct": 69.2,
+"s2_km2": 6886,
+"melt": 19.3,
+"swe": 871.6,
+"snowfall": 1562.1
 },
 {
 "k": "2018-12",
@@ -836,7 +976,11 @@ null,
 "water_date": "2018-12-03",
 "water_png": true,
 "rgb": true,
-"snow_pct": 91.1
+"snow_pct": 91.1,
+"s2_km2": 9057,
+"melt": 0.2,
+"swe": 2275.6,
+"snowfall": 775.6
 },
 {
 "k": "2019-01",
@@ -859,7 +1003,11 @@ null,
 "water_date": "2019-01-17",
 "water_png": true,
 "rgb": true,
-"snow_pct": 98.4
+"snow_pct": 98.4,
+"s2_km2": 9783,
+"melt": 0.0,
+"swe": 3254.4,
+"snowfall": 927.8
 },
 {
 "k": "2019-02",
@@ -882,7 +1030,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 97.8
+"snow_pct": 97.8,
+"s2_km2": 9725,
+"melt": 0.1,
+"swe": 3966.9,
+"snowfall": 539.3
 },
 {
 "k": "2019-03",
@@ -905,7 +1057,11 @@ null,
 "water_date": "2019-03-13",
 "water_png": true,
 "rgb": true,
-"snow_pct": 93.1
+"snow_pct": 93.1,
+"s2_km2": 9260,
+"melt": 259.0,
+"swe": 4445.2,
+"snowfall": 555.2
 },
 {
 "k": "2019-04",
@@ -928,7 +1084,11 @@ null,
 "water_date": "2019-04-12",
 "water_png": true,
 "rgb": true,
-"snow_pct": 63.8
+"snow_pct": 63.8,
+"s2_km2": 6342,
+"melt": 2090.6,
+"swe": 3938.4,
+"snowfall": 837.4
 },
 {
 "k": "2019-05",
@@ -951,7 +1111,11 @@ null,
 "water_date": "2019-05-07",
 "water_png": true,
 "rgb": true,
-"snow_pct": 40.6
+"snow_pct": 40.6,
+"s2_km2": 4042,
+"melt": 3223.7,
+"swe": 1592.6,
+"snowfall": 98.1
 },
 {
 "k": "2019-06",
@@ -974,7 +1138,11 @@ null,
 "water_date": "2019-06-16",
 "water_png": true,
 "rgb": true,
-"snow_pct": 18.8
+"snow_pct": 18.8,
+"s2_km2": 1874,
+"melt": 302.6,
+"swe": 36.2,
+"snowfall": 33.0
 },
 {
 "k": "2019-07",
@@ -997,7 +1165,11 @@ null,
 "water_date": "2019-07-16",
 "water_png": true,
 "rgb": true,
-"snow_pct": 6.5
+"snow_pct": 6.5,
+"s2_km2": 647,
+"melt": 0.0,
+"swe": 0.0,
+"snowfall": 0.0
 },
 {
 "k": "2019-08",
@@ -1020,7 +1192,11 @@ null,
 "water_date": "2019-08-10",
 "water_png": true,
 "rgb": true,
-"snow_pct": 1.9
+"snow_pct": 1.9,
+"s2_km2": 190,
+"melt": 2.2,
+"swe": 0.1,
+"snowfall": 2.2
 },
 {
 "k": "2019-09",
@@ -1043,7 +1219,11 @@ null,
 "water_date": "2019-09-19",
 "water_png": true,
 "rgb": true,
-"snow_pct": 13.4
+"snow_pct": 13.4,
+"s2_km2": 1330,
+"melt": 119.2,
+"swe": 7.8,
+"snowfall": 139.3
 },
 {
 "k": "2019-10",
@@ -1066,7 +1246,11 @@ null,
 "water_date": "2019-10-19",
 "water_png": true,
 "rgb": true,
-"snow_pct": 9.5
+"snow_pct": 9.5,
+"s2_km2": 941,
+"melt": 119.2,
+"swe": 10.9,
+"snowfall": 130.8
 },
 {
 "k": "2019-11",
@@ -1089,7 +1273,11 @@ null,
 "water_date": "2019-11-08",
 "water_png": true,
 "rgb": true,
-"snow_pct": 58.9
+"snow_pct": 58.9,
+"s2_km2": 5859,
+"melt": 105.9,
+"swe": 173.9,
+"snowfall": 411.5
 },
 {
 "k": "2019-12",
@@ -1112,7 +1300,11 @@ null,
 "water_date": "2019-12-08",
 "water_png": true,
 "rgb": true,
-"snow_pct": 91.6
+"snow_pct": 91.6,
+"s2_km2": 9106,
+"melt": 4.3,
+"swe": 814.0,
+"snowfall": 1015.9
 },
 {
 "k": "2020-01",
@@ -1135,7 +1327,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 98.4
+"snow_pct": 98.4,
+"s2_km2": 9782,
+"melt": 0.0,
+"swe": 1632.9,
+"snowfall": 597.1
 },
 {
 "k": "2020-02",
@@ -1158,7 +1354,11 @@ null,
 "water_date": "2020-02-16",
 "water_png": true,
 "rgb": true,
-"snow_pct": 98.2
+"snow_pct": 98.2,
+"s2_km2": 9771,
+"melt": 1.6,
+"swe": 2477.9,
+"snowfall": 1136.9
 },
 {
 "k": "2020-03",
@@ -1181,7 +1381,11 @@ null,
 "water_date": "2020-03-22",
 "water_png": true,
 "rgb": true,
-"snow_pct": 82.8
+"snow_pct": 82.8,
+"s2_km2": 8237,
+"melt": 502.7,
+"swe": 3114.1,
+"snowfall": 231.7
 },
 {
 "k": "2020-04",
@@ -1204,7 +1408,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 51.2
+"snow_pct": 51.2,
+"s2_km2": 5096,
+"melt": 2577.1,
+"swe": 2338.7,
+"snowfall": 713.0
 },
 {
 "k": "2020-05",
@@ -1227,7 +1435,11 @@ null,
 "water_date": "2020-05-11",
 "water_png": true,
 "rgb": true,
-"snow_pct": 28.0
+"snow_pct": 28.0,
+"s2_km2": 2787,
+"melt": 1217.4,
+"swe": 292.2,
+"snowfall": 190.0
 },
 {
 "k": "2020-06",
@@ -1250,7 +1462,11 @@ null,
 "water_date": "2020-06-15",
 "water_png": true,
 "rgb": true,
-"snow_pct": 11.0
+"snow_pct": 11.0,
+"s2_km2": 1094,
+"melt": 42.9,
+"swe": 1.8,
+"snowfall": 41.7
 },
 {
 "k": "2020-07",
@@ -1273,7 +1489,11 @@ null,
 "water_date": "2020-07-15",
 "water_png": true,
 "rgb": true,
-"snow_pct": 3.2
+"snow_pct": 3.2,
+"s2_km2": 314,
+"melt": 1.6,
+"swe": 0.0,
+"snowfall": 0.7
 },
 {
 "k": "2020-08",
@@ -1296,7 +1516,11 @@ null,
 "water_date": "2020-08-14",
 "water_png": true,
 "rgb": true,
-"snow_pct": 1.7
+"snow_pct": 1.7,
+"s2_km2": 167,
+"melt": 0.6,
+"swe": 0.0,
+"snowfall": 0.6
 },
 {
 "k": "2020-09",
@@ -1319,7 +1543,11 @@ null,
 "water_date": "2020-09-13",
 "water_png": true,
 "rgb": true,
-"snow_pct": 4.0
+"snow_pct": 4.0,
+"s2_km2": 394,
+"melt": 51.0,
+"swe": 3.8,
+"snowfall": 87.8
 },
 {
 "k": "2020-10",
@@ -1342,7 +1570,11 @@ null,
 "water_date": "2020-10-13",
 "water_png": true,
 "rgb": true,
-"snow_pct": 12.1
+"snow_pct": 12.1,
+"s2_km2": 1208,
+"melt": 107.1,
+"swe": 16.5,
+"snowfall": 102.5
 },
 {
 "k": "2020-11",
@@ -1365,7 +1597,11 @@ null,
 "water_date": "2020-11-07",
 "water_png": true,
 "rgb": true,
-"snow_pct": 18.8
+"snow_pct": 18.8,
+"s2_km2": 1865,
+"melt": 36.4,
+"swe": 312.4,
+"snowfall": 741.3
 },
 {
 "k": "2020-12",
@@ -1388,7 +1624,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 93.9
+"snow_pct": 93.9,
+"s2_km2": 9342,
+"melt": 0.1,
+"swe": 916.5,
+"snowfall": 370.5
 },
 {
 "k": "2021-01",
@@ -1411,7 +1651,11 @@ null,
 "water_date": "2021-01-16",
 "water_png": true,
 "rgb": true,
-"snow_pct": 92.9
+"snow_pct": 92.9,
+"s2_km2": 9242,
+"melt": 0.2,
+"swe": 1258.9,
+"snowfall": 403.8
 },
 {
 "k": "2021-02",
@@ -1434,7 +1678,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 91.7
+"snow_pct": 91.7,
+"s2_km2": 9122,
+"melt": 5.2,
+"swe": 2196.7,
+"snowfall": 1274.0
 },
 {
 "k": "2021-03",
@@ -1457,7 +1705,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 95.0
+"snow_pct": 95.0,
+"s2_km2": 9452,
+"melt": 67.8,
+"swe": 3774.2,
+"snowfall": 1828.3
 },
 {
 "k": "2021-04",
@@ -1480,7 +1732,11 @@ null,
 "water_date": "2021-04-26",
 "water_png": true,
 "rgb": true,
-"snow_pct": 71.5
+"snow_pct": 71.5,
+"s2_km2": 7108,
+"melt": 1065.1,
+"swe": 4766.2,
+"snowfall": 509.5
 },
 {
 "k": "2021-05",
@@ -1503,7 +1759,11 @@ null,
 "water_date": "2021-05-16",
 "water_png": true,
 "rgb": true,
-"snow_pct": 27.1
+"snow_pct": 27.1,
+"s2_km2": 2698,
+"melt": 4132.0,
+"swe": 1519.2,
+"snowfall": 13.6
 },
 {
 "k": "2021-06",
@@ -1526,7 +1786,11 @@ null,
 "water_date": "2021-06-15",
 "water_png": true,
 "rgb": true,
-"snow_pct": 8.1
+"snow_pct": 8.1,
+"s2_km2": 809,
+"melt": 12.1,
+"swe": 0.4,
+"snowfall": 1.5
 },
 {
 "k": "2021-07",
@@ -1549,7 +1813,11 @@ null,
 "water_date": "2021-07-20",
 "water_png": true,
 "rgb": true,
-"snow_pct": 1.7
+"snow_pct": 1.7,
+"s2_km2": 166,
+"melt": 1.5,
+"swe": 0.0,
+"snowfall": 1.5
 },
 {
 "k": "2021-08",
@@ -1572,7 +1840,11 @@ null,
 "water_date": "2021-08-14",
 "water_png": true,
 "rgb": true,
-"snow_pct": 1.1
+"snow_pct": 1.1,
+"s2_km2": 109,
+"melt": 0.2,
+"swe": 0.0,
+"snowfall": 0.3
 },
 {
 "k": "2021-09",
@@ -1595,7 +1867,11 @@ null,
 "water_date": "2021-09-13",
 "water_png": true,
 "rgb": true,
-"snow_pct": 0.9
+"snow_pct": 0.9,
+"s2_km2": 85,
+"melt": 0.7,
+"swe": 0.0,
+"snowfall": 1.1
 },
 {
 "k": "2021-10",
@@ -1618,7 +1894,11 @@ null,
 "water_date": "2021-10-18",
 "water_png": true,
 "rgb": true,
-"snow_pct": 43.0
+"snow_pct": 43.0,
+"s2_km2": 4273,
+"melt": 290.8,
+"swe": 162.2,
+"snowfall": 623.6
 },
 {
 "k": "2021-11",
@@ -1641,7 +1921,11 @@ null,
 "water_date": "2021-11-02",
 "water_png": true,
 "rgb": true,
-"snow_pct": 52.5
+"snow_pct": 52.5,
+"s2_km2": 5222,
+"melt": 66.8,
+"swe": 420.1,
+"snowfall": 430.7
 },
 {
 "k": "2021-12",
@@ -1664,7 +1948,11 @@ null,
 "water_date": "2021-12-17",
 "water_png": true,
 "rgb": true,
-"snow_pct": 79.4
+"snow_pct": 79.4,
+"s2_km2": 7894,
+"melt": 7.9,
+"swe": 844.6,
+"snowfall": 431.6
 },
 {
 "k": "2022-01",
@@ -1687,7 +1975,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 93.1
+"snow_pct": 93.1,
+"s2_km2": 9256,
+"melt": 1.4,
+"swe": 1742.7,
+"snowfall": 1066.2
 },
 {
 "k": "2022-02",
@@ -1710,7 +2002,11 @@ null,
 "water_date": "2022-02-15",
 "water_png": true,
 "rgb": true,
-"snow_pct": 97.0
+"snow_pct": 97.0,
+"s2_km2": 9646,
+"melt": 0.2,
+"swe": 2459.2,
+"snowfall": 464.1
 },
 {
 "k": "2022-03",
@@ -1733,7 +2029,11 @@ null,
 "water_date": "2022-03-02",
 "water_png": true,
 "rgb": true,
-"snow_pct": 93.4
+"snow_pct": 93.4,
+"s2_km2": 9287,
+"melt": 120.0,
+"swe": 4147.0,
+"snowfall": 2721.8
 },
 {
 "k": "2022-04",
@@ -1756,7 +2056,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 64.5
+"snow_pct": 64.5,
+"s2_km2": 6413,
+"melt": 3383.9,
+"swe": 4162.7,
+"snowfall": 101.9
 },
 {
 "k": "2022-05",
@@ -1779,7 +2083,11 @@ null,
 "water_date": "2022-05-16",
 "water_png": false,
 "rgb": true,
-"snow_pct": 25.2
+"snow_pct": 25.2,
+"s2_km2": 2503,
+"melt": 2331.2,
+"swe": 581.0,
+"snowfall": 196.6
 },
 {
 "k": "2022-06",
@@ -1802,7 +2110,11 @@ null,
 "water_date": "2022-06-10",
 "water_png": true,
 "rgb": true,
-"snow_pct": 12.3
+"snow_pct": 12.3,
+"s2_km2": 1222,
+"melt": 19.7,
+"swe": 0.6,
+"snowfall": 2.8
 },
 {
 "k": "2022-07",
@@ -1825,7 +2137,11 @@ null,
 "water_date": "2022-07-15",
 "water_png": true,
 "rgb": true,
-"snow_pct": 3.1
+"snow_pct": 3.1,
+"s2_km2": 312,
+"melt": 0.0,
+"swe": -0.0,
+"snowfall": 0.0
 },
 {
 "k": "2022-08",
@@ -1848,7 +2164,11 @@ null,
 "water_date": "2022-08-14",
 "water_png": true,
 "rgb": true,
-"snow_pct": 1.3
+"snow_pct": 1.3,
+"s2_km2": 134,
+"melt": 0.7,
+"swe": 0.0,
+"snowfall": 0.7
 },
 {
 "k": "2022-09",
@@ -1871,7 +2191,11 @@ null,
 "water_date": "2022-09-13",
 "water_png": true,
 "rgb": true,
-"snow_pct": 0.9
+"snow_pct": 0.9,
+"s2_km2": 93,
+"melt": 1.2,
+"swe": 0.1,
+"snowfall": 1.2
 },
 {
 "k": "2022-10",
@@ -1894,7 +2218,11 @@ null,
 "water_date": "2022-10-13",
 "water_png": true,
 "rgb": true,
-"snow_pct": 21.5
+"snow_pct": 21.5,
+"s2_km2": 2138,
+"melt": 171.4,
+"swe": 112.3,
+"snowfall": 653.1
 },
 {
 "k": "2022-11",
@@ -1917,7 +2245,11 @@ null,
 "water_date": "2022-11-12",
 "water_png": true,
 "rgb": true,
-"snow_pct": 86.8
+"snow_pct": 86.8,
+"s2_km2": 8633,
+"melt": 29.4,
+"swe": 1215.4,
+"snowfall": 1560.5
 },
 {
 "k": "2022-12",
@@ -1940,7 +2272,11 @@ null,
 "water_date": "2022-12-17",
 "water_png": true,
 "rgb": true,
-"snow_pct": 94.6
+"snow_pct": 94.6,
+"s2_km2": 9406,
+"melt": 0.0,
+"swe": 2278.3,
+"snowfall": 381.6
 },
 {
 "k": "2023-01",
@@ -1963,7 +2299,11 @@ null,
 "water_date": "2023-01-26",
 "water_png": true,
 "rgb": true,
-"snow_pct": 97.9
+"snow_pct": 97.9,
+"s2_km2": 9738,
+"melt": 0.1,
+"swe": 3078.8,
+"snowfall": 847.8
 },
 {
 "k": "2023-02",
@@ -1986,7 +2326,11 @@ null,
 "water_date": "2023-02-20",
 "water_png": true,
 "rgb": true,
-"snow_pct": 98.7
+"snow_pct": 98.7,
+"s2_km2": 9817,
+"melt": 0.9,
+"swe": 4096.6,
+"snowfall": 1323.9
 },
 {
 "k": "2023-03",
@@ -2009,7 +2353,11 @@ null,
 "water_date": "2023-03-27",
 "water_png": true,
 "rgb": true,
-"snow_pct": 85.7
+"snow_pct": 85.7,
+"s2_km2": 8521,
+"melt": 489.9,
+"swe": 4873.5,
+"snowfall": 430.1
 },
 {
 "k": "2023-04",
@@ -2032,7 +2380,11 @@ null,
 "water_date": "2023-04-21",
 "water_png": true,
 "rgb": true,
-"snow_pct": 55.6
+"snow_pct": 55.6,
+"s2_km2": 5530,
+"melt": 2369.2,
+"swe": 4188.2,
+"snowfall": 574.6
 },
 {
 "k": "2023-05",
@@ -2055,7 +2407,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 28.2
+"snow_pct": 28.2,
+"s2_km2": 2803,
+"melt": 2808.8,
+"swe": 1149.6,
+"snowfall": 88.3
 },
 {
 "k": "2023-06",
@@ -2078,7 +2434,11 @@ null,
 "water_date": "2023-06-15",
 "water_png": true,
 "rgb": true,
-"snow_pct": 10.0
+"snow_pct": 10.0,
+"s2_km2": 999,
+"melt": 149.3,
+"swe": 15.3,
+"snowfall": 0.0
 },
 {
 "k": "2023-07",
@@ -2101,7 +2461,11 @@ null,
 "water_date": "2023-07-15",
 "water_png": true,
 "rgb": true,
-"snow_pct": 2.4
+"snow_pct": 2.4,
+"s2_km2": 241,
+"melt": 0.1,
+"swe": 0.0,
+"snowfall": 0.1
 },
 {
 "k": "2023-08",
@@ -2124,7 +2488,11 @@ null,
 "water_date": "2023-08-14",
 "water_png": true,
 "rgb": true,
-"snow_pct": 3.5
+"snow_pct": 3.5,
+"s2_km2": 351,
+"melt": 9.9,
+"swe": 0.4,
+"snowfall": 10.9
 },
 {
 "k": "2023-09",
@@ -2147,7 +2515,11 @@ null,
 "water_date": "2023-09-13",
 "water_png": true,
 "rgb": true,
-"snow_pct": 4.0
+"snow_pct": 4.0,
+"s2_km2": 394,
+"melt": 65.4,
+"swe": 4.6,
+"snowfall": 75.4
 },
 {
 "k": "2023-10",
@@ -2170,7 +2542,11 @@ null,
 "water_date": "2023-10-03",
 "water_png": true,
 "rgb": true,
-"snow_pct": 28.2
+"snow_pct": 28.2,
+"s2_km2": 2804,
+"melt": 311.7,
+"swe": 64.5,
+"snowfall": 511.4
 },
 {
 "k": "2023-11",
@@ -2193,7 +2569,11 @@ null,
 "water_date": "2023-11-02",
 "water_png": true,
 "rgb": true,
-"snow_pct": 56.4
+"snow_pct": 56.4,
+"s2_km2": 5605,
+"melt": 133.7,
+"swe": 398.0,
+"snowfall": 541.8
 },
 {
 "k": "2023-12",
@@ -2216,7 +2596,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 90.4
+"snow_pct": 90.4,
+"s2_km2": 8991,
+"melt": 11.4,
+"swe": 1023.6,
+"snowfall": 1023.9
 },
 {
 "k": "2024-01",
@@ -2239,7 +2623,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 95.8
+"snow_pct": 95.8,
+"s2_km2": 9532,
+"melt": 0.4,
+"swe": 2379.3,
+"snowfall": 1397.7
 },
 {
 "k": "2024-02",
@@ -2262,7 +2650,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 98.8
+"snow_pct": 98.8,
+"s2_km2": 9829,
+"melt": 0.1,
+"swe": 3787.6,
+"snowfall": 1183.9
 },
 {
 "k": "2024-03",
@@ -2285,7 +2677,11 @@ null,
 "water_date": "2024-03-31",
 "water_png": true,
 "rgb": true,
-"snow_pct": 93.5
+"snow_pct": 93.5,
+"s2_km2": 9304,
+"melt": 115.4,
+"swe": 4836.8,
+"snowfall": 1072.7
 },
 {
 "k": "2024-04",
@@ -2308,7 +2704,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 71.7
+"snow_pct": 71.7,
+"s2_km2": 7129,
+"melt": 2418.2,
+"swe": 4814.3,
+"snowfall": 438.2
 },
 {
 "k": "2024-05",
@@ -2331,7 +2731,11 @@ null,
 "water_date": "2024-05-30",
 "water_png": true,
 "rgb": true,
-"snow_pct": 29.8
+"snow_pct": 29.8,
+"s2_km2": 2965,
+"melt": 3125.9,
+"swe": 1544.9,
+"snowfall": 116.0
 },
 {
 "k": "2024-06",
@@ -2354,7 +2758,11 @@ null,
 "water_date": "2024-06-14",
 "water_png": true,
 "rgb": true,
-"snow_pct": 15.3
+"snow_pct": 15.3,
+"s2_km2": 1521,
+"melt": 359.3,
+"swe": 48.3,
+"snowfall": 0.1
 },
 {
 "k": "2024-07",
@@ -2377,7 +2785,11 @@ null,
 "water_date": "2024-07-24",
 "water_png": true,
 "rgb": true,
-"snow_pct": 4.8
+"snow_pct": 4.8,
+"s2_km2": 474,
+"melt": 0.0,
+"swe": 0.0,
+"snowfall": 0.0
 },
 {
 "k": "2024-08",
@@ -2400,7 +2812,11 @@ null,
 "water_date": "2024-08-08",
 "water_png": true,
 "rgb": true,
-"snow_pct": 1.8
+"snow_pct": 1.8,
+"s2_km2": 174,
+"melt": 1.5,
+"swe": 0.1,
+"snowfall": 1.7
 },
 {
 "k": "2024-09",
@@ -2423,7 +2839,11 @@ null,
 "water_date": "2024-09-07",
 "water_png": true,
 "rgb": true,
-"snow_pct": 6.4
+"snow_pct": 6.4,
+"s2_km2": 641,
+"melt": 29.5,
+"swe": 1.7,
+"snowfall": 31.6
 },
 {
 "k": "2024-10",
@@ -2446,7 +2866,11 @@ null,
 "water_date": "2024-10-17",
 "water_png": true,
 "rgb": true,
-"snow_pct": 45.9
+"snow_pct": 45.9,
+"s2_km2": 4567,
+"melt": 244.0,
+"swe": 298.7,
+"snowfall": 827.3
 },
 {
 "k": "2024-11",
@@ -2469,7 +2893,11 @@ null,
 "water_date": "2024-11-11",
 "water_png": true,
 "rgb": true,
-"snow_pct": 73.9
+"snow_pct": 73.9,
+"s2_km2": 7353,
+"melt": 78.9,
+"swe": 1196.2,
+"snowfall": 1061.4
 },
 {
 "k": "2024-12",
@@ -2492,7 +2920,11 @@ null,
 "water_date": "2024-12-21",
 "water_png": true,
 "rgb": true,
-"snow_pct": 92.9
+"snow_pct": 92.9,
+"s2_km2": 9239,
+"melt": 0.3,
+"swe": 1786.8,
+"snowfall": 446.1
 },
 {
 "k": "2025-01",
@@ -2515,7 +2947,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 93.0
+"snow_pct": 93.0,
+"s2_km2": 9254,
+"melt": 0.0,
+"swe": 2321.2,
+"snowfall": 516.2
 },
 {
 "k": "2025-02",
@@ -2538,7 +2974,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 88.6
+"snow_pct": 88.6,
+"s2_km2": 8809,
+"melt": 0.7,
+"swe": 2717.2,
+"snowfall": 375.3
 },
 {
 "k": "2025-03",
@@ -2561,7 +3001,11 @@ null,
 "water_date": "2025-03-21",
 "water_png": true,
 "rgb": true,
-"snow_pct": 80.8
+"snow_pct": 80.8,
+"s2_km2": 8033,
+"melt": 143.6,
+"swe": 3427.3,
+"snowfall": 836.0
 },
 {
 "k": "2025-04",
@@ -2584,7 +3028,11 @@ null,
 "water_date": "2025-04-10",
 "water_png": true,
 "rgb": true,
-"snow_pct": 40.3
+"snow_pct": 40.3,
+"s2_km2": 4007,
+"melt": 2913.3,
+"swe": 2620.6,
+"snowfall": 301.9
 },
 {
 "k": "2025-05",
@@ -2607,7 +3055,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 16.8
+"snow_pct": 16.8,
+"s2_km2": 1667,
+"melt": 1113.5,
+"swe": 194.3,
+"snowfall": 26.7
 },
 {
 "k": "2025-06",
@@ -2630,7 +3082,11 @@ null,
 "water_date": "2025-06-14",
 "water_png": true,
 "rgb": true,
-"snow_pct": 5.6
+"snow_pct": 5.6,
+"s2_km2": 559,
+"melt": 1.0,
+"swe": 0.0,
+"snowfall": 0.2
 },
 {
 "k": "2025-07",
@@ -2653,7 +3109,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 1.6
+"snow_pct": 1.6,
+"s2_km2": 158,
+"melt": 0.5,
+"swe": 0.0,
+"snowfall": 0.4
 },
 {
 "k": "2025-08",
@@ -2676,7 +3136,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 0.7
+"snow_pct": 0.7,
+"s2_km2": 73,
+"melt": 0.1,
+"swe": 0.0,
+"snowfall": 0.1
 },
 {
 "k": "2025-09",
@@ -2699,7 +3163,11 @@ null,
 "water_date": "2025-09-12",
 "water_png": true,
 "rgb": true,
-"snow_pct": 3.3
+"snow_pct": 3.3,
+"s2_km2": 328,
+"melt": 16.5,
+"swe": 0.9,
+"snowfall": 18.2
 },
 {
 "k": "2025-10",
@@ -2722,7 +3190,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 21.0
+"snow_pct": 21.0,
+"s2_km2": 2089,
+"melt": 154.0,
+"swe": 18.1,
+"snowfall": 220.7
 },
 {
 "k": "2025-11",
@@ -2745,7 +3217,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 42.1
+"snow_pct": 42.1,
+"s2_km2": 4188,
+"melt": 146.5,
+"swe": 155.4,
+"snowfall": 187.6
 },
 {
 "k": "2025-12",
@@ -2768,7 +3244,11 @@ null,
 "water_date": null,
 "water_png": false,
 "rgb": true,
-"snow_pct": 69.1
+"snow_pct": 69.1,
+"s2_km2": 6873,
+"melt": 8.0,
+"swe": 1064.1,
+"snowfall": 1759.0
 },
 {
 "k": "2026-01",
@@ -2791,7 +3271,11 @@ null,
 "water_date": "2026-01-05",
 "water_png": true,
 "rgb": true,
-"snow_pct": 95.4
+"snow_pct": 95.4,
+"s2_km2": 9483,
+"melt": 0.0,
+"swe": 2118.9,
+"snowfall": 680.0
 },
 {
 "k": "2026-02",
@@ -2814,7 +3298,11 @@ null,
 "water_date": "2026-02-19",
 "water_png": true,
 "rgb": true,
-"snow_pct": 96.2
+"snow_pct": 96.2,
+"s2_km2": 9570,
+"melt": 22.9,
+"swe": 3541.5,
+"snowfall": 1746.9
 },
 {
 "k": "2026-03",
@@ -2837,7 +3325,11 @@ null,
 "water_date": "2026-03-16",
 "water_png": true,
 "rgb": true,
-"snow_pct": 88.7
+"snow_pct": 88.7,
+"s2_km2": 8822,
+"melt": 265.2,
+"swe": 4984.0,
+"snowfall": 834.8
 },
 {
 "k": "2026-04",
@@ -2860,7 +3352,11 @@ null,
 "water_date": "2026-04-10",
 "water_png": true,
 "rgb": true,
-"snow_pct": 54.4
+"snow_pct": 54.4,
+"s2_km2": 5406,
+"melt": 2950.3,
+"swe": 3885.2,
+"snowfall": 400.1
 },
 {
 "k": "2026-05",
@@ -2883,7 +3379,11 @@ null,
 "water_date": "2026-05-15",
 "water_png": true,
 "rgb": true,
-"snow_pct": 29.8
+"snow_pct": 29.8,
+"s2_km2": 2968,
+"melt": 2542.6,
+"swe": 755.5,
+"snowfall": 90.4
 },
 {
 "k": "2026-06",
@@ -2906,7 +3406,11 @@ null,
 "water_date": "2026-06-16",
 "water_png": true,
 "rgb": true,
-"snow_pct": 12.9
+"snow_pct": 12.9,
+"s2_km2": 1285,
+"melt": 14.3,
+"swe": 0.8,
+"snowfall": 0.2
 },
 {
 "k": "2026-07",
@@ -2929,7 +3433,11 @@ null,
 "water_date": "2026-07-14",
 "water_png": true,
 "rgb": true,
-"snow_pct": 3.9
+"snow_pct": 3.9,
+"s2_km2": 388,
+"melt": 3.4,
+"swe": 0.1,
+"snowfall": 3.3
 },
 {
 "k": "2026-08",
@@ -2952,7 +3460,11 @@ null,
 "water_date": "2026-08-15",
 "water_png": true,
 "rgb": true,
-"snow_pct": 1.1
+"snow_pct": 1.1,
+"s2_km2": 110,
+"melt": 0.0,
+"swe": -0.0,
+"snowfall": 0.0
 },
 {
 "k": "2026-09",
@@ -2975,7 +3487,11 @@ null,
 "water_date": "2026-09-17",
 "water_png": true,
 "rgb": true,
-"snow_pct": 1.7
+"snow_pct": 1.7,
+"s2_km2": 165,
+"melt": 18.2,
+"swe": 1.3,
+"snowfall": 32.6
 },
 {
 "k": "2026-10",
@@ -2998,7 +3514,11 @@ null,
 "water_date": "2026-10-14",
 "water_png": true,
 "rgb": true,
-"snow_pct": 18.7
+"snow_pct": 18.7,
+"s2_km2": 1861,
+"melt": 100.8,
+"swe": 7.4,
+"snowfall": 104.3
 },
 {
 "k": "2026-11",
@@ -3021,7 +3541,11 @@ null,
 "water_date": "2026-11-16",
 "water_png": true,
 "rgb": true,
-"snow_pct": 49.6
+"snow_pct": 49.6,
+"s2_km2": 4932,
+"melt": 175.6,
+"swe": 190.5,
+"snowfall": 536.4
 }
 ],
 "toa_check": {
