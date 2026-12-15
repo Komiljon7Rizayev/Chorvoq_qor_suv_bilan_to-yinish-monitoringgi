@@ -54,6 +54,7 @@ header .sp{flex:1}
 footer{position:absolute;right:20px;bottom:86px;z-index:2;font-size:11px;color:var(--mut);text-align:right;line-height:1.6}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px;z-index:3}
 @media (max-width:900px){#app{grid-template-rows:52px 1fr 420px}.bottom{grid-template-columns:1fr}.kpis{flex-wrap:wrap;left:16px;top:84px}.kpi{min-width:0;flex:1}.legend,footer{display:none}}
+.seg{display:flex;gap:6px;margin-bottom:6px}.seg .btn{font-size:12px;padding:5px 10px}
 </style>
 </head>
 <body>
@@ -77,11 +78,14 @@ footer{position:absolute;right:20px;bottom:86px;z-index:2;font-size:11px;color:v
     <div class="kpi basin"><div class="l">Suv yig'ish havzasi</div><div class="v">10 004<small>km²</small></div><div class="s">qor erib Chorvoqqa oqib keladi</div></div>
   </div>
   <div class="legend">
+    <div class="seg"><button class="btn on" id="mRgb">Haqiqiy rang</button><button class="btn" id="mCls">Qor va suv tasnifi</button></div>
+    <div id="lgRgb"><div style="color:#c5cfdb">Sentinel-2 oylik bulutsiz kompoziti (B4-B3-B2, median)</div></div>
+    <div id="lgCls" style="display:none">
     <div><span class="sw" style="background:#e9f6ff"></span>qor (oy davomida qorli kunlar ulushi)</div>
-    <div><span class="sw" style="background:#3c96ff"></span>Chorvoq suv yuzasi (oyning toza surati)</div>
+    <div><span class="sw" style="background:#3c96ff"></span>Chorvoq suv yuzasi (oyning toza surati)</div></div>
     <div><span class="sw" style="background:#7d8590"></span>bulut / ma'lumot yo'q</div>
     <div><span class="sw" style="background:none;border:2px solid #c9a45c"></span>suv yig'ish havzasi chegarasi</div>
-    <div style="color:#8f9bab;font-size:11.5px;line-height:1.5;margin-top:4px">sichqoncha: chap — aylantirish, o'ng — surish,<br>g'ildirak — yaqinlashish, 2× bosish — o'sha joyga uchish</div>
+    <div style="color:#8f9bab;font-size:11.5px;line-height:1.5;margin-top:4px">g'ildirak — kursor turgan joyga yaqinlashish<br>chap tugma — surish · o'ng tugma yoki Ctrl — aylantirish<br>2× bosish — o'sha joyga uchish</div>
   </div>
   <footer>Copernicus Sentinel-2 (ESA) · NASA MODIS · MERIT Hydro · JRC GSW<br>SMC · Uzcosmos · #UzSpace · GEOTAHLIL</footer>
   <div class="player">
@@ -141,15 +145,17 @@ function initGL(H){
   for(let i=0;i<p.count;i++) p.setZ(i,(H[i]-META.hmin)/1000*EX);
   geo.computeVertexNormals();
   mat=new THREE.ShaderMaterial({uniforms:{
-      base:{value:tex("img/base.jpg")},clip:{value:tex("img/clip.png")},snow:{value:null},water:{value:null},
-      hasSnow:{value:0},hasWater:{value:0},resUV:{value:new THREE.Vector4(...META.res_uv)},
+      base:{value:tex("img/base.jpg")},clip:{value:tex("img/clip.png")},snow:{value:null},water:{value:null},rgb:{value:null},
+      hasRgb:{value:0},mode:{value:0},hasSnow:{value:0},hasWater:{value:0},resUV:{value:new THREE.Vector4(...META.res_uv)},
       light:{value:new THREE.Vector3(-0.5,0.6,0.62).normalize()}},
     vertexShader:`varying vec2 vUv; varying vec3 vN; void main(){vUv=uv; vN=normalize(normal);
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-    fragmentShader:`uniform sampler2D base,clip,snow,water; uniform float hasSnow,hasWater; uniform vec4 resUV; uniform vec3 light;
+    fragmentShader:`uniform sampler2D base,clip,snow,water,rgb; uniform float hasSnow,hasWater,hasRgb,mode; uniform vec4 resUV; uniform vec3 light;
       varying vec2 vUv; varying vec3 vN;
-      void main(){ float cl=texture2D(clip,vUv).r; if(cl<0.5) discard;
+      void main(){ vec3 ck=texture2D(clip,vUv).rgb; float cl=ck.r; if(cl<0.5) discard;
         vec3 c=texture2D(base,vUv).rgb;
+        if(mode<0.5){ if(hasRgb>0.5) c=texture2D(rgb,vUv).rgb; }
+        else{
         if(hasSnow>0.5){ vec3 sn=texture2D(snow,vUv).rgb; float valid=sn.g, inb=sn.b;
           float f=(sn.r*255.0/250.0)/max(valid,0.05);
           c=mix(c,vec3(0.49,0.52,0.56),(1.0-valid)*inb*0.5);
@@ -157,12 +163,25 @@ function initGL(H){
         if(hasWater>0.5){ float vt=1.0-vUv.y; vec2 w=vec2((vUv.x-resUV.x)/resUV.z,(vt-resUV.y)/resUV.w);
           if(w.x>0.0&&w.x<1.0&&w.y>0.0&&w.y<1.0){ float k=floor(texture2D(water,vec2(w.x,1.0-w.y)).r*255.0/80.0+0.5);
             if(k==2.0) c=mix(c,vec3(0.20,0.52,0.95),0.88); else if(k==3.0) c=mix(c,vec3(0.6,0.63,0.67),0.6);} }
-        float l=0.55+0.6*max(dot(normalize(vN),light),0.0);
-        gl_FragColor=vec4(c*l*mix(0.55,1.0,smoothstep(0.5,0.9,cl)),1.0);}`});
+        }
+        float sh=max(dot(normalize(vN),light),0.0);
+        float l=mode<0.5 ? 0.78+0.4*sh : 0.55+0.6*sh;
+        c=c*l*mix(0.45,1.0,smoothstep(0.5,0.9,cl)*(0.6+0.4*ck.b));
+        c=mix(c,vec3(0.85,0.68,0.36),ck.g*0.9);
+        gl_FragColor=vec4(c,1.0);}`});
   const mesh=new THREE.Mesh(geo,mat); mesh.rotation.x=-Math.PI/2; scene.add(mesh);
   camera=new THREE.PerspectiveCamera(42,1,0.1,2000);
-  controls=new THREE.OrbitControls(camera,cv); controls.enableDamping=true; controls.maxPolarAngle=1.4; controls.minDistance=1.5; controls.maxDistance=420; controls.screenSpacePanning=false; controls.zoomSpeed=1.4;
-  window.MESH=mesh; cv.addEventListener("dblclick",flyTo);
+  controls=new THREE.OrbitControls(camera,cv); controls.enableDamping=true; controls.maxPolarAngle=1.45; controls.minDistance=0.3; controls.maxDistance=420; controls.screenSpacePanning=false;
+  controls.enableZoom=false; controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.ROTATE};
+  controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE}; controls.panSpeed=1.0;
+  window.MESH=mesh; cv.addEventListener("dblclick",flyTo); cv.addEventListener("contextmenu",e=>e.preventDefault());
+  cv.addEventListener("wheel",e=>{ e.preventDefault(); cancelAnimationFrame(anim);
+    const k=Math.exp(Math.max(-1,Math.min(1,e.deltaY*(e.deltaMode?0.05:0.0015))));
+    const P=pick(e.clientX,e.clientY)||controls.target.clone();
+    const d=camera.position.distanceTo(P), nd=Math.min(420,Math.max(1.0,d*k)), f=nd/d;
+    camera.position.copy(P.clone().add(camera.position.clone().sub(P).multiplyScalar(f)));
+    controls.target.copy(P.clone().add(controls.target.clone().sub(P).multiplyScalar(f)));
+  },{passive:false});
   view("basin",true);
   const rs=()=>{const r=cv.parentElement.getBoundingClientRect(); renderer.setSize(r.width,r.height,false); camera.aspect=r.width/r.height; camera.updateProjectionMatrix();};
   addEventListener("resize",rs); rs();
@@ -170,10 +189,12 @@ function initGL(H){
 }
 let anim=null;
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+function pick(x,y){
+  const r=$("gl").getBoundingClientRect(); mouse.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);
+  ray.setFromCamera(mouse,camera); const h=ray.intersectObject(window.MESH)[0]; return h?h.point:null;
+}
 function flyTo(e){
-  const r=e.target.getBoundingClientRect(); mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
-  ray.setFromCamera(mouse,camera); const h=ray.intersectObject(window.MESH)[0]; if(!h)return;
-  const t=h.point, d=camera.position.clone().sub(controls.target), dist=Math.max(4,d.length()*0.4);
+  const t=pick(e.clientX,e.clientY); if(!t)return; const d=camera.position.clone().sub(controls.target), dist=Math.max(4,d.length()*0.4);
   animTo(t.clone().add(d.normalize().multiplyScalar(dist)),t);
 }
 function animTo(pos,tgt){
@@ -194,6 +215,9 @@ function view(which,instant){
   (function step(){const k=Math.min(1,(performance.now()-T)/1300),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
     camera.position.lerpVectors(p0,pos,e); controls.target.lerpVectors(t0,tgt,e); if(k<1)anim=requestAnimationFrame(step);})();
 }
+function setMode(v){mat.uniforms.mode.value=v; $("mRgb").classList.toggle("on",!v); $("mCls").classList.toggle("on",!!v);
+  $("lgRgb").style.display=v?"none":""; $("lgCls").style.display=v?"":"none";}
+$("mRgb").onclick=()=>setMode(0); $("mCls").onclick=()=>setMode(1);
 $("vBasin").onclick=()=>view("basin"); $("vRes").onclick=()=>view("res");
 $("vRot").onclick=()=>{controls.autoRotate=!controls.autoRotate; controls.autoRotateSpeed=0.6; $("vRot").classList.toggle("on",controls.autoRotate);};
 $("vInfo").onclick=()=>$("info").style.display="flex";
@@ -201,9 +225,10 @@ $("vInfo").onclick=()=>$("info").style.display="flex";
 /* ---------- month ---------- */
 function go(i){
   idx=Math.max(0,Math.min(months.length-1,i)); const m=months[idx]; $("slider").value=idx;
+  mat.uniforms.rgb.value=m.rgb?tex(`rgb/${m.k}.jpg`):null; mat.uniforms.hasRgb.value=m.rgb?1:0;
   mat.uniforms.snow.value=m.snow_png?tex(`snow/${m.k}.png`,false):null; mat.uniforms.hasSnow.value=m.snow_png?1:0;
   mat.uniforms.water.value=m.water_png?tex(`water/${m.k}.png`,true):null; mat.uniforms.hasWater.value=m.water_png?1:0;
-  for(const d of [1,2]){const n=months[idx+d]; if(n){ if(n.snow_png)tex(`snow/${n.k}.png`); if(n.water_png)tex(`water/${n.k}.png`,true);} }
+  for(const d of [1,2]){const n=months[idx+d]; if(n){ if(n.snow_png)tex(`snow/${n.k}.png`); if(n.rgb)tex(`rgb/${n.k}.jpg`); if(n.water_png)tex(`water/${n.k}.png`,true);} }
   $("mName").textContent=OY[m.m].toUpperCase()+" "+m.y;
   $("mSub").textContent=`Sentinel-2 ${m.lvl==="TOA"?"L1C":"L2A"} · ${m.n??"—"} ta surat`;
   $("sLab").textContent=OY[m.m]+" "+m.y;
