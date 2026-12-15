@@ -81,6 +81,7 @@ footer{position:absolute;right:20px;bottom:86px;z-index:2;font-size:11px;color:v
     <div><span class="sw" style="background:#3c96ff"></span>Chorvoq suv yuzasi (oyning toza surati)</div>
     <div><span class="sw" style="background:#7d8590"></span>bulut / ma'lumot yo'q</div>
     <div><span class="sw" style="background:none;border:2px solid #c9a45c"></span>suv yig'ish havzasi chegarasi</div>
+    <div style="color:#8f9bab;font-size:11.5px;line-height:1.5;margin-top:4px">sichqoncha: chap — aylantirish, o'ng — surish,<br>g'ildirak — yaqinlashish, 2× bosish — o'sha joyga uchish</div>
   </div>
   <footer>Copernicus Sentinel-2 (ESA) · NASA MODIS · MERIT Hydro · JRC GSW<br>SMC · Uzcosmos · #UzSpace · GEOTAHLIL</footer>
   <div class="player">
@@ -102,7 +103,7 @@ footer{position:absolute;right:20px;bottom:86px;z-index:2;font-size:11px;color:v
   <h4>Qor</h4>Sentinel-2, 20 m. Qor: NDSI = (B3 − B11)/(B3 + B11) &gt; 0,4 va NIR (B8) &gt; 0,11. Bulutlar s2cloudless (ehtimol &lt; 40%) va SCL bilan olib tashlangan. Har bir piksel uchun oy davomida bulutsiz kunlarda qor bo'lgan ulush; km² = qorli ulush × havza quruqlik maydoni. 2016–2018 yillar L1C (atmosfera yuqorisi), 2019 dan L2A (yer sirti). 2019 yil ikkala darajada solishtirilgan: farq <span id="toaD">—</span>.
   <h4>Tekshiruv</h4>NASA MODIS (MOD10A1/MYD10A1, 500 m, har kuni) — 2026 yilda qorli oylarda 3–12 foiz punkt ko'proq ko'rsatdi (qo'pol piksel qor chegarasini kengaytiradi), yozda deyarli teng.
   <h4>Suv</h4>Sentinel-2, 10 m: MNDWI = (B3 − B11)/(B3 + B11) &gt; 0 va B8 &lt; 0,15, suv ombori niqobi (JRC GSW) ichida. Har oy uchun 15-sanaga eng yaqin, bulutsiz (≥ 95% ko'rinadi, ≤ 2% bulut) surat; topilmasa ≥ 90% / ≤ 5%. Toza surat bo'lmagan oylar bo'sh qoldirilgan.
-  <h4>Cheklovlar</h4>Maydon o'lchanadi, hajm (m³) emas. Qor qalinligi va suv sathi (m) o'lchanmagan. Suv omborini GES boshqaradi — qor bilan bog'liqlik bor, lekin suv yuzasi faqat qorga bog'liq emas. Bulutli oylarda (ayniqsa qishda) havzaning bir qismi ko'rinmaydi — bunday oylar grafikda bo'sh doira bilan belgilangan. 3D relyef: Copernicus GLO-30 (30 m), 160 m to'rda; balandlik 2× bo'rttirilgan.
+  <h4>Cheklovlar</h4>Kulrang joylar — o'sha oyda bulut yoki surat yo'qligi sababli kuzatilmagan hudud (ayniqsa 2016 yil: Sentinel-2B hali uchirilmagan, suratlar kam). Maydon o'lchanadi, hajm (m³) emas. Qor qalinligi va suv sathi (m) o'lchanmagan. Suv omborini GES boshqaradi — qor bilan bog'liqlik bor, lekin suv yuzasi faqat qorga bog'liq emas. Bulutli oylarda (ayniqsa qishda) havzaning bir qismi ko'rinmaydi — bunday oylar grafikda bo'sh doira bilan belgilangan. 3D relyef: Copernicus GLO-30 (30 m), 160 m to'rda; balandlik 2× bo'rttirilgan.
 </div></div>
 <script>
 const OY=["","Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"];
@@ -140,31 +141,46 @@ function initGL(H){
   for(let i=0;i<p.count;i++) p.setZ(i,(H[i]-META.hmin)/1000*EX);
   geo.computeVertexNormals();
   mat=new THREE.ShaderMaterial({uniforms:{
-      base:{value:tex("img/base.jpg")},snow:{value:null},water:{value:null},
+      base:{value:tex("img/base.jpg")},clip:{value:tex("img/clip.png")},snow:{value:null},water:{value:null},
       hasSnow:{value:0},hasWater:{value:0},resUV:{value:new THREE.Vector4(...META.res_uv)},
       light:{value:new THREE.Vector3(-0.5,0.6,0.62).normalize()}},
     vertexShader:`varying vec2 vUv; varying vec3 vN; void main(){vUv=uv; vN=normalize(normal);
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-    fragmentShader:`uniform sampler2D base,snow,water; uniform float hasSnow,hasWater; uniform vec4 resUV; uniform vec3 light;
+    fragmentShader:`uniform sampler2D base,clip,snow,water; uniform float hasSnow,hasWater; uniform vec4 resUV; uniform vec3 light;
       varying vec2 vUv; varying vec3 vN;
-      void main(){ vec3 c=texture2D(base,vUv).rgb;
-        if(hasSnow>0.5){ float s=texture2D(snow,vUv).r*255.0;
-          if(s>252.0){ c=mix(c,vec3(0.49,0.52,0.56),0.55);}
-          else if(s>0.5){ float f=s/250.0; c=mix(c,vec3(0.92,0.97,1.0),smoothstep(0.08,0.55,f)*0.9);} }
+      void main(){ float cl=texture2D(clip,vUv).r; if(cl<0.5) discard;
+        vec3 c=texture2D(base,vUv).rgb;
+        if(hasSnow>0.5){ vec3 sn=texture2D(snow,vUv).rgb; float valid=sn.g, inb=sn.b;
+          float f=(sn.r*255.0/250.0)/max(valid,0.05);
+          c=mix(c,vec3(0.49,0.52,0.56),(1.0-valid)*inb*0.5);
+          c=mix(c,vec3(0.92,0.97,1.0),smoothstep(0.08,0.55,f)*valid*0.9); }
         if(hasWater>0.5){ float vt=1.0-vUv.y; vec2 w=vec2((vUv.x-resUV.x)/resUV.z,(vt-resUV.y)/resUV.w);
           if(w.x>0.0&&w.x<1.0&&w.y>0.0&&w.y<1.0){ float k=floor(texture2D(water,vec2(w.x,1.0-w.y)).r*255.0/80.0+0.5);
             if(k==2.0) c=mix(c,vec3(0.20,0.52,0.95),0.88); else if(k==3.0) c=mix(c,vec3(0.6,0.63,0.67),0.6);} }
         float l=0.55+0.6*max(dot(normalize(vN),light),0.0);
-        gl_FragColor=vec4(c*l,1.0);}`});
+        gl_FragColor=vec4(c*l*mix(0.55,1.0,smoothstep(0.5,0.9,cl)),1.0);}`});
   const mesh=new THREE.Mesh(geo,mat); mesh.rotation.x=-Math.PI/2; scene.add(mesh);
   camera=new THREE.PerspectiveCamera(42,1,0.1,2000);
-  controls=new THREE.OrbitControls(camera,cv); controls.enableDamping=true; controls.maxPolarAngle=1.35; controls.minDistance=8; controls.maxDistance=420;
+  controls=new THREE.OrbitControls(camera,cv); controls.enableDamping=true; controls.maxPolarAngle=1.4; controls.minDistance=1.5; controls.maxDistance=420; controls.screenSpacePanning=false; controls.zoomSpeed=1.4;
+  window.MESH=mesh; cv.addEventListener("dblclick",flyTo);
   view("basin",true);
   const rs=()=>{const r=cv.parentElement.getBoundingClientRect(); renderer.setSize(r.width,r.height,false); camera.aspect=r.width/r.height; camera.updateProjectionMatrix();};
   addEventListener("resize",rs); rs();
   (function loop(){requestAnimationFrame(loop); controls.update(); renderer.render(scene,camera);})();
 }
 let anim=null;
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+function flyTo(e){
+  const r=e.target.getBoundingClientRect(); mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(mouse,camera); const h=ray.intersectObject(window.MESH)[0]; if(!h)return;
+  const t=h.point, d=camera.position.clone().sub(controls.target), dist=Math.max(4,d.length()*0.4);
+  animTo(t.clone().add(d.normalize().multiplyScalar(dist)),t);
+}
+function animTo(pos,tgt){
+  const p0=camera.position.clone(),t0=controls.target.clone(),T=performance.now(); cancelAnimationFrame(anim);
+  (function step(){const k=Math.min(1,(performance.now()-T)/1100),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    camera.position.lerpVectors(p0,pos,e); controls.target.lerpVectors(t0,tgt,e); if(k<1)anim=requestAnimationFrame(step);})();
+}
 function view(which,instant){
   const W=META.width_m/1000,Hh=META.height_m/1000;
   let tgt,pos;
