@@ -349,7 +349,7 @@ function go(i){
   mat.uniforms.water.value=m.water_png?tex(`water/${m.k}.png`,true):null; mat.uniforms.hasWater.value=m.water_png?1:0;
   for(const d of [1,2]){const n=months[idx+d]; if(n){ if(n.snow_png)tex(`snow/${n.k}.png`); if(n.rgb)tex(`rgb/${n.k}.jpg`); if(n.water_png)tex(`water/${n.k}.png`,true);} }
   const M=t("M"); $("mName").textContent=M[m.m].toUpperCase()+" "+m.y;
-  $("mSub").textContent=(T[L].src[m.src]||"Sentinel-2")+(m.n?` · ${m.n} ${t("scenes")}`:"");
+  $("mSub").textContent=(T[L].src[m.src]||"Sentinel-2")+(m.n&&m.src!=="MODIS"?` · ${m.n} ${t("scenes")}`:"");
   $("sLab").textContent=M[m.m]+" "+m.y;
   // snow
   $("kSnow").innerHTML=m.snow_km2==null?"—":`${fmt(Math.round(m.snow_km2/10)*10)}<small>km²</small>`;
