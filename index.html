@@ -16,7 +16,15 @@
 html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden}
 #app{display:grid;grid-template-rows:56px 1fr auto;height:100vh}
 header{display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--line);background:#0b111b}
-header img{height:42px;margin-right:10px}
+header img{height:42px;display:block}
+.brand{position:relative;margin-right:10px;cursor:pointer;border-radius:8px;padding:2px;transition:background .15s}
+.brand:hover{background:rgba(255,255,255,.06)}
+.soc{position:absolute;top:calc(100% + 8px);left:0;z-index:30;display:none;min-width:230px;background:#0f1724;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.soc.on{display:block}
+.soc a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:#e8eef7;text-decoration:none;font-size:13.5px;font-weight:600}
+.soc a:hover{background:rgba(255,255,255,.07)}
+.soc a small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}
+.soc svg{width:24px;height:24px;flex:none}
 header h1{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header h1 span{color:var(--mut);font-weight:500;margin-left:8px;font-size:12.5px}
 header .sp{flex:1}
@@ -100,7 +108,11 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 <body>
 <div id="app">
 <header>
-  <img src="img/logo.png" alt="GEOTAHLIL">
+  <div class="brand" id="brand" title="GEOTAHLIL"><img src="img/logo.png" alt="GEOTAHLIL">
+    <div class="soc" id="soc">
+      <a href="https://www.linkedin.com/in/komiljon-rizayev" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#0a66c2"/><path fill="#fff" d="M7 9.5h2.4V17H7zM8.2 6a1.4 1.4 0 110 2.8 1.4 1.4 0 010-2.8zM10.9 9.5h2.3v1h.03c.32-.6 1.1-1.25 2.27-1.25 2.43 0 2.88 1.6 2.88 3.68V17H16v-3.6c0-.86-.02-1.97-1.2-1.97-1.2 0-1.38.94-1.38 1.9V17h-2.4z"/></svg><span>LinkedIn<small>Komiljon Rizayev</small></span></a>
+      <a href="https://www.instagram.com/geotahlil.uz/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><defs><linearGradient id="igG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#igG)"/><rect x="5.5" y="5.5" width="13" height="13" rx="4" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="15.9" cy="8.1" r="1" fill="#fff"/></svg><span>Instagram<small>@geotahlil.uz</small></span></a>
+    </div></div>
   <h1><b data-t="title"></b><span>2016–2026 · Sentinel-2 · Landsat · MODIS</span></h1>
   <div class="sp"></div>
   <select id="fYear"></select>
@@ -218,6 +230,8 @@ async function main(){
   HGT=heights; initGL(heights); initCharts(); initFilters(); applyLang();
   const sl=$("slider"); sl.max=months.length-1; sl.oninput=()=>{dragging=true; go(+sl.value);}; sl.onchange=()=>{dragging=false; go(+sl.value);};
   $("play").onclick=togglePlay;
+  $("brand").onclick=e=>{ if(e.target.closest("a"))return; e.stopPropagation(); $("soc").classList.toggle("on"); };
+  document.addEventListener("click",e=>{ if(!e.target.closest("#brand")) $("soc").classList.remove("on"); });
   setMode(1);   // opens in "Snow and water" with vegetation on
   go(months.findIndex(m=>m.k==="2026-04"));
   $("load").style.display="none"; setTimeout(gpuCheck,1500);
