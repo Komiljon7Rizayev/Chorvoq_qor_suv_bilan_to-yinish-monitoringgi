@@ -29,8 +29,11 @@ select option{background:#0e1520}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #labels{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .lb{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:12px;font-weight:700;letter-spacing:.4px;color:#fff;
-  text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000}
-.lb.peak::before{content:"▲ ";color:var(--gold)}
+  text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000;padding-bottom:16px}
+.lb::after{content:"";position:absolute;left:50%;bottom:3px;width:1.5px;height:12px;margin-left:-.75px;background:rgba(255,255,255,.75);box-shadow:0 0 2px #000}
+.lb::before{content:"";position:absolute;left:50%;bottom:0;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#fff;border:1.5px solid #0a0f18;box-sizing:border-box}
+.lb.peak::before{background:var(--gold);width:9px;height:9px;margin-left:-4.5px;border-radius:2px;transform:rotate(45deg);bottom:-1px}
+.lb small{font-weight:600;color:#e2d3ad;margin-left:5px;font-size:11px}
 .lb.ridge{font-style:italic;font-weight:600;color:#f3e6c8}
 .kpis{position:absolute;top:14px;right:14px;display:flex;gap:10px;z-index:2}
 .kpi{--c:#fff;position:relative;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 14%,rgba(14,20,30,.9)) 0%,rgba(12,18,28,.9) 55%);
@@ -248,7 +251,7 @@ function fillFilters(){
 /* ---------- 3D ---------- */
 let renderer,scene,camera,controls,mat,texCache={},dirty=true;
 const loader=new THREE.TextureLoader();
-const KEEP=new Set(["img/base.jpg","img/clip.png","img/ridges.png"]), LRU=[];
+const KEEP=new Set(["img/base.jpg?v=3","img/clip.png?v=3","img/ridges.png?v=3"]), LRU=[];
 function tex(url,nearest){
   if(texCache[url]){const i=LRU.indexOf(url); if(i>=0){LRU.splice(i,1); LRU.push(url);} return texCache[url];}
   const tx=loader.load(url,()=>{tx.needsUpdate=true; tx.$ok=true; dirty=true; (tx.$cb||[]).forEach(f=>f()); tx.$cb=null;});
@@ -264,9 +267,10 @@ function initGL(H){
   const W=META.width_m/1000,Hh=META.height_m/1000,EX=2.0;
   const geo=terrainGeo(H,1);
   mat=new THREE.ShaderMaterial({uniforms:{
-      base:{value:tex("img/base.jpg")},clip:{value:tex("img/clip.png")},ridge:{value:tex("img/ridges.png")},snow:{value:null},water:{value:null},rgb:{value:null},
+      base:{value:tex("img/base.jpg?v=3")},clip:{value:tex("img/clip.png?v=3")},ridge:{value:tex("img/ridges.png?v=3")},snow:{value:null},water:{value:null},rgb:{value:null},
       hasRgb:{value:0},mode:{value:0},veg:{value:null},hasVeg:{value:0},showSnow:{value:1},showWater:{value:1},showVeg:{value:0},hasSnow:{value:0},hasWater:{value:0},resUV:{value:new THREE.Vector4(...META.res_uv)},
       light:{value:new THREE.Vector3(-0.5,0.6,0.62).normalize()}},
+    extensions:{derivatives:true},
     vertexShader:`varying vec2 vUv; varying vec3 vN; void main(){vUv=uv; vN=normalize(normal);
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
     fragmentShader:`uniform sampler2D base,clip,snow,water,rgb,veg,ridge; uniform float hasSnow,hasWater,hasRgb,hasVeg,mode,showSnow,showWater,showVeg; uniform vec4 resUV; uniform vec3 light;
@@ -292,8 +296,16 @@ function initGL(H){
         float sh=max(dot(normalize(vN),light),0.0);
         float l=mode<0.5 ? 0.78+0.4*sh : 0.55+0.6*sh;
         c=c*l*mix(0.3,1.0,smoothstep(0.5,0.9,cl)*(0.35+0.65*ck.b));
-        c=mix(c,vec3(1.0,0.91,0.69),texture2D(ridge,vUv).r*0.9*(0.35+0.65*ck.b));
-        c=mix(c,vec3(1.0,0.78,0.36),clamp(ck.g*1.3,0.0,1.0));
+        float rd=texture2D(ridge,vUv).r*25.5, tpp=max(fwidth(vUv.x*2195.0),1e-3), rpx=rd/tpp;    // distance to crest in screen pixels
+        float rin=step(rd,25.0)*(0.45+0.55*ck.b);
+        c=mix(c,vec3(0.10,0.08,0.05),(1.0-smoothstep(1.6,2.8,rpx))*rin*0.55);          // dark halo (readable on snow)
+        c=mix(c,vec3(1.0,0.86,0.50),(1.0-smoothstep(0.7,1.5,rpx))*rin);
+        // catchment outline: constant ~3 px on screen at any zoom (screen-space derivative of the basin mask)
+        float fw=max(fwidth(ck.b),1e-4), ln=1.0-smoothstep(2.0*fw,3.4*fw,abs(ck.b-0.5));
+        float far=clamp(fw*1.6-0.3,0.0,1.0);
+        float halo=1.0-smoothstep(3.2*fw,5.2*fw,abs(ck.b-0.5));
+        c=mix(c,vec3(0.08,0.06,0.03),halo*0.5*(1.0-far));
+        c=mix(c,vec3(1.0,0.72,0.25),max(ln,clamp(ck.g*1.3,0.0,1.0)*far));
         gl_FragColor=vec4(c,1.0);}`});
   const mesh=new THREE.Mesh(geo,mat); mesh.rotation.x=-Math.PI/2; scene.add(mesh);
   camera=new THREE.PerspectiveCamera(42,1,0.1,2000);
@@ -338,12 +350,12 @@ function addRidges(){
 /* labels (OpenStreetMap ridge / peak names) */
 let lbEls=[];
 function buildLabels(){
-  const box=$("labels"); box.innerHTML=""; lbEls=LBL.map(l=>{const d=document.createElement("div"); d.className="lb "+l.kind; d.textContent=l[L]; box.appendChild(d); return [d,new THREE.Vector3(l.x,l.y+0.6,l.z)];});
+  const box=$("labels"); box.innerHTML=""; lbEls=LBL.map(l=>{const d=document.createElement("div"); d.className="lb "+l.kind; d.innerHTML=l[L]+(l.kind==="peak"?`<small>${fmt(l.h)} m</small>`:""); box.appendChild(d); return [d,new THREE.Vector3(l.x,hAt(l.x,l.z)+0.02,l.z)];});
 }
 function placeLabels(){
   if(!lbEls.length)return; const r=$("gl").getBoundingClientRect(), dist=camera.position.distanceTo(controls.target);
   for(const [d,p] of lbEls){ const v=p.clone().project(camera);
-    if(v.z>1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05||camera.position.distanceTo(p)>Math.max(60,dist*2.2)){d.style.display="none";continue;}
+    if(v.z>1||Math.abs(v.x)>1.02||Math.abs(v.y)>1.02||camera.position.distanceTo(p)>Math.max(150,dist*3)){d.style.display="none";continue;}
     d.style.display=""; d.style.left=((v.x+1)/2*r.width)+"px"; d.style.top=((1-v.y)/2*r.height)+"px";}
 }
 /* elevation read-out: GLO-30 at 80 m packed in img/elev.png (hi, lo bytes) */
