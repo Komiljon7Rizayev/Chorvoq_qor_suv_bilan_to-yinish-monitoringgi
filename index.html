@@ -103,9 +103,22 @@ select option{background:#0e1520}
 #info .x{float:right}
 footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:var(--mut);text-align:right;line-height:1.6}
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px;z-index:3}
-@media (max-width:1100px){header h1 .sub{display:none}}
-@media (max-width:900px){#app{grid-template-rows:auto 1fr auto}.bottom{height:400px}header{flex-wrap:wrap;padding:8px 12px}.bottom{grid-template-columns:1fr}
-  .kpis{flex-wrap:wrap;left:12px;top:72px}.kpi{min-width:0;flex:1}.legend,footer,#labels{display:none}}
+#app{grid-template-columns:minmax(0,1fr)}
+/* medium screens: subtitle under the name; cards shrink to stay right of the month title */
+@media (max-width:1560px){header h1{flex-direction:column;align-items:flex-start;gap:1px;line-height:1.15}header h1 .sub{border:0;padding:0;font-size:11.5px}}
+@media (max-width:1400px) and (min-width:1101px){.kpis{right:12px;gap:8px}.kpi{width:calc((100vw - 420px)/4);padding:10px 12px}.kpi .v{font-size:24px}.kpi .s{font-size:11.5px}.kpi .s em{font-size:10.5px}}
+@media (max-width:1100px) and (min-width:901px){header h1 .sub{display:none}.kpis{display:grid;grid-template-columns:1fr 1fr;width:400px;right:12px;gap:8px}.kpi{width:auto;padding:9px 11px}.kpi .v{font-size:22px}.kpi .s{font-size:11px}}
+@media (max-width:900px){#app{grid-template-rows:auto 1fr auto}
+  header{flex-wrap:wrap;padding:8px 10px;gap:6px}header img{height:34px}header h1{flex:1 1 auto;min-width:0}header h1 .pn{font-size:16px}
+  header .sp,.vsep{display:none}select,.btn{padding:6px 8px;font-size:12px}
+  .mon{left:12px;top:10px}.mon .m{font-size:28px}.mon .y{font-size:11.5px;margin-top:4px}
+  .kpis{top:62px;left:10px;right:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{width:auto;min-width:0;padding:8px 10px 9px;border-radius:12px}.kpi .l{font-size:10.5px}.kpi .ic{width:22px;height:22px}
+  .kpi .v{font-size:21px;margin-top:5px}.kpi .v small{font-size:12px}.kpi .s{font-size:11px;margin-top:5px;line-height:1.35}.kpi .s em{font-size:10.5px}.kpi .pb{margin-top:6px}
+  .player{left:10px;right:10px;bottom:10px;padding:7px 10px;gap:10px}.player .lab{min-width:0;font-size:12px}
+  .bottom{height:auto;grid-template-columns:1fr;grid-template-rows:240px 240px;padding:2px 10px 10px}
+  html,body{overflow:auto}#app{height:auto;min-height:100vh}#stage{height:max(78vh,680px)}
+  .legend,footer,#labels{display:none}}
 </style>
 </head>
 <body>
@@ -169,9 +182,9 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 <script>
 const T={
 uz:{gapMsg:"Sun'iy yo'ldosh tasviri mavjud emas (bulut yoki chala tasvir)",gapM:"to'liq tasvir yo'q",charts:"Grafiklar",layers:"Qatlamlar",title:"Tog'lardagi qor va Chorvoq suv ombori suv yuzasi monitoringi",basin:"Havza",res:"Chorvoq",rot:"Aylantirish",method:"Usul",
- allY:"Barcha yillar",kSnow:"Tog'dagi qor",kMelt:"Erigan qor",kWater:"Chorvoq suv yuzasi",mRgb:"Haqiqiy rang",mCls:"Qor va suv",mVeg:"Yashillik",kVeg:"Yashillik qoplami",lgVeg:"yashillik (NDVI > 0,2)",avg:"o'rt.",vegT:"yashillik",dsVeg:"yashillik, ming km²",
+ snowSrc:"Qor",tSnow2:"aprel–iyun qori (o'rtacha)",tWater2:"may–sentabr eng katta suv yuzasi",allY:"Barcha yillar",kSnow:"Tog'dagi qor",kMelt:"Erigan qor",kWater:"Chorvoq suv yuzasi",mRgb:"Haqiqiy rang",mCls:"Qor va suv",mVeg:"Yashillik",kVeg:"Yashillik qoplami",lgVeg:"yashillik (NDVI > 0,2)",avg:"o'rt.",vegT:"yashillik",dsVeg:"yashillik, ming km²",
  lgSnow:"qor",lgWater:"suv ombori",lgNo:"ma'lumot yo'q",lgBasin:"suv yig'ish havzasi · 10 004 km²",lgRidge:"tog' tizmasi",ch1:"Qor maydoni va suv yuzasi",
- ch2:"Bahorgi qor → yozgi suv yuzasi",ch2r:"har yil",close:"Yopish",ofBasin:p=>`Havza maydonining ${p}%`,vsPrev:"o'tgan oyga nisbatan",snowGain:"qor yog'di",meltSub:"Qor maydonining o'tgan oyga nisbatan qisqarishi",
+ ch2:"Bahorgi qor → yozgi suv yuzasi",ch2r:"har yil",close:"Yopish",ofBasin:p=>`Havza maydonining ${p}%`,vsPrev:"o'tgan oyga nisbatan",snowGain:v=>`Erish yo'q: qor maydoni o'tgan oyga nisbatan +${v} km² ga oshdi`,meltSub:"Qor maydonining o'tgan oyga nisbatan qisqarishi",
  noData:"Ma'lumot yo'q",noScene:"Toza surat yo'q",scenes:"surat",img:"Surat",wComp:"Oylik kompozit: Sentinel-2 + Landsat",wRadar:"Oylik kompozit: Sentinel-2 + Landsat + Sentinel-1 radar",snowAx:"qor, ming km²",waterAx:"suv, km²",
  dsSnow:"qor, ming km²",dsWater:"suv yuzasi, km²",dsLost:"aprel–iyun qori (o'rtacha), ming km²",dsGain:"may–sentabr eng katta suv yuzasi, km²",snowAx2:"qor, ming km²",snowT:"qor",waterT:"suv",
  elev:"m",
@@ -186,9 +199,9 @@ uz:{gapMsg:"Sun'iy yo'ldosh tasviri mavjud emas (bulut yoki chala tasvir)",gapM:
  <h4>Suv</h4>Sentinel-2 (10 m): MNDWI &gt; 0, oyning 15-sanasiga eng yaqin bulutsiz surat. Bunday surat bo'lmagan oylarda oy davomidagi barcha bulutsiz Sentinel-2 va Landsat 8/9 kuzatuvlarining oylik kompoziti olinadi, bulut qolgan joylar Sentinel-1 radari (VV &lt; −16 dB) bilan to'ldiriladi. Faqat suv yuzasi maydoni o'lchanadi, suv sathi va hajmi emas.
  <h4>Xarita</h4>Haqiqiy rang: Sentinel-2 oylik bulutsiz median kompoziti; bo'shliqlar Landsat 8/9, keyin MODIS bilan. Relyef: Copernicus GLO-30, balandlik 2× bo'rttirilgan. Nomlar: OpenStreetMap.`},
 en:{gapMsg:"No satellite image available (clouds or incomplete image)",gapM:"no complete image",charts:"Charts",layers:"Layers",title:"Mountain snow and Charvak Reservoir water surface monitoring",basin:"Catchment",res:"Reservoir",rot:"Rotate",method:"Method",
- allY:"All years",kSnow:"Mountain snow",kMelt:"Snowmelt",kWater:"Reservoir surface",mRgb:"True colour",mCls:"Snow & water",mVeg:"Greenness",kVeg:"Vegetation cover",lgVeg:"vegetation (NDVI > 0.2)",avg:"mean",vegT:"vegetation",dsVeg:"vegetation, thousand km²",
+ snowSrc:"Snow",tSnow2:"Apr–Jun snow (mean)",tWater2:"May–Sep peak water surface",allY:"All years",kSnow:"Mountain snow",kMelt:"Snowmelt",kWater:"Reservoir surface",mRgb:"True colour",mCls:"Snow & water",mVeg:"Greenness",kVeg:"Vegetation cover",lgVeg:"vegetation (NDVI > 0.2)",avg:"mean",vegT:"vegetation",dsVeg:"vegetation, thousand km²",
  lgSnow:"snow",lgWater:"reservoir",lgNo:"no data",lgBasin:"catchment · 10 004 km²",lgRidge:"mountain range crest",ch1:"Snow cover and water surface",
- ch2:"Spring snow → summer reservoir surface",ch2r:"each year",close:"Close",ofBasin:p=>`${p}% of the catchment area`,vsPrev:"vs previous month",snowGain:"snowfall",meltSub:"Decrease of snow cover versus the previous month",
+ ch2:"Spring snow → summer reservoir surface",ch2r:"each year",close:"Close",ofBasin:p=>`${p}% of the catchment area`,vsPrev:"vs previous month",snowGain:v=>`No melt: snow cover grew by +${v} km² versus the previous month`,meltSub:"Decrease of snow cover versus the previous month",
  noData:"No data",noScene:"No clear image",scenes:"images",img:"Image",wComp:"Monthly composite: Sentinel-2 + Landsat",wRadar:"Monthly composite: Sentinel-2 + Landsat + Sentinel-1 radar",snowAx:"snow, thousand km²",waterAx:"water, km²",
  dsSnow:"snow, thousand km²",dsWater:"water surface, km²",dsLost:"Apr–Jun snow (mean), thousand km²",dsGain:"May–Sep peak water surface, km²",snowAx2:"snow, thousand km²",snowT:"snow",waterT:"water",
  elev:"m",
@@ -203,9 +216,9 @@ en:{gapMsg:"No satellite image available (clouds or incomplete image)",gapM:"no 
  <h4>Water</h4>Sentinel-2 (10 m): MNDWI &gt; 0, clearest image nearest the 15th. In months without such an image, a monthly composite of all clear Sentinel-2 and Landsat 8/9 observations is used; remaining cloud gaps are filled with Sentinel-1 radar (VV &lt; −16 dB). Surface area only, not level or volume.
  <h4>Map</h4>True colour: Sentinel-2 monthly cloud-free median; gaps from Landsat 8/9, then MODIS. Relief: Copernicus GLO-30, 2× vertical exaggeration. Names: OpenStreetMap.`},
 ru:{gapMsg:"Спутниковый снимок недоступен (облачность или неполный снимок)",gapM:"нет полного снимка",charts:"Графики",layers:"Слои",title:"Мониторинг горного снега и водной поверхности Чарвакского водохранилища",basin:"Бассейн",res:"Чарвак",rot:"Вращение",method:"Методика",
- allY:"Все годы",kSnow:"Снег в горах",kMelt:"Таяние снега",kWater:"Площадь Чарвака",mRgb:"Естественные цвета",mCls:"Снег и вода",mVeg:"Зелень",kVeg:"Растительный покров",lgVeg:"растительность (NDVI > 0,2)",avg:"ср.",vegT:"растительность",dsVeg:"растительность, тыс. км²",
+ snowSrc:"Снег",tSnow2:"снег апр–июн (среднее)",tWater2:"макс. водная поверхность май–сен",allY:"Все годы",kSnow:"Снег в горах",kMelt:"Таяние снега",kWater:"Площадь Чарвака",mRgb:"Естественные цвета",mCls:"Снег и вода",mVeg:"Зелень",kVeg:"Растительный покров",lgVeg:"растительность (NDVI > 0,2)",avg:"ср.",vegT:"растительность",dsVeg:"растительность, тыс. км²",
  lgSnow:"снег",lgWater:"водохранилище",lgNo:"нет данных",lgBasin:"водосбор · 10 004 км²",lgRidge:"гребень хребта",ch1:"Площадь снега и водной поверхности",
- ch2:"Весенний снег → летняя площадь Чарвака",ch2r:"по годам",close:"Закрыть",ofBasin:p=>`${p}% площади водосбора`,vsPrev:"к прошлому месяцу",snowGain:"снегопад",meltSub:"Сокращение площади снега к прошлому месяцу",
+ ch2:"Весенний снег → летняя площадь Чарвака",ch2r:"по годам",close:"Закрыть",ofBasin:p=>`${p}% площади водосбора`,vsPrev:"к прошлому месяцу",snowGain:v=>`Таяния нет: площадь снега выросла на +${v} км² к прошлому месяцу`,meltSub:"Сокращение площади снега к прошлому месяцу",
  noData:"Нет данных",noScene:"Нет чистого снимка",scenes:"снимков",img:"Снимок",wComp:"Месячный композит: Sentinel-2 + Landsat",wRadar:"Месячный композит: Sentinel-2 + Landsat + радар Sentinel-1",snowAx:"снег, тыс. км²",waterAx:"вода, км²",
  dsSnow:"снег, тыс. км²",dsWater:"водная поверхность, км²",dsLost:"снег апр–июн (среднее), тыс. км²",dsGain:"макс. водная поверхность май–сен, км²",snowAx2:"снег, тыс. км²",snowT:"снег",waterT:"вода",
  elev:"м",
@@ -222,7 +235,7 @@ ru:{gapMsg:"Спутниковый снимок недоступен (облач
 let L=localStorage.getItem("lang")||"uz"; if(!T[L])L="uz";
 const t=k=>T[L][k];
 const fmt=(v,d=0)=>{ if(v==null) return "—"; const x=v.toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/[  ]/g," ").replace("-","−"); return L==="en"?x.replace(",","."):x; };
-const sgn=(v,d=0)=>v==null?"—":(v>0?"+":v<0?"−":"")+fmt(Math.abs(v),d);
+const sgn=(v,d=0)=>{if(v==null)return"—"; const r=+v.toFixed(d); return (r>0?"+":r<0?"−":"")+fmt(Math.abs(r),d);};
 let S,META,LBL=[],HGT=null,ALL,months,idx=0,playing=null,yearSel="all";
 const $=id=>document.getElementById(id);
 
@@ -459,7 +472,7 @@ function go(i){
   $("fMon").value=m.m;
   clearTimeout(go.t); go.t=setTimeout(()=>setTex(m),dragging?160:0);
   const M=t("M"); $("mName").textContent=M[m.m].toUpperCase()+" "+m.y;
-  const sh=m.share||[100,0,0]; $("mSub").textContent=[["Sentinel-2",sh[0]],["Landsat",sh[1]],["MODIS",sh[2]]].filter(x=>x[1]>=0.5).map(x=>`${x[0]} ${fmt(x[1],0)}%`).join(" · ");
+  const sh=m.share||[100,0,0]; $("mSub").textContent=t("snowSrc")+": "+[["Sentinel-2",sh[0]],["Landsat",sh[1]],["MODIS",sh[2]]].filter(x=>x[1]>=0.5).map(x=>`${x[0]} ${fmt(x[1],0)}%`).join(" · ");
   $("sLab").textContent=M[m.m]+" "+m.y;
   // snow
   $("kSnow").innerHTML=m.snow_km2==null?"—":`${fmt(Math.round(m.snow_km2/10)*10)}<small>km²</small>`;
@@ -468,7 +481,7 @@ function go(i){
   const dS=(pv&&pv.snow_km2!=null&&m.snow_km2!=null)?m.snow_km2-pv.snow_km2:null;
   if(dS==null) $("kMelt").innerHTML="—";
   else $("kMelt").innerHTML=dS<0?`${fmt(Math.round(-dS/10)*10)}<small>km²</small>`:`0<small>km²</small>`;
-  $("kMeltS").innerHTML=(dS!=null&&dS>0?`<span class="warn">+${fmt(Math.round(dS/10)*10)} km² ${t("snowGain")}</span><br>`:"")+(dS==null?t("noData"):t("meltSub"));
+  $("kMeltS").innerHTML=dS==null?t("noData"):dS>0?`<span class="warn">${t("snowGain")(fmt(Math.round(dS/10)*10))}</span>`:t("meltSub");
   // vegetation (NDVI > 0.25)
   const vg=m.veg; $("kVeg").innerHTML=vg?`${fmt(Math.round(vg.km2/10)*10)}<small>km²</small>`:"—"; $("kVegB").style.width=(vg?vg.pct:0)+"%";
   $("kVegS").innerHTML=vg?`${t("ofBasin")(fmt(vg.pct,0))}<em>NDVI: min ${fmt(vg.p01,2)} · max ${fmt(vg.p99,2)} · ${t("avg")} ${fmt(vg.mean,2)}</em>`:t("noData");
@@ -538,7 +551,7 @@ function initCharts(){
       scales:{y:{min:0,title:{display:true,color:"#96e1ff"},grid:{color:"rgba(255,255,255,.06)"}},
               y1:{position:"right",min:35,max:41,ticks:{stepSize:1},title:{display:true,color:"#3c96ff"},grid:{display:false}}},
       plugins:{legend:{labels:{boxWidth:12}},tooltip:{...tipStyle,callbacks:{
-        label:it=>it.datasetIndex===0?` ${t("snowT")}: ${fmt(Math.round(it.raw*100)*10)} km²`:` ${t("waterT")}: ${fmt(it.raw,1)} km²`}}}}});
+        label:it=>it.datasetIndex===0?` ${t("tSnow2")}: ${fmt(Math.round(it.raw*100)*10)} km²`:` ${t("tWater2")}: ${fmt(it.raw,1)} km²`}}}}});
   const pr=(a,b)=>{const p=a.map((v,i)=>[v,b[i]]).filter(q=>q[0]!=null&&q[1]!=null); return [corr(p.map(q=>q[0]),p.map(q=>q[1])),p.length];};
   ch2.$r=pr(sn,wp); ch2.$r2=pr(ml,wp)[0];
 }
