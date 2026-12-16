@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chorvoq GeoMonitor · Tog'lardagi qor va Chorvoq suv ombori suv yuzasi monitoringi</title>
+<title>Yillar kesimida qor va o'simlik qoplami hamda Chorvoq suv ombori yuzasi maydoni dinamikasi · 2016–2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -14,8 +14,8 @@
 --snow:#96e1ff;--melt:#7fe3c4;--water:#3c96ff;--gold:#e2b55a}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden}
-#app{display:grid;grid-template-rows:56px 1fr auto;height:100vh}
-header{display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--line);background:#0b111b}
+#app{display:grid;grid-template-rows:minmax(56px,auto) 1fr auto;height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:4px 18px;border-bottom:1px solid var(--line);background:#0b111b}
 header img{height:42px;display:block}
 .brand{position:relative;margin-right:10px;cursor:pointer;border-radius:8px;padding:2px;transition:background .15s}
 .brand:hover{background:rgba(255,255,255,.06)}
@@ -25,11 +25,9 @@ header img{height:42px;display:block}
 .soc a:hover{background:rgba(255,255,255,.07)}
 .soc a small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}
 .soc svg{width:24px;height:24px;flex:none}
-header h1{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header h1{display:flex;align-items:baseline;gap:12px}
-header h1 .pn{font-size:19px;letter-spacing:.3px}
-header h1 .pn i{font-style:normal;color:#7cc4ff}
-header h1 .sub{color:#c3cdda;font-weight:500;font-size:13.5px;padding-left:12px;border-left:1px solid var(--line)}
+header h1{font-size:20px;font-weight:700;line-height:1.22;letter-spacing:.2px;color:#f2f6fb;min-width:0;flex:1 1 auto;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+header h1 .yr{display:inline-block;margin-left:10px;padding:1px 8px;border-radius:6px;font-size:13px;font-weight:600;color:#7cc4ff;background:rgba(124,196,255,.12);border:1px solid rgba(124,196,255,.3);vertical-align:2px;white-space:nowrap}
 header .sp{flex:1}
 .btn,select{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:7px 11px;font:600 12.5px Inter,sans-serif;cursor:pointer}
 select option{background:#0e1520}
@@ -115,11 +113,12 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 #load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px;z-index:3}
 #app{grid-template-columns:minmax(0,1fr)}
 /* medium screens: subtitle under the name; cards shrink to stay right of the month title */
-@media (max-width:1560px){header h1{flex-direction:column;align-items:flex-start;gap:1px;line-height:1.15}header h1 .sub{border:0;padding:0;font-size:11.5px}}
+@media (max-height:820px) and (min-width:901px){.legend{line-height:1.6;padding:8px 12px}}
+@media (max-width:1560px){header h1{font-size:15.5px;-webkit-line-clamp:3}}
 @media (max-width:1400px) and (min-width:1101px){.kpis{right:12px;gap:8px}.kpi{width:calc((100vw - 420px)/4);padding:10px 12px}.kpi .v{font-size:24px}.kpi .s{font-size:11.5px}.kpi .s em{font-size:10.5px}}
-@media (max-width:1100px) and (min-width:901px){header h1 .sub{display:none}.kpis{display:grid;grid-template-columns:1fr 1fr;width:400px;right:12px;gap:8px}.kpi{width:auto;padding:9px 11px}.kpi .v{font-size:22px}.kpi .s{font-size:11px}}
+@media (max-width:1100px) and (min-width:901px){header h1{font-size:13.5px;-webkit-line-clamp:3}.kpis{display:grid;grid-template-columns:1fr 1fr;width:400px;right:12px;gap:8px}.kpi{width:auto;padding:9px 11px}.kpi .v{font-size:22px}.kpi .s{font-size:11px}}
 @media (max-width:900px){#app{grid-template-rows:auto 1fr auto}
-  header{flex-wrap:wrap;padding:8px 10px;gap:6px}header img{height:34px}header h1{flex:1 1 auto;min-width:0}header h1 .pn{font-size:16px}
+  header{flex-wrap:wrap;padding:8px 10px;gap:6px}header img{height:34px}header h1{flex:1 1 200px;font-size:14px;-webkit-line-clamp:4}header h1 .yr{font-size:11.5px}
   header .sp,.vsep{display:none}select,.btn{padding:6px 8px;font-size:12px}
   .mon{left:12px;top:10px}.mon .m{font-size:28px}.mon .y{font-size:11.5px;margin-top:4px}
   .kpis{top:62px;left:10px;right:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -140,7 +139,7 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
       <a href="https://www.linkedin.com/in/komiljon-rizayev" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#0a66c2"/><path fill="#fff" d="M7 9.5h2.4V17H7zM8.2 6a1.4 1.4 0 110 2.8 1.4 1.4 0 010-2.8zM10.9 9.5h2.3v1h.03c.32-.6 1.1-1.25 2.27-1.25 2.43 0 2.88 1.6 2.88 3.68V17H16v-3.6c0-.86-.02-1.97-1.2-1.97-1.2 0-1.38.94-1.38 1.9V17h-2.4z"/></svg><span>LinkedIn<small>Komiljon Rizayev</small></span></a>
       <a href="https://www.instagram.com/geotahlil.uz/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><defs><linearGradient id="igG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#igG)"/><rect x="5.5" y="5.5" width="13" height="13" rx="4" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="15.9" cy="8.1" r="1" fill="#fff"/></svg><span>Instagram<small>@geotahlil.uz</small></span></a>
     </div></div>
-  <h1><b class="pn">Chorvoq <i>GeoMonitor</i></b><span class="sub"><span data-t="title"></span> · 2016–2026</span></h1>
+  <h1><span data-t="title"></span><span class="yr">2016–2026</span></h1>
   <div class="sp"></div>
   <select id="fYear"></select>
   <select id="fMon"></select>
@@ -193,7 +192,7 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 <div id="info"><div class="box"><button class="btn x" onclick="info.style.display='none'" data-t="close"></button><div id="infoBody"></div></div></div>
 <script>
 const T={
-uz:{cKAZ:"QOZOG'ISTON",cUZB:"O'ZBEKISTON",cKGZ:"QIRG'IZISTON",cTJK:"TOJIKISTON",cTKM:"TURKMANISTON",cAFG:"AFG'ONISTON",tash:"Toshkent",chvShort:"Chorvoq",locT:"Joylashuv: Toshkentdan ~70 km shimoli-sharqda",gapMsg:"Sun'iy yo'ldosh tasviri mavjud emas (bulut yoki chala tasvir)",gapM:"to'liq tasvir yo'q",charts:"Grafiklar",layers:"Qatlamlar",title:"Tog'lardagi qor va Chorvoq suv ombori suv yuzasi monitoringi",basin:"Havza",res:"Chorvoq",rot:"Aylantirish",method:"Usul",
+uz:{cKAZ:"QOZOG'ISTON",cUZB:"O'ZBEKISTON",cKGZ:"QIRG'IZISTON",cTJK:"TOJIKISTON",cTKM:"TURKMANISTON",cAFG:"AFG'ONISTON",tash:"Toshkent",chvShort:"Chorvoq",locT:"Joylashuv: Toshkentdan ~70 km shimoli-sharqda",gapMsg:"Sun'iy yo'ldosh tasviri mavjud emas (bulut yoki chala tasvir)",gapM:"to'liq tasvir yo'q",charts:"Grafiklar",layers:"Qatlamlar",title:"Yillar kesimida qor va o'simlik qoplami hamda Chorvoq suv ombori yuzasi maydoni dinamikasi",basin:"Havza",res:"Chorvoq",rot:"Aylantirish",method:"Usul",
  snowSrc:"Qor",tSnow2:"aprel–iyun qori (o'rtacha)",tWater2:"may–sentabr eng katta suv yuzasi",allY:"Barcha yillar",kSnow:"Tog'dagi qor",kMelt:"Erigan qor",kWater:"Chorvoq suv yuzasi",mRgb:"Haqiqiy rang",mCls:"Qor va suv",mVeg:"Yashillik",kVeg:"Yashillik qoplami",lgVeg:"yashillik (NDVI > 0,2)",avg:"o'rt.",vegT:"yashillik",dsVeg:"yashillik, ming km²",
  lgSnow:"qor",lgWater:"suv ombori",lgNo:"ma'lumot yo'q",lgBasin:"suv yig'ish havzasi · 10 004 km²",lgRidge:"tog' tizmasi",ch1:"Qor maydoni va suv yuzasi",
  ch2:"Bahorgi qor → yozgi suv yuzasi",ch2r:"har yil",close:"Yopish",ofBasin:p=>`Havza maydonining ${p}%`,vsPrev:"o'tgan oyga nisbatan",snowGain:v=>`Erish yo'q: qor maydoni o'tgan oyga nisbatan +${v} km² ga oshdi`,meltSub:"Qor maydonining o'tgan oyga nisbatan qisqarishi",
@@ -210,7 +209,7 @@ uz:{cKAZ:"QOZOG'ISTON",cUZB:"O'ZBEKISTON",cKGZ:"QIRG'IZISTON",cTJK:"TOJIKISTON",
  <h4>Yashillik qoplami</h4>NDVI = (NIR − Qizil)/(NIR + Qizil): Sentinel-2 oylik median, bo'shliqlar Landsat 8/9, keyin MODIS MOD13Q1 (250 m). O'simlik: NDVI &gt; 0,2, ya'ni tuproq yoki toshni o'simlikdan ajratadigan chegara qiymati.
  <h4>Suv</h4>Sentinel-2 (10 m): MNDWI &gt; 0, oyning 15-sanasiga eng yaqin bulutsiz surat. Bunday surat bo'lmagan oylarda oy davomidagi barcha bulutsiz Sentinel-2 va Landsat 8/9 kuzatuvlarining oylik kompoziti olinadi, bulut qolgan joylar Sentinel-1 radari (VV &lt; −16 dB) bilan to'ldiriladi. Faqat suv yuzasi maydoni o'lchanadi, suv sathi va hajmi emas.
  <h4>Xarita</h4>Haqiqiy rang: Sentinel-2 oylik bulutsiz median kompoziti; bo'shliqlar Landsat 8/9, keyin MODIS bilan. Relyef: Copernicus GLO-30, balandlik 2× bo'rttirilgan. Nomlar: OpenStreetMap.`},
-en:{cKAZ:"KAZAKHSTAN",cUZB:"UZBEKISTAN",cKGZ:"KYRGYZSTAN",cTJK:"TAJIKISTAN",cTKM:"TURKMENISTAN",cAFG:"AFGHANISTAN",tash:"Tashkent",chvShort:"Charvak",locT:"Location: ~70 km northeast of Tashkent, Uzbekistan",gapMsg:"No satellite image available (clouds or incomplete image)",gapM:"no complete image",charts:"Charts",layers:"Layers",title:"Mountain snow and Charvak Reservoir water surface monitoring",basin:"Catchment",res:"Reservoir",rot:"Rotate",method:"Method",
+en:{cKAZ:"KAZAKHSTAN",cUZB:"UZBEKISTAN",cKGZ:"KYRGYZSTAN",cTJK:"TAJIKISTAN",cTKM:"TURKMENISTAN",cAFG:"AFGHANISTAN",tash:"Tashkent",chvShort:"Charvak",locT:"Location: ~70 km northeast of Tashkent, Uzbekistan",gapMsg:"No satellite image available (clouds or incomplete image)",gapM:"no complete image",charts:"Charts",layers:"Layers",title:"Snow and vegetation cover and Charvak Reservoir surface area dynamics over the years",basin:"Catchment",res:"Reservoir",rot:"Rotate",method:"Method",
  snowSrc:"Snow",tSnow2:"Apr–Jun snow (mean)",tWater2:"May–Sep peak water surface",allY:"All years",kSnow:"Mountain snow",kMelt:"Snowmelt",kWater:"Reservoir surface",mRgb:"True colour",mCls:"Snow & water",mVeg:"Greenness",kVeg:"Vegetation cover",lgVeg:"vegetation (NDVI > 0.2)",avg:"mean",vegT:"vegetation",dsVeg:"vegetation, thousand km²",
  lgSnow:"snow",lgWater:"reservoir",lgNo:"no data",lgBasin:"catchment · 10 004 km²",lgRidge:"mountain range crest",ch1:"Snow cover and water surface",
  ch2:"Spring snow → summer reservoir surface",ch2r:"each year",close:"Close",ofBasin:p=>`${p}% of the catchment area`,vsPrev:"vs previous month",snowGain:v=>`No melt: snow cover grew by +${v} km² versus the previous month`,meltSub:"Decrease of snow cover versus the previous month",
@@ -227,7 +226,7 @@ en:{cKAZ:"KAZAKHSTAN",cUZB:"UZBEKISTAN",cKGZ:"KYRGYZSTAN",cTJK:"TAJIKISTAN",cTKM
  <h4>Vegetation cover</h4>NDVI = (NIR − Red)/(NIR + Red): Sentinel-2 monthly median, gaps Landsat 8/9, then MODIS MOD13Q1 (250 m). Vegetation: NDVI &gt; 0.2 — the soil/rock vs vegetation boundary of the NDVI threshold method.
  <h4>Water</h4>Sentinel-2 (10 m): MNDWI &gt; 0, clearest image nearest the 15th. In months without such an image, a monthly composite of all clear Sentinel-2 and Landsat 8/9 observations is used; remaining cloud gaps are filled with Sentinel-1 radar (VV &lt; −16 dB). Surface area only, not level or volume.
  <h4>Map</h4>True colour: Sentinel-2 monthly cloud-free median; gaps from Landsat 8/9, then MODIS. Relief: Copernicus GLO-30, 2× vertical exaggeration. Names: OpenStreetMap.`},
-ru:{cKAZ:"КАЗАХСТАН",cUZB:"УЗБЕКИСТАН",cKGZ:"КЫРГЫЗСТАН",cTJK:"ТАДЖИКИСТАН",cTKM:"ТУРКМЕНИСТАН",cAFG:"АФГАНИСТАН",tash:"Ташкент",chvShort:"Чарвак",locT:"Расположение: ~70 км к северо-востоку от Ташкента",gapMsg:"Спутниковый снимок недоступен (облачность или неполный снимок)",gapM:"нет полного снимка",charts:"Графики",layers:"Слои",title:"Мониторинг горного снега и водной поверхности Чарвакского водохранилища",basin:"Бассейн",res:"Чарвак",rot:"Вращение",method:"Методика",
+ru:{cKAZ:"КАЗАХСТАН",cUZB:"УЗБЕКИСТАН",cKGZ:"КЫРГЫЗСТАН",cTJK:"ТАДЖИКИСТАН",cTKM:"ТУРКМЕНИСТАН",cAFG:"АФГАНИСТАН",tash:"Ташкент",chvShort:"Чарвак",locT:"Расположение: ~70 км к северо-востоку от Ташкента",gapMsg:"Спутниковый снимок недоступен (облачность или неполный снимок)",gapM:"нет полного снимка",charts:"Графики",layers:"Слои",title:"Динамика снежного и растительного покрова и площади Чарвакского водохранилища по годам",basin:"Бассейн",res:"Чарвак",rot:"Вращение",method:"Методика",
  snowSrc:"Снег",tSnow2:"снег апр–июн (среднее)",tWater2:"макс. водная поверхность май–сен",allY:"Все годы",kSnow:"Снег в горах",kMelt:"Таяние снега",kWater:"Площадь Чарвака",mRgb:"Естественные цвета",mCls:"Снег и вода",mVeg:"Зелень",kVeg:"Растительный покров",lgVeg:"растительность (NDVI > 0,2)",avg:"ср.",vegT:"растительность",dsVeg:"растительность, тыс. км²",
  lgSnow:"снег",lgWater:"водохранилище",lgNo:"нет данных",lgBasin:"водосбор · 10 004 км²",lgRidge:"гребень хребта",ch1:"Площадь снега и водной поверхности",
  ch2:"Весенний снег → летняя площадь Чарвака",ch2r:"по годам",close:"Закрыть",ofBasin:p=>`${p}% площади водосбора`,vsPrev:"к прошлому месяцу",snowGain:v=>`Таяния нет: площадь снега выросла на +${v} км² к прошлому месяцу`,meltSub:"Сокращение площади снега к прошлому месяцу",
@@ -270,7 +269,7 @@ function applyLang(){
   document.documentElement.lang=L; localStorage.setItem("lang",L);
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===L));
-  document.title="Chorvoq GeoMonitor · "+t("title");
+  document.title=t("title")+" · 2016–2026";
   $("infoBody").innerHTML=t("info");
   fillFilters(); buildLabels(); if(months){refreshCh1(); refreshCh2(); go(idx);}
 }
