@@ -147,7 +147,7 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 <div class="bottom">
   <div class="card"><h3><span style="color:var(--txt);font-size:13.5px;font-weight:700" data-t="ch1"></span><span id="ch1r"></span></h3><div class="cv"><canvas id="ch1"></canvas></div></div>
   <div class="card"><h3><span style="color:var(--txt);font-size:13.5px;font-weight:700" data-t="ch2"></span><span data-t="ch2r"></span></h3><div class="cv"><canvas id="ch2"></canvas></div>
-    <div class="note" id="relNote"></div></div>
+    </div>
 </div></div>
 </div>
 <div id="info"><div class="box"><button class="btn x" onclick="info.style.display='none'" data-t="close"></button><div id="infoBody"></div></div></div>
@@ -218,6 +218,7 @@ async function main(){
   HGT=heights; initGL(heights); initCharts(); initFilters(); applyLang();
   const sl=$("slider"); sl.max=months.length-1; sl.oninput=()=>{dragging=true; go(+sl.value);}; sl.onchange=()=>{dragging=false; go(+sl.value);};
   $("play").onclick=togglePlay;
+  setMode(1);   // opens in "Snow and water" with vegetation on
   go(months.findIndex(m=>m.k==="2026-04"));
   $("load").style.display="none"; setTimeout(gpuCheck,1500);
 }
@@ -415,7 +416,8 @@ function view(which,instant){
   if(instant){camera.position.copy(pos); controls.target.copy(tgt); return;}
   animTo(pos,tgt,1300);
 }
-function setMode(v){mat.uniforms.mode.value=v; dirty=true; ["mRgb","mCls"].forEach((b,i)=>$(b).classList.toggle("on",i===v)); $("lgCls").style.display=v===1?"":"none";}
+function setMode(v){mat.uniforms.mode.value=v; dirty=true; ["mRgb","mCls"].forEach((b,i)=>$(b).classList.toggle("on",i===v)); $("lgCls").style.display=v===1?"":"none";
+  if(v===1){ const e=document.querySelector('.lyr[data-ly="veg"]'); e.classList.add("on"); mat.uniforms.showVeg.value=1; if(typeof months!=="undefined"&&months&&months[idx]) setTex(months[idx]); }}
 $("mRgb").onclick=()=>setMode(0); $("mCls").onclick=()=>setMode(1);
 const LY={snow:"showSnow",water:"showWater",veg:"showVeg"};
 document.querySelectorAll(".lyr").forEach(el=>el.onclick=()=>{el.classList.toggle("on"); mat.uniforms[LY[el.dataset.ly]].value=el.classList.contains("on")?1:0; dirty=true;
@@ -540,7 +542,7 @@ function refreshCh1(){
 function refreshCh2(){
   if(!ch2)return; ch2.data.datasets[0].label=t("dsLost"); ch2.data.datasets[1].label=t("dsGain");
   ch2.options.scales.y.title.text=t("snowAx2"); ch2.options.scales.y1.title.text=t("waterAx"); ch2.update("none");
-  $("relNote").textContent=t("rNote")(fmt(ch2.$r[0],2),fmt(ch2.$r2,2),ch2.$r[1]);
+
 }
 function corr(a,b){const n=a.length; if(n<3)return null; const ma=a.reduce((s,v)=>s+v,0)/n,mb=b.reduce((s,v)=>s+v,0)/n;
   let sab=0,sa=0,sb=0; for(let i=0;i<n;i++){sab+=(a[i]-ma)*(b[i]-mb); sa+=(a[i]-ma)**2; sb+=(b[i]-mb)**2;} return sab/Math.sqrt(sa*sb);}
