@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chorvoq GeoMonitor · Tog' qori va Chorvoq suv ombori</title>
+<title>Chorvoq GeoMonitor · Tog'lardagi qor va Chorvoq suv ombori suv yuzasi monitoringi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -168,7 +168,7 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 <div id="info"><div class="box"><button class="btn x" onclick="info.style.display='none'" data-t="close"></button><div id="infoBody"></div></div></div>
 <script>
 const T={
-uz:{gapMsg:"Sun'iy yo'ldosh tasviri mavjud emas (bulut yoki chala tasvir)",gapM:"to'liq tasvir yo'q",charts:"Grafiklar",layers:"Qatlamlar",title:"Tog' qori va Chorvoq suv ombori: bog'liqlik monitoringi",basin:"Havza",res:"Chorvoq",rot:"Aylantirish",method:"Usul",
+uz:{gapMsg:"Sun'iy yo'ldosh tasviri mavjud emas (bulut yoki chala tasvir)",gapM:"to'liq tasvir yo'q",charts:"Grafiklar",layers:"Qatlamlar",title:"Tog'lardagi qor va Chorvoq suv ombori suv yuzasi monitoringi",basin:"Havza",res:"Chorvoq",rot:"Aylantirish",method:"Usul",
  allY:"Barcha yillar",kSnow:"Tog'dagi qor",kMelt:"Erigan qor",kWater:"Chorvoq suv yuzasi",mRgb:"Haqiqiy rang",mCls:"Qor va suv",mVeg:"Yashillik",kVeg:"Yashillik qoplami",lgVeg:"yashillik (NDVI > 0,2)",avg:"o'rt.",vegT:"yashillik",dsVeg:"yashillik, ming km²",
  lgSnow:"qor",lgWater:"suv ombori",lgNo:"ma'lumot yo'q",lgBasin:"suv yig'ish havzasi · 10 004 km²",lgRidge:"tog' tizmasi",ch1:"Qor maydoni va suv yuzasi",
  ch2:"Bahorgi qor → yozgi suv yuzasi",ch2r:"har yil",close:"Yopish",ofBasin:p=>`Havza maydonining ${p}%`,vsPrev:"o'tgan oyga nisbatan",snowGain:"qor yog'di",meltSub:"Qor maydonining o'tgan oyga nisbatan qisqarishi",
@@ -185,7 +185,7 @@ uz:{gapMsg:"Sun'iy yo'ldosh tasviri mavjud emas (bulut yoki chala tasvir)",gapM:
  <h4>Yashillik qoplami</h4>NDVI = (NIR − Qizil)/(NIR + Qizil): Sentinel-2 oylik median, bo'shliqlar Landsat 8/9, keyin MODIS MOD13Q1 (250 m). O'simlik: NDVI &gt; 0,2, ya'ni tuproq yoki toshni o'simlikdan ajratadigan chegara qiymati.
  <h4>Suv</h4>Sentinel-2 (10 m): MNDWI &gt; 0, oyning 15-sanasiga eng yaqin bulutsiz surat. Faqat suv yuzasi maydoni o'lchanadi, suv sathi va hajmi emas.
  <h4>Xarita</h4>Haqiqiy rang: Sentinel-2 oylik bulutsiz median kompoziti; bo'shliqlar Landsat 8/9, keyin MODIS bilan. Relyef: Copernicus GLO-30, balandlik 2× bo'rttirilgan. Nomlar: OpenStreetMap.`},
-en:{gapMsg:"No satellite image available (clouds or incomplete image)",gapM:"no complete image",charts:"Charts",layers:"Layers",title:"Mountain snow and Charvak Reservoir: linkage monitor",basin:"Catchment",res:"Reservoir",rot:"Rotate",method:"Method",
+en:{gapMsg:"No satellite image available (clouds or incomplete image)",gapM:"no complete image",charts:"Charts",layers:"Layers",title:"Mountain snow and Charvak Reservoir water surface monitoring",basin:"Catchment",res:"Reservoir",rot:"Rotate",method:"Method",
  allY:"All years",kSnow:"Mountain snow",kMelt:"Snowmelt",kWater:"Reservoir surface",mRgb:"True colour",mCls:"Snow & water",mVeg:"Greenness",kVeg:"Vegetation cover",lgVeg:"vegetation (NDVI > 0.2)",avg:"mean",vegT:"vegetation",dsVeg:"vegetation, thousand km²",
  lgSnow:"snow",lgWater:"reservoir",lgNo:"no data",lgBasin:"catchment · 10 004 km²",lgRidge:"mountain range crest",ch1:"Snow cover and water surface",
  ch2:"Spring snow → summer reservoir surface",ch2r:"each year",close:"Close",ofBasin:p=>`${p}% of the catchment area`,vsPrev:"vs previous month",snowGain:"snowfall",meltSub:"Decrease of snow cover versus the previous month",
@@ -202,7 +202,7 @@ en:{gapMsg:"No satellite image available (clouds or incomplete image)",gapM:"no 
  <h4>Vegetation cover</h4>NDVI = (NIR − Red)/(NIR + Red): Sentinel-2 monthly median, gaps Landsat 8/9, then MODIS MOD13Q1 (250 m). Vegetation: NDVI &gt; 0.2 — the soil/rock vs vegetation boundary of the NDVI threshold method.
  <h4>Water</h4>Sentinel-2 (10 m): MNDWI &gt; 0, clearest image nearest the 15th. Surface area only, not level or volume.
  <h4>Map</h4>True colour: Sentinel-2 monthly cloud-free median; gaps from Landsat 8/9, then MODIS. Relief: Copernicus GLO-30, 2× vertical exaggeration. Names: OpenStreetMap.`},
-ru:{gapMsg:"Спутниковый снимок недоступен (облачность или неполный снимок)",gapM:"нет полного снимка",charts:"Графики",layers:"Слои",title:"Горный снег и Чарвакское водохранилище: мониторинг взаимосвязи",basin:"Бассейн",res:"Чарвак",rot:"Вращение",method:"Методика",
+ru:{gapMsg:"Спутниковый снимок недоступен (облачность или неполный снимок)",gapM:"нет полного снимка",charts:"Графики",layers:"Слои",title:"Мониторинг горного снега и водной поверхности Чарвакского водохранилища",basin:"Бассейн",res:"Чарвак",rot:"Вращение",method:"Методика",
  allY:"Все годы",kSnow:"Снег в горах",kMelt:"Таяние снега",kWater:"Площадь Чарвака",mRgb:"Естественные цвета",mCls:"Снег и вода",mVeg:"Зелень",kVeg:"Растительный покров",lgVeg:"растительность (NDVI > 0,2)",avg:"ср.",vegT:"растительность",dsVeg:"растительность, тыс. км²",
  lgSnow:"снег",lgWater:"водохранилище",lgNo:"нет данных",lgBasin:"водосбор · 10 004 км²",lgRidge:"гребень хребта",ch1:"Площадь снега и водной поверхности",
  ch2:"Весенний снег → летняя площадь Чарвака",ch2r:"по годам",close:"Закрыть",ofBasin:p=>`${p}% площади водосбора`,vsPrev:"к прошлому месяцу",snowGain:"снегопад",meltSub:"Сокращение площади снега к прошлому месяцу",
