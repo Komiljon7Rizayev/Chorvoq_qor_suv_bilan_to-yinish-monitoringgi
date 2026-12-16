@@ -16,7 +16,7 @@
 html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Inter,"Segoe UI",system-ui,sans-serif;overflow:hidden}
 #app{display:grid;grid-template-rows:56px 1fr auto;height:100vh}
 header{display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--line);background:#0b111b}
-header img{height:26px;margin-right:6px}
+header img{height:42px;margin-right:10px}
 header h1{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header h1 span{color:var(--mut);font-weight:500;margin-left:8px;font-size:12.5px}
 header .sp{flex:1}
@@ -368,7 +368,7 @@ function marker(P){
   if(!MARK){ const c=document.createElement("canvas"); c.width=c.height=64; const g=c.getContext("2d");
     g.fillStyle="#ffcf5a"; g.strokeStyle="#0a0f18"; g.lineWidth=8; g.beginPath(); g.arc(32,32,24,0,7); g.fill(); g.stroke();
     MARK=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,sizeAttenuation:false}));
-    MARK.scale.set(0.02,0.02,1); MARK.renderOrder=10; scene.add(MARK); }
+    MARK.scale.set(0.012,0.012,1); MARK.renderOrder=10; scene.add(MARK); }
   MARK.visible=!!P; if(P){MARK.position.copy(P); markP=P.clone();} else markP=null; dirty=true;
 }
 function placePop(){ const pop=$("pop"); if(!markP||pop.style.display==="none")return; const v=markP.clone().project(camera), r=$("gl").getBoundingClientRect();
