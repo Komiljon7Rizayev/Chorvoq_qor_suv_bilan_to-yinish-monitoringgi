@@ -156,7 +156,7 @@ uz:{gapMsg:"Sun'iy yo'ldosh tasviri mavjud emas (bulut yoki chala tasvir)",volSr
  ch2:"Bahorgi qor → yozgi suv yuzasi",ch2r:"har yil",close:"Yopish",ofBasin:p=>`havza maydonining ${p}%`,vsPrev:"o'tgan oyga nisbatan",snowGain:"qor yog'di",
  noData:"ma'lumot yo'q",noScene:"toza surat yo'q",scenes:"surat",img:"surat",snowAx:"qor, ming km²",waterAx:"suv, km²",
  dsSnow:"qor, ming km²",dsWater:"suv yuzasi, km²",dsLost:"aprel–iyun qori (o'rtacha), ming km²",dsGain:"may–sentabr eng katta suv yuzasi, km²",snowAx2:"qor, ming km²",snowT:"qor",waterT:"suv",
- vol:"mln m³ suv",rNote:(r,r2,n)=>`Bog'liqlik r = ${r} (qor) · r = ${r2} (ERA5 erish hajmi) · ${n} yil. Suv sathini GES ham boshqaradi.`,elev:"m",
+ vol:"mln m³ suv",rNote:(r,r2,n)=>`r = ${r} (qor) · r = ${r2} (ERA5 erish hajmi) · ${n} yil`,elev:"m",
  src:{"S2":"Sentinel-2","S2+MODIS":"Sentinel-2 + MODIS (bo'shliqlar)","MODIS":"MODIS (Sentinel-2 bulutli)"},
  M:["","Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktabr","Noyabr","Dekabr"],
  MS:["","Yan","Fev","Mar","Apr","May","Iyn","Iyl","Avg","Sen","Okt","Noy","Dek"],
@@ -173,7 +173,7 @@ en:{gapMsg:"No satellite image available (clouds or incomplete image)",volSrc:"E
  ch2:"Spring snow → summer reservoir surface",ch2r:"each year",close:"Close",ofBasin:p=>`${p}% of catchment area`,vsPrev:"vs previous month",snowGain:"snowfall",
  noData:"no data",noScene:"no clear image",scenes:"images",img:"image",snowAx:"snow, thousand km²",waterAx:"water, km²",
  dsSnow:"snow, thousand km²",dsWater:"water surface, km²",dsLost:"Apr–Jun snow (mean), thousand km²",dsGain:"May–Sep peak water surface, km²",snowAx2:"snow, thousand km²",snowT:"snow",waterT:"water",
- vol:"million m³ of water",rNote:(r,r2,n)=>`Correlation r = ${r} (snow) · r = ${r2} (ERA5 melt volume) · ${n} years. The level is also regulated by the HPP.`,elev:"m",
+ vol:"million m³ of water",rNote:(r,r2,n)=>`r = ${r} (snow) · r = ${r2} (ERA5 melt volume) · ${n} years`,elev:"m",
  src:{"S2":"Sentinel-2","S2+MODIS":"Sentinel-2 + MODIS (gaps)","MODIS":"MODIS (Sentinel-2 cloudy)"},
  M:["","January","February","March","April","May","June","July","August","September","October","November","December"],
  MS:["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
@@ -190,7 +190,7 @@ ru:{gapMsg:"Спутниковый снимок недоступен (облач
  ch2:"Весенний снег → летняя площадь Чарвака",ch2r:"по годам",close:"Закрыть",ofBasin:p=>`${p}% площади водосбора`,vsPrev:"к прошлому месяцу",snowGain:"снегопад",
  noData:"нет данных",noScene:"нет чистого снимка",scenes:"снимков",img:"снимок",snowAx:"снег, тыс. км²",waterAx:"вода, км²",
  dsSnow:"снег, тыс. км²",dsWater:"водная поверхность, км²",dsLost:"снег апр–июн (среднее), тыс. км²",dsGain:"макс. водная поверхность май–сен, км²",snowAx2:"снег, тыс. км²",snowT:"снег",waterT:"вода",
- vol:"млн м³ воды",rNote:(r,r2,n)=>`Корреляция r = ${r} (снег) · r = ${r2} (таяние ERA5) · ${n} лет. Уровень также регулирует ГЭС.`,elev:"м",
+ vol:"млн м³ воды",rNote:(r,r2,n)=>`r = ${r} (снег) · r = ${r2} (таяние ERA5) · ${n} лет`,elev:"м",
  src:{"S2":"Sentinel-2","S2+MODIS":"Sentinel-2 + MODIS (пропуски)","MODIS":"MODIS (Sentinel-2 облачно)"},
  M:["","Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"],
  MS:["","Янв","Фев","Мар","Апр","Май","Июн","Июл","Авг","Сен","Окт","Ноя","Дек"],
@@ -506,7 +506,7 @@ function initCharts(){
     options:{responsive:true,maintainAspectRatio:false,animation:false,
       onClick:(e,els,c)=>{const yi=Math.round(c.scales.x.getValueForPixel(e.x)); const k=months.findIndex(m=>m.y===ys[yi]&&m.m===5); if(k>=0)go(k);},
       scales:{y:{min:0,title:{display:true,color:"#96e1ff"},grid:{color:"rgba(255,255,255,.06)"}},
-              y1:{position:"right",suggestedMin:34,suggestedMax:41,title:{display:true,color:"#3c96ff"},grid:{display:false}}},
+              y1:{position:"right",min:35,max:41,ticks:{stepSize:1},title:{display:true,color:"#3c96ff"},grid:{display:false}}},
       plugins:{legend:{labels:{boxWidth:12}},tooltip:{...tipStyle,callbacks:{
         label:it=>it.datasetIndex===0?` ${t("snowT")}: ${fmt(Math.round(it.raw*100)*10)} km²`:` ${t("waterT")}: ${fmt(it.raw,1)} km²`}}}}});
   const pr=(a,b)=>{const p=a.map((v,i)=>[v,b[i]]).filter(q=>q[0]!=null&&q[1]!=null); return [corr(p.map(q=>q[0]),p.map(q=>q[1])),p.length];};
