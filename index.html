@@ -418,6 +418,7 @@ function addRidges(){
   sv.addEventListener("dblclick",e=>{const [x,y]=toV(e.clientX,e.clientY); zoom(0.5,x,y);});
   const ch=sv.querySelector(".chd"), CX=+ch.dataset.x, CY=+ch.dataset.y;   /* +/- zoom towards Chorvoq */
   const zc=f=>{const nw=Math.min(W,Math.max(W/40,vb.w*f)); vb={x:CX-nw/2,y:CY-nw*H/W/2,w:nw,h:nw*H/W}; clamp(); draw();};
+  window.insetZoomTo=k=>{const nw=Math.min(W,Math.max(W/40,W/k)); vb={x:CX-nw/2,y:CY-nw*H/W/2,w:nw,h:nw*H/W}; clamp(); draw();};   /* used by the video recorder */
   $("izIn").onclick=()=>zc(0.6); $("izOut").onclick=()=>zc(1/0.6); $("izRst").onclick=()=>{vb={x:0,y:0,w:W,h:H}; draw();};
   draw();
   /* keep the inset off the cards / legend on short screens: shrink first, hide if still no room */
