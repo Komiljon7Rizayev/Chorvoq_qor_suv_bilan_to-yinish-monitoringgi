@@ -46,9 +46,10 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
     this.g=new THREE.Group(); scene.add(this.g);
     this.patch=new THREE.Mesh(this.blockGeo(2),this.pm); this.patch.rotation.x=-Math.PI/2; this.g.add(this.patch);
     // water surface
-    this.wm=new THREE.ShaderMaterial({transparent:true,extensions:{derivatives:true},uniforms:{bedT:{value:bt},dom:{value:tex("data/block_dom.png")},level:this.pm.uniforms.level,uTime:U.uTime,light:U.light,showWater:U.showWater,uIn:{value:0}},
+    this.wm=new THREE.ShaderMaterial({transparent:true,extensions:{derivatives:true},uniforms:{bedT:{value:bt},dom:{value:tex("data/block_dom.png")},level:this.pm.uniforms.level,uTime:U.uTime,light:U.light,showWater:U.showWater,wx:U.wx,uIn:{value:0}},
       vertexShader:`varying vec2 vL; varying vec3 vW; void main(){vL=uv; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;}`,
-      fragmentShader:`uniform sampler2D bedT,dom; uniform float level,uTime,showWater; uniform vec3 light; varying vec2 vL; varying vec3 vW;`+GL_NOISE+`
+      fragmentShader:`uniform sampler2D bedT,dom; uniform float level,uTime,showWater; uniform vec3 light; uniform vec4 wx; varying vec2 vL; varying vec3 vW;`+GL_NOISE+`
+      float ring(vec2 p,float k){ p*=k; vec2 i=floor(p),f=fract(p)-0.5; float r=h21(i+k),a=fract(uTime*(0.7+0.5*r)+r*9.0); f-=(vec2(h21(i+3.1),h21(i+9.7))-0.5)*0.45; return (1.0-smoothstep(0.0,0.075+0.05*a,abs(length(f)-a*0.34)))*(1.0-a); }
       float fp; float lod(float f){return 1.0-smoothstep(0.12,0.45,f*fp);}   // drop wavelets smaller than a few pixels (no shimmer)
       float wave(vec2 p){ float t=uTime; return 0.5+(vns(p*2.1+vec2(t*0.35,t*0.22))-0.5)*0.55*lod(2.1)+(vns(p*4.7+vec2(-t*0.5,t*0.4))-0.5)*0.28*lod(4.7)+(vns(p*11.0+vec2(t*0.9,-t*0.7))-0.5)*0.17*lod(11.0); }
       void main(){ if(showWater<0.5||texture2D(dom,vL).r<0.4) discard; float bed=texture2D(bedT,vL).r+700.0, d=level-bed; if(d<=0.0) discard;
@@ -57,7 +58,9 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
         float dn=clamp(d/45.0,0.0,1.0); vec3 c=mix(vec3(0.24,0.64,0.68),vec3(0.03,0.30,0.52),pow(dn,0.55));
         float fr=0.03+0.75*pow(1.0-max(dot(N,V),0.0),4.0); vec3 R=reflect(-V,N); vec3 sky=mix(vec3(0.72,0.84,0.93),vec3(0.28,0.52,0.80),clamp(R.y*1.3,0.0,1.0));
         c*=1.0+(h0-0.5)*0.36*(0.25+0.75*nr); c=mix(c,sky,clamp(fr,0.0,0.7));
-        vec3 S=normalize(vec3(light.x,light.z,-light.y)); vec3 Hf=normalize(S+V); c+=vec3(1.0,0.96,0.86)*pow(max(dot(N,Hf),0.0),mix(60.0,260.0,nr))*nr*0.9;
+        vec3 S=normalize(vec3(light.x,light.z,-light.y)); vec3 Hf=normalize(S+V); c+=vec3(1.0,0.96,0.86)*pow(max(dot(N,Hf),0.0),mix(60.0,260.0,nr))*nr*0.9*mix(1.0,wx.y,wx.w);
+        if(wx.w>0.0){ c*=mix(1.0,mix(1.0,0.72,smoothstep(0.3,0.95,wx.x)),wx.w); c+=vec3(1.0,0.93,0.72)*pow(max(dot(N,Hf),0.0),40.0)*0.22*wx.y*wx.w;
+          float k=dist>26.0?1.3:dist>10.0?2.6:5.5, rn=(ring(p,k)+ring(p+3.7,k*1.37)+ring(p+8.3,k*0.81))*lod(k*1.6)*smoothstep(0.02,0.4,wx.z)*wx.w; c=mix(c,vec3(0.86,0.95,1.0),clamp(rn,0.0,1.0)*0.85); }      // rain drops on the reservoir
         float foam=(1.0-smoothstep(0.0,1.6,d+0.9*sin(uTime*1.3+h0*9.0)*0.5))*0.75; c=mix(c,vec3(0.93,0.98,1.0),foam);
         gl_FragColor=vec4(c,mix(0.55,0.95,smoothstep(0.0,18.0,d))); }`});
     this.water=new THREE.Mesh(new THREE.PlaneGeometry(b.w,b.h),this.wm); this.water.rotation.x=-Math.PI/2; this.water.position.set(b.x0+b.w/2,0,b.z0+b.h/2); this.water.renderOrder=2; this.g.add(this.water);
