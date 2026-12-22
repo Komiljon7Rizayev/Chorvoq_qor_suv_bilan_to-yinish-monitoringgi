@@ -1,16 +1,16 @@
 /* Daily mode: MODIS daily snow, water level between images, daily weather (Open-Meteo archive, NOAA GSOD station) and its visual effects. */
 const DAY_T={
  uz:{day:"Kunlik",dHint:"Kunni tanlang",wx:["Quyoşli","Biroz bulutli","Bulutli","Yomğirli","Qorli"],dSnow:"MODIS, kunlik",dSeen:v=>`şu kuni bulutsiz qismi ${v}%`,d7:"oxirgi 7 kunda",dNo7:"oxirgi 7 kunda qor maydoni kamaymagan",dMonth:"oylik qiymat",dWi:"ikki surat orasidagi hisob",
-  rain:"yomğir",snow:"qor",cloud:"bulut",wind:"şamol",kmh:"km/soat",mt:"toğda (2700 m)",st:"Piskom stansiyasi, ölçangan",inM:"Oyda",days:"kun",tAvg:"örtaça",pr:"yoğin",lgWx:"ob-havo effekti",fill:"MODIS kunlik (töldirilgan oy)",prAx:"yoğin, mm",dCh:"Kunlik qor, suv yuzasi va yoğin"},
+  rain:"yomğir",snow:"qor",cloud:"bulut",wind:"şamol",kmh:"km/soat",mt:"toğda (2700 m)",st:"Piskom stansiyasi, ölçangan",inM:"Oyda",days:"kun",tAvg:"örtaça",pr:"yoğin",lgWx:"ob-havo effekti",fill:"MODIS kunlik (töldirilgan oy)",one:d=>`Sentinel-2, ${d} dekabr surati (oy tugamagan)`,upTo:(d,M)=>`1–${d} ${M.toLowerCase()}`,prAx:"yoğin, mm",dCh:"Kunlik qor, suv yuzasi va yoğin"},
  en:{day:"Daily",dHint:"Pick a day",wx:["Sunny","Partly cloudy","Overcast","Rain","Snow"],dSnow:"MODIS, daily",dSeen:v=>`cloud-free part that day ${v}%`,d7:"over the last 7 days",dNo7:"no snow-cover loss over the last 7 days",dMonth:"monthly value",dWi:"interpolated between images",
-  rain:"rain",snow:"snow",cloud:"cloud",wind:"wind",kmh:"km/h",mt:"mountains (2700 m)",st:"Pskem station, measured",inM:"This month",days:"days",tAvg:"mean",pr:"precip.",lgWx:"weather effect",fill:"MODIS daily (filled month)",prAx:"precipitation, mm",dCh:"Daily snow, water surface and precipitation"},
+  rain:"rain",snow:"snow",cloud:"cloud",wind:"wind",kmh:"km/h",mt:"mountains (2700 m)",st:"Pskem station, measured",inM:"This month",days:"days",tAvg:"mean",pr:"precip.",lgWx:"weather effect",fill:"MODIS daily (filled month)",one:d=>`Sentinel-2 image of ${d} December (month not finished)`,upTo:(d,M)=>`${M} 1–${d}`,prAx:"precipitation, mm",dCh:"Daily snow, water surface and precipitation"},
  ru:{day:"По дням",dHint:"Выберите день",wx:["Солнечно","Переменная облачность","Пасмурно","Дождь","Снег"],dSnow:"MODIS, за день",dSeen:v=>`без облаков в этот день ${v}%`,d7:"за последние 7 дней",dNo7:"за 7 дней площадь снега не сократилась",dMonth:"значение за месяц",dWi:"расчёт между снимками",
-  rain:"дождь",snow:"снег",cloud:"облачность",wind:"ветер",kmh:"км/ч",mt:"в горах (2700 м)",st:"станция Пскем, измерено",inM:"За месяц",days:"дн.",tAvg:"средняя",pr:"осадки",lgWx:"эффект погоды",fill:"MODIS по дням (заполненный месяц)",prAx:"осадки, мм",dCh:"Снег, водная поверхность и осадки по дням"}};
+  rain:"дождь",snow:"снег",cloud:"облачность",wind:"ветер",kmh:"км/ч",mt:"в горах (2700 м)",st:"станция Пскем, измерено",inM:"За месяц",days:"дн.",tAvg:"средняя",pr:"осадки",lgWx:"эффект погоды",fill:"MODIS по дням (заполненный месяц)",one:d=>`Sentinel-2, снимок ${d} декабря (месяц не завершён)`,upTo:(d,M)=>`${M}, 1–${d}`,prAx:"осадки, мм",dCh:"Снег, водная поверхность и осадки по дням"}};
 const WX_IC=["☀️","⛅","☁️","🌧️","❄️"];
 const DAY={D:null,on:false,d:1,off:{},cur:null,ez:0,wx:[0.15,1,0],goal:[0.15,1,0],pl:0,ph:0,gl_:0,gh:0,sy:9,
   U(){ return {dayT:{value:null},dayB:{value:null},persist:{value:tex("img/persist.png")},dayOn:{value:0},dMix:{value:1},dOff:{value:new THREE.Vector2()},dOffB:{value:new THREE.Vector2()},wx:{value:new THREE.Vector4(0,1,0,0)},showWx:{value:1}}; },
   async load(){ this.D=await fetch("data/day.json",{cache:"no-cache"}).then(r=>r.json()); let o=0; const [y0,m0]=this.D.start.split("-").map(Number);
-    for(let y=y0,m=m0;o<this.D.n;){ const n=new Date(y,m,0).getDate(); this.off[`${y}-${String(m).padStart(2,"0")}`]=[o,n]; o+=n; if(++m>12){m=1;y++;} }
+    for(let y=y0,m=m0;o<this.D.n;){ const n=new Date(y,m,0).getDate(); this.off[`${y}-${String(m).padStart(2,"0")}`]=[o,Math.min(n,this.D.n-o),n]; o+=n; if(++m>12){m=1;y++;} }
     for(const l in DAY_T)Object.assign(T[l],DAY_T[l]); },
   init(){ const U=mat.uniforms, W=META.width_m/1000,Hh=META.height_m/1000;
     // sky: full-screen quad behind the scene; the sun disc keeps its place on the screen and is hidden by the mountains
@@ -61,7 +61,7 @@ const DAY={D:null,on:false,d:1,off:{},cur:null,ez:0,wx:[0.15,1,0],goal:[0.15,1,0
     tx.$ok?put():(tx.$cb??=[]).push(put); const nx=months[idx+1]; if(nx&&this.d>o[1]-6)tex(`day/${nx.k}.webp`);
     SUV.man=false; SUV.from=SUV.lvl; SUV.to=SUV.B.vL(D.w[i]); SUV.t0=performance.now(); SUV.ms=900;
     // river index: linear between the middles of neighbouring months
-    const S=SUV,n=S.sj.n,K=S.sj.months.indexOf(m.k),x=(this.d-0.5)/o[1]-0.5,q=Math.max(0,Math.min(S.sj.months.length-1,K+(x<0?-1:1))),w=Math.abs(x);
+    const S=SUV,n=S.sj.n,K=S.sj.months.indexOf(m.k),x=(this.d-0.5)/o[2]-0.5,q=Math.max(0,Math.min(S.sj.months.length-1,K+(x<0?-1:1))),w=Math.abs(x);
     for(const [g,l] of [[S.st.geometry.attributes,S.sl],[S.rv.geometry.attributes,S.rl]]){ for(let j=0;j<l.length;j++)g.m0.array[j]=g.m1.array[j]=(S.sm[K*n+l[j]]*(1-w)+S.sm[q*n+l[j]]*w)/255; g.m0.needsUpdate=g.m1.needsUpdate=true; }
     // weather
     const c=D.c[i],mm=v=>v<0.3?0:Math.min(1,0.22+v/16),pL=D.r[i]/10+D.s[i]/7,pH=D.rm[i]/10+D.sm[i]/7; this.goal=[c===0?Math.min(0.22,D.cl[i]/200):c===1?0.45:c===2?0.92:0.88,[1,0.75,0.06,0.10,0.08][c],c===3?Math.min(1,0.35+D.r[i]/200):0];
@@ -77,13 +77,13 @@ const DAY={D:null,on:false,d:1,off:{},cur:null,ez:0,wx:[0.15,1,0],goal:[0.15,1,0
   ui(){ this.strip(); const m=months[idx],o=this.off[m.k],D=this.D,w=$("wxC"); if(!o){w.innerHTML="";return;}
     const T1=v=>`${fmt(v/10,0)} °C`;
     if(!this.on){ const n=[0,0,0,0,0]; let ts=0,p=0; for(let i=o[0];i<o[0]+o[1];i++){n[D.c[i]]++; ts+=D.t[i]; p+=D.r[i]/10+D.s[i]/7;}
-      w.innerHTML=`<div class="wl">${n.map((v,c)=>v?`<span title="${t("wx")[c]}">${WX_IC[c]} ${v}</span>`:"").join("")}<em>${t("days")}</em></div><div class="ws">${t("tAvg")} ${T1(ts/o[1])} · ${t("pr")} ${fmt(p,0)} mm</div>`; return; }
+      w.innerHTML=`<div class="wl">${n.map((v,c)=>v?`<span title="${t("wx")[c]}">${WX_IC[c]} ${v}</span>`:"").join("")}<em>${t("days")}</em></div><div class="ws">${o[1]<o[2]?t("upTo")(o[1],t("M")[m.m])+": ":""}${t("tAvg")} ${T1(ts/o[1])} · ${t("pr")} ${fmt(p,0)} mm</div>`; return; }
     const i=this.i(),c=D.c[i],M=t("M"); $("mName").textContent=L==="en"?`${this.d} ${M[m.m].toUpperCase()} ${m.y}`:`${this.d} ${M[m.m].toUpperCase()} ${m.y}`; $("sLab").textContent=`${this.d} ${M[m.m]} ${m.y}`; $("mSub").textContent=`${t("snowSrc")}: ${t("dSnow")} · ${t("dSeen")(D.ck[i])}`;
     const pc=[D.r[i]>=1?`${t("rain")} ${fmt(D.r[i]/10,1)} mm`:"",D.s[i]>=1?`${t("snow")} ${fmt(D.s[i]/10,1)} cm`:""].filter(Boolean),pm=[D.rm[i]>=1?`${t("rain")} ${fmt(D.rm[i]/10,1)} mm`:"",D.sm[i]>=1?`${t("snow")} ${fmt(D.sm[i]/10,1)} cm`:""].filter(Boolean);
     w.innerHTML=`<div class="wl big"><span>${WX_IC[c]}</span><b>${t("wx")[c]}</b><b>${T1(D.t[i])}</b></div><div class="ws">${[...pc,`${t("cloud")} ${D.cl[i]}%`,`${t("wind")} ${D.wd[i]} ${t("kmh")}`].join(" · ")}</div><div class="ws">${t("mt")}: ${[T1(D.tm[i]),...pm].join(" · ")}</div>`+(D.pt[i]!=null?`<div class="ws st">${t("st")}: ${fmt(D.pt[i],1)} °C${D.pp[i]!=null?` · ${fmt(D.pp[i],1)} mm`:""}</div>`:"");
     const sn=D.sn[i],p7=i>=7?D.sn[i-7]-sn:null; $("kSnow").innerHTML=`${fmt(sn)}<small>km²</small>`; $("kSnowS").textContent=`${t("ofBasin")(fmt(sn/S.land_km2*100,0))} · ${t("dSnow")}`; $("kSnowB").style.width=sn/S.land_km2*100+"%";
     $("kMelt").innerHTML=p7==null?"—":`${fmt(Math.max(0,p7))}<small>km²</small>`; $("kMeltS").textContent=p7>0?t("d7"):t("dNo7");
-    { const v=$("kVegS"); v.innerHTML=v.innerHTML.replace("<em>",` · ${t("dMonth")}<em>`); }
+    { const v=$("kVegS"); const x=" · "+(m.one?`${t("img")}: ${m.one.slice(8)}.${m.one.slice(5,7)}`:t("dMonth")); if(!v.textContent.includes(x))v.innerHTML=v.innerHTML.replace("<em>",x+"<em>"); }
     $("kWater").innerHTML=`${fmt(D.w[i],1)}<small>km²</small>`; $("kWaterS").textContent=D.wo[i]===1?`${t("img")}: Sentinel-2`:t("dWi"); this.chart(); },
   chart(){ if(!ch1)return; const m=months[idx],[o,n]=this.off[m.k],D=this.D,ds=ch1.data.datasets,R=[...Array(n).keys()]; ch1.$day=true; ch1.$y=null; ch1.$gaps=null; ch1.$keys=R.map(j=>j+1); ch1.data.labels=R.map(j=>j+1); ds[0].data=R.map(j=>D.sn[o+j]/1000); ds[0].pointRadius=0; ds[1].data=R.map(j=>D.w[o+j]); ds[1].pointRadius=R.map(j=>D.wo[o+j]===1?4:0); ds[2].data=[];
     ds[3]=this.bar||(this.bar={type:"bar",yAxisID:"y2",backgroundColor:"rgba(160,190,255,.55)",barPercentage:.7,order:9}); ds[3].label=t("prAx"); ds[3].data=R.map(j=>Math.round((D.r[o+j]/10+D.s[o+j]/7)*10)/10); ch1.options.scales.y2={display:false,min:0,max:Math.max(30,...ds[3].data)*1.6};

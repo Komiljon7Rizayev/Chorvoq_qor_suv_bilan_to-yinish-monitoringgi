@@ -6311,6 +6311,45 @@ null,
 "melt": 175.6,
 "swe": 190.5,
 "snowfall": 536.4
+},
+{
+"k": "2026-12",
+"y": 2026,
+"m": 12,
+"lvl": "SR",
+"n": 1,
+"one": "2026-12-16",
+"snow_km2": 9731,
+"obs_pct": 100.0,
+"zones": null,
+"snow_png": true,
+"water_km2": 32.4,
+"water_date": "2026-12-16",
+"water_src": null,
+"water_png": true,
+"rgb": true,
+"snow_pct": 97.85,
+"s2_km2": 9731,
+"cov": 100.0,
+"s2_cov": 100.0,
+"share": [
+100.0,
+0.0,
+0.0
+],
+"veg": {
+"km2": 2,
+"pct": 0.0,
+"snow_km2": 9749,
+"mean": -0.08,
+"p01": -0.98,
+"p99": 0.19,
+"cov": 100.0,
+"s2": 100.0,
+"ls": 0.0,
+"mo": 0.0
+},
+"veg_png": true
 }
 ],
 "toa_check": {
