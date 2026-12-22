@@ -132,6 +132,17 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
   html,body{overflow:auto}#app{height:auto;min-height:100vh}#stage{height:max(78vh,680px)}
   .legend,footer{display:none} #labels .lb:not(.water){display:none!important}
   .inset{right:10px;bottom:78px;padding:5px 6px 3px}.inset svg{width:150px;height:auto}.inset .it{display:none}}
+.legend .fxn{font-size:11px;line-height:1.35;color:var(--mut);margin:2px 0 6px}
+#blkP{display:none;position:absolute;left:18px;bottom:84px;z-index:2;width:330px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+.blk .kpi:not(.water){display:none}.blk #blkP{display:block}.blk .legend,.blk .inset,.blk footer,.blk .lb.far{display:none!important}
+#blkP .bh{display:flex;align-items:center;gap:10px;font-size:13px}#blkP .bh .btn{width:30px;height:30px;padding:0;border-radius:50%;font-size:11px;flex:none}
+#blkP canvas{width:100%;height:auto;display:block;margin-top:6px}#blkP input{width:100%;accent-color:#5aaaff;margin:2px 0 0}
+#blkP .be{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut)}#blkW{color:#cfe4ff;font-weight:600}
+#blkP .bk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#blkP .bk div{background:rgba(255,255,255,.06);border-radius:9px;padding:6px 9px}
+#blkP .bk i{display:block;font-style:normal;font-size:11px;color:var(--mut)}#blkP .bk b{font-size:16px;white-space:nowrap}#blkP .bk small{font-size:11.5px;font-weight:600;color:#cdd6e0}
+#blkP .bn{font-size:10.5px;line-height:1.35;color:var(--mut);margin-top:7px}
+@media (max-height:820px) and (min-width:901px){.legend,#blkP{max-height:calc(100% - 172px);overflow-y:auto;scrollbar-width:thin}}
+@media (max-width:900px){#blkP{left:10px;right:10px;width:auto;bottom:74px;padding:8px 11px}#blkP canvas{max-height:70px;object-fit:fill}#blkP .bk{grid-template-columns:repeat(4,1fr)}#blkP .bk b{font-size:12.5px}#blkP .bk div{padding:5px 6px}#blkP .bn{display:none}.blk .kpi:not(.water){display:none}}
 </style>
 </head>
 <body>
@@ -149,6 +160,7 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
   <div class="vsep"></div>
   <button class="btn on" id="vBasin" data-t="basin"></button>
   <button class="btn" id="vRes" data-t="res"></button>
+  <button class="btn" id="vBlk" data-t="blk"></button>
   <button class="btn" id="vRot" data-t="rot"></button>
   <button class="btn" id="vInfo" data-t="method"></button>
   <div class="vsep"></div>
@@ -174,7 +186,8 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
       <div class="ttl" data-t="layers"></div>
       <div class="lyr on" data-ly="snow"><span class="sw" style="background:#e9f6ff"></span><span data-t="lgSnow"></span><span class="tg"></span></div>
       <div class="lyr on" data-ly="water"><span class="sw" style="background:#3c96ff"></span><span data-t="lgWater"></span><span class="tg"></span></div>
-      <div class="lyr" data-ly="veg"><span class="sw" style="background:linear-gradient(135deg,#a6c34a,#2f9e3a,#0b6b22)"></span><span data-t="lgVeg"></span><span class="tg"></span></div></div>
+      <div class="lyr" data-ly="veg"><span class="sw" style="background:linear-gradient(135deg,#a6c34a,#2f9e3a,#0b6b22)"></span><span data-t="lgVeg"></span><span class="tg"></span></div>
+      <div class="lyr on" data-ly="flow"><span class="sw" style="background:linear-gradient(90deg,#2a80db,#b3f2ff)"></span><span data-t="lgFlow"></span><span class="tg"></span></div><div class="fxn" data-t="lgFx"></div></div>
     <div><span class="sw" style="background:#7d8590"></span><span data-t="lgNo"></span></div>
     <div><span class="sw" style="background:none;border:2px solid #e2b55a"></span><span data-t="lgBasin"></span></div>
     <div><span class="rdg"></span><span data-t="lgRidge"></span></div>
@@ -194,6 +207,7 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 </div></div>
 </div>
 <div id="info"><div class="box"><button class="btn x" onclick="info.style.display='none'" data-t="close"></button><div id="infoBody"></div></div></div>
+<script src="suv3d.js?v=8"></script>
 <script>
 const T={
 uz:{cKAZ:"QOZOĞISTON",cUZB:"ÖZBEKISTON",cKGZ:"QIRĞIZISTON",cTJK:"TOJIKISTON",cTKM:"TURKMANISTON",cAFG:"AFĞONISTON",tash:"Toşkent",chvShort:"Çorvoq",locT:"Joylaşuv: Toşkent şahridan ~70 km şimoli-şarqda",gapMsg:"Sun'iy yöldoş tasviri mavjud emas (bulut yoki çala tasvir)",gapM:"töliq tasvir yöq",charts:"Grafiklar",layers:"Qatlamlar",title:"Yillar kesimida qor va ösimlik qoplami hamda Çorvoq suv ombori suv yuzasi maydoni dinamikasi",basin:"Havza",res:"Çorvoq",rot:"Aylantiriş",method:"Usul",
@@ -211,7 +225,9 @@ uz:{cKAZ:"QOZOĞISTON",cUZB:"ÖZBEKISTON",cKGZ:"QIRĞIZISTON",cTJK:"TOJIKISTON",
  <h4>Qor</h4>Sentinel-2 (20 m): NDSI &gt; 0,4 va B8 &gt; 0,11. Sentinel-2 sun'iy yöldoş tasviri mavjud bölmagan joylar avval Landsat 8/9 (30 m, xuddi şu NDSI usuli), keyin NASA MODIS (MOD10A1/MYD10A1, 500 m, har kuni) bilan töldirilgan. Agar Sentinel-2 havzaning 50 foizidan kamini qamragan yoki töldiruvçidan ±15 foiz punktdan köp farq qilsa, butun oy Landsat böyiça olinadi (böşliqlari MODIS bilan); Landsat ham 50 foizdan kam bölsa, MODIS böyiça. Har oy ostida manbalar uluşi yozilgan.
  <h4>Erigan qor</h4>Qor maydonining oldingi oyga nisbatan qisqarişi (km²).
  <h4>Yaşillik qoplami</h4>NDVI = (NIR − Qizil)/(NIR + Qizil): Sentinel-2 oylik median, böşliqlar Landsat 8/9, keyin MODIS MOD13Q1 (250 m). Ösimlik: NDVI &gt; 0,2, ya'ni tuproq yoki toşni ösimlikdan ajratadigan çegara qiymati.
- <h4>Suv</h4>Sentinel-2 (10 m): MNDWI &gt; 0, oyning 15-sanasiga eng yaqin bulutsiz surat. Bunday surat bölmagan oylarda oy davomidagi barça bulutsiz Sentinel-2 va Landsat 8/9 kuzatuvlarining oylik kompoziti olinadi, bulut qolgan joylar Sentinel-1 radari (VV &lt; −16 dB) bilan töldiriladi. Faqat Çorvoq suv ombori suv yuzasi maydoni ölçanadi, suv sathi va hajmi emas.
+ <h4>Suv</h4>Sentinel-2 (10 m): MNDWI &gt; 0, oyning 15-sanasiga eng yaqin bulutsiz surat. Bunday surat bölmagan oylarda oy davomidagi barça bulutsiz Sentinel-2 va Landsat 8/9 kuzatuvlarining oylik kompoziti olinadi, bulut qolgan joylar Sentinel-1 radari (VV &lt; −16 dB) bilan töldiriladi. Bevosita faqat suv yuzasi maydoni ölçanadi. Tor vodiylardagi qişki toğ soyasi suv deb hisoblanmasligi uçun ombor çegarasi aprel–sentabr suratlaridan olingan.
+ <h4>Suv ombori 3D</h4>Suv sathi maydondan taxminiy hisoblanadi: 835 m – 13,1 km², 892,1 m – 40,0 km² nuqtalari orasidagi egri çiziq (ombor ma'lumotlari portali). Hajm ham şu egri çiziqdan. Ombor tubi 127 oylik suv çegaralaridan tiklangan (ölçangan çegaralarga örtaça moslik 96%), 838 m dan pasti taxminiy; bu batimetrik ölçov emas.
+ <h4>Harakatli effektlar</h4>Oqim yöllari GLO-30 relyefidan (≥ 12 km² suv yiğiş maydoni), oqim yorqinligi yuqoridagi qor maydoni qisqarişiga boğliq. Oqim tezligi, tölqin, qor qalinligi va oylar orasidagi silliq ötiş – vizual effekt, ölçov emas.
  <h4>Xarita</h4>Haqiqiy rang: Sentinel-2 oylik bulutsiz median kompoziti; böşliqlar Landsat 8/9, keyin MODIS bilan. Relyef: Copernicus GLO-30, balandlik 2× börttirilgan. Nomlar: OpenStreetMap.`},
 en:{cKAZ:"KAZAKHSTAN",cUZB:"UZBEKISTAN",cKGZ:"KYRGYZSTAN",cTJK:"TAJIKISTAN",cTKM:"TURKMENISTAN",cAFG:"AFGHANISTAN",tash:"Tashkent",chvShort:"Charvak",locT:"Location: ~70 km northeast of Tashkent city, Uzbekistan",gapMsg:"No satellite image available (clouds or incomplete image)",gapM:"no complete image",charts:"Charts",layers:"Layers",title:"Snow and vegetation cover and Charvak Reservoir water surface area dynamics over the years",basin:"Catchment",res:"Reservoir",rot:"Rotate",method:"Method",
  snowSrc:"Snow",tSnow2:"Apr–Jun snow (mean)",tWater2:"May–Sep peak Charvak Reservoir water surface",allY:"All years",kSnow:"Mountain snow",kMelt:"Snowmelt",kWater:"Charvak Reservoir water surface",mRgb:"True colour",mCls:"Snow & water",mVeg:"Greenness",kVeg:"Vegetation cover",lgVeg:"vegetation (NDVI > 0.2)",avg:"mean",vegT:"vegetation",dsVeg:"vegetation, thousand km²",
@@ -228,7 +244,9 @@ en:{cKAZ:"KAZAKHSTAN",cUZB:"UZBEKISTAN",cKGZ:"KYRGYZSTAN",cTJK:"TAJIKISTAN",cTKM
  <h4>Snow</h4>Sentinel-2 (20 m): NDSI &gt; 0.4 and B8 &gt; 0.11. Areas with no Sentinel-2 satellite image available are filled first with Landsat 8/9 (30 m, same NDSI rule), then with NASA MODIS (MOD10A1/MYD10A1, 500 m, daily). If Sentinel-2 saw < 50 % of the catchment or differs from the filler by more than ±15 percentage points, the whole month uses Landsat (gaps MODIS); if Landsat also saw < 50 %, MODIS. Source shares are shown for every month.
  <h4>Snowmelt</h4>Decrease of snow cover versus the previous month (km²).
  <h4>Vegetation cover</h4>NDVI = (NIR − Red)/(NIR + Red): Sentinel-2 monthly median, gaps Landsat 8/9, then MODIS MOD13Q1 (250 m). Vegetation: NDVI &gt; 0.2 — the soil/rock vs vegetation boundary of the NDVI threshold method.
- <h4>Water</h4>Sentinel-2 (10 m): MNDWI &gt; 0, clearest image nearest the 15th. In months without such an image, a monthly composite of all clear Sentinel-2 and Landsat 8/9 observations is used; remaining cloud gaps are filled with Sentinel-1 radar (VV &lt; −16 dB). Charvak Reservoir water surface area only, not level or volume.
+ <h4>Water</h4>Sentinel-2 (10 m): MNDWI &gt; 0, clearest image nearest the 15th. In months without such an image, a monthly composite of all clear Sentinel-2 and Landsat 8/9 observations is used; remaining cloud gaps are filled with Sentinel-1 radar (VV &lt; −16 dB). Only the water surface area is measured directly. The reservoir limit is taken from April–September images so that winter hill shadow in narrow valleys is not counted as water.
+ <h4>Reservoir 3D</h4>The level is estimated from the area with a curve through 835 m – 13.1 km² and 892.1 m – 40.0 km² (reservoir data portal); volume comes from the same curve. The bed is rebuilt from 127 monthly shorelines (mean overlap with the observed extents 96 %), below 838 m it is assumed; it is not a bathymetric survey.
+ <h4>Animated effects</h4>Flow paths come from GLO-30 (≥ 12 km² upstream area); their brightness follows the upstream decrease of snow cover. Flow speed, waves, snow depth and the smooth transition between months are visual effects, not measurements.
  <h4>Map</h4>True colour: Sentinel-2 monthly cloud-free median; gaps from Landsat 8/9, then MODIS. Relief: Copernicus GLO-30, 2× vertical exaggeration. Names: OpenStreetMap.`},
 ru:{cKAZ:"КАЗАХСТАН",cUZB:"УЗБЕКИСТАН",cKGZ:"КЫРГЫЗСТАН",cTJK:"ТАДЖИКИСТАН",cTKM:"ТУРКМЕНИСТАН",cAFG:"АФГАНИСТАН",tash:"Ташкент",chvShort:"Чарвак",locT:"Расположение: ~70 км к северо-востоку от города Ташкента",gapMsg:"Спутниковый снимок недоступен (облачность или неполный снимок)",gapM:"нет полного снимка",charts:"Графики",layers:"Слои",title:"Динамика снежного и растительного покрова и водной поверхности Чарвакского водохранилища по годам",basin:"Бассейн",res:"Чарвак",rot:"Вращение",method:"Методика",
  snowSrc:"Снег",tSnow2:"снег апр–июн (среднее)",tWater2:"макс. водная поверхность Чарвакского водохранилища, май–сен",allY:"Все годы",kSnow:"Снег в горах",kMelt:"Таяние снега",kWater:"Водная поверхность Чарвакского водохранилища",mRgb:"Естественные цвета",mCls:"Снег и вода",mVeg:"Зелень",kVeg:"Растительный покров",lgVeg:"растительность (NDVI > 0,2)",avg:"ср.",vegT:"растительность",dsVeg:"растительность, тыс. км²",
@@ -245,20 +263,22 @@ ru:{cKAZ:"КАЗАХСТАН",cUZB:"УЗБЕКИСТАН",cKGZ:"КЫРГЫЗСТ
  <h4>Снег</h4>Sentinel-2 (20 м): NDSI &gt; 0,4 и B8 &gt; 0,11. Участки, где снимок Sentinel-2 отсутствует, заполнены сначала Landsat 8/9 (30 м, то же правило NDSI), затем NASA MODIS (MOD10A1/MYD10A1, 500 м, ежедневно). Если Sentinel-2 видел < 50 % водосбора или расходится с заполнителем более чем на ±15 п.п., весь месяц берётся по Landsat (пропуски — MODIS); если и Landsat < 50 % — по MODIS. Доли источников указаны для каждого месяца.
  <h4>Таяние</h4>Сокращение площади снежного покрова к прошлому месяцу (км²).
  <h4>Растительный покров</h4>NDVI = (NIR − Red)/(NIR + Red): месячная медиана Sentinel-2, пропуски — Landsat 8/9, затем MODIS MOD13Q1 (250 м). Растительность: NDVI &gt; 0,2 — граница почва/скалы и растительность в пороговом методе NDVI.
- <h4>Вода</h4>Sentinel-2 (10 м): MNDWI &gt; 0, чистый снимок, ближайший к 15-му числу. В месяцы без такого снимка берётся месячный композит всех безоблачных наблюдений Sentinel-2 и Landsat 8/9; оставшиеся облачные пропуски заполнены радаром Sentinel-1 (VV &lt; −16 дБ). Только площадь, не уровень и не объём.
+ <h4>Вода</h4>Sentinel-2 (10 м): MNDWI &gt; 0, чистый снимок, ближайший к 15-му числу. В месяцы без такого снимка берётся месячный композит всех безоблачных наблюдений Sentinel-2 и Landsat 8/9; оставшиеся облачные пропуски заполнены радаром Sentinel-1 (VV &lt; −16 дБ). Напрямую измеряется только площадь. Граница водохранилища взята по снимкам апреля–сентября, чтобы зимняя тень гор в узких долинах не считалась водой.
+ <h4>Водохранилище 3D</h4>Уровень оценён по площади через кривую между точками 835 м – 13,1 км² и 892,1 м – 40,0 км² (портал данных водохранилища); объём – по той же кривой. Дно восстановлено по 127 месячным береговым линиям (среднее совпадение с наблюдениями 96 %), ниже 838 м – предположение; это не батиметрическая съёмка.
+ <h4>Анимация</h4>Пути стока – по GLO-30 (водосбор ≥ 12 км²), яркость зависит от сокращения снега выше по течению. Скорость, волны, толщина снега и плавный переход между месяцами – визуальный эффект, а не измерение.
  <h4>Карта</h4>Естественные цвета: месячная безоблачная медиана Sentinel-2; пропуски — Landsat 8/9, затем MODIS. Рельеф: Copernicus GLO-30, вертикальное превышение 2×. Названия: OpenStreetMap.`}};
 let L=localStorage.getItem("lang")||"uz"; if(!T[L])L="uz";
 const t=k=>T[L][k];
 const fmt=(v,d=0)=>{ if(v==null) return "—"; const x=v.toLocaleString("ru-RU",{minimumFractionDigits:d,maximumFractionDigits:d}).replace(/[  ]/g," ").replace("-","−"); return L==="en"?x.replace(",","."):x; };
 const sgn=(v,d=0)=>{if(v==null)return"—"; const r=+v.toFixed(d); return (r>0?"+":r<0?"−":"")+fmt(Math.abs(r),d);};
-let S,META,LBL=[],HGT=null,ALL,months,idx=0,playing=null,yearSel="all";
+let S,META,LBL=[],HGT=null,ALL,months,idx=0,playing=null,yearSel="2026";
 const $=id=>document.getElementById(id);
 
 async function main(){
   [S,META,LBL]=await Promise.all(["series","meta","labels"].map(n=>fetch(`data/${n}.json`,{cache:"no-cache"}).then(r=>r.json())));
   RIDGES=await fetch("data/ridges.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).catch(()=>[]);
   ALL=S.months; months=ALL.filter(m=>!m.gap); const heights=new Int16Array(await (await fetch("data/terrain.bin",{cache:"no-cache"})).arrayBuffer());
-  HGT=heights; initGL(heights); initCharts(); initFilters(); applyLang();
+  HGT=heights; await SUV.load(); initGL(heights); initCharts(); initFilters(); applyLang();
   const sl=$("slider"); sl.max=months.length-1; sl.oninput=()=>{dragging=true; go(+sl.value);}; sl.onchange=()=>{dragging=false; go(+sl.value);};
   $("play").onclick=togglePlay;
   $("brand").onclick=e=>{ if(e.target.closest("a"))return; e.stopPropagation(); $("soc").classList.toggle("on"); };
@@ -289,7 +309,7 @@ function initFilters(){
 }
 function fillFilters(){
   if(!YEARS.length)return;
-  $("fYear").innerHTML=`<option value="all">${t("allY")}</option>`+YEARS.map(y=>`<option value="${y}">${y}</option>`).join("");
+  $("fYear").innerHTML=YEARS.map(y=>`<option value="${y}">${y}</option>`).join("");
   $("fYear").value=yearSel;
   $("fMon").innerHTML=t("M").slice(1).map((n,i)=>`<option value="${i+1}">${n}</option>`).join("");
 }
@@ -297,7 +317,7 @@ function fillFilters(){
 /* ---------- 3D ---------- */
 let renderer,scene,camera,controls,mat,texCache={},dirty=true;
 const loader=new THREE.TextureLoader();
-const KEEP=new Set(["img/base.jpg?v=3","img/clip.png?v=5","img/ridges.png?v=3"]), LRU=[];
+const KEEP=new Set(["img/block.jpg","data/block_dom.png","img/base.jpg?v=3","img/clip.png?v=5","img/ridges.png?v=3"]), LRU=[];
 function tex(url,nearest){
   if(texCache[url]){const i=LRU.indexOf(url); if(i>=0){LRU.splice(i,1); LRU.push(url);} return texCache[url];}
   const tx=loader.load(url,()=>{tx.needsUpdate=true; tx.$ok=true; dirty=true; (tx.$cb||[]).forEach(f=>f()); tx.$cb=null;});
@@ -306,6 +326,65 @@ function tex(url,nearest){
     while(LRU.length>14){const old=LRU.shift(), u=mat&&Object.values(mat.uniforms).some(x=>x.value===texCache[old]); if(u){LRU.push(old); if(LRU.length<=15)break; continue;} texCache[old].dispose(); delete texCache[old];}}
   return tx;
 }
+const SNW=`uniform sampler2D snow,snowB; uniform float hasSnow,hasSnowB,mixT; varying vec2 vUv; varying vec3 vN;
+  vec2 sAt(sampler2D s,float h){ if(h<0.5) return vec2(0.0); vec3 a=texture2D(s,vUv).rgb; return vec2(clamp((a.r*255.0/250.0)/max(a.g,0.05)*step(0.5,a.g),0.0,1.0),step(0.5,a.g)); }
+  float snowF(vec2 b,vec2 c){ return b.y<0.5?c.x*mix(hasSnowB<0.5?1.0:0.0,1.0,mixT):c.y<0.5?b.x*(1.0-mixT):mix(b.x,c.x,mixT); }`;
+const VERT=SNW+`uniform float showSnow,mode; varying vec3 vP;
+#ifdef PATCH
+ attribute vec2 luv; varying vec2 vL;
+#endif
+ void main(){ vUv=uv; vN=normalize(normal); vec3 q=position; float f=showSnow>0.5&&mode>0.5?snowF(sAt(snowB,hasSnowB),sAt(snow,hasSnow)):0.0; q.z+=smoothstep(0.1,0.9,f)*0.11; vP=vec3(position.x,q.z,-position.y);
+#ifdef PATCH
+ vL=luv; vec2 ed=min(luv,1.0-luv); q.z=mix(position.z,q.z,smoothstep(0.0,0.02,min(ed.x,ed.y)));
+#endif
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.0);}`;
+const FRAG=SNW+GL_NOISE+`uniform sampler2D base,clip,rgb,veg,ridge; uniform float uTime,hasWater,hasRgb,hasVeg,mode,showSnow,showWater,showVeg; uniform vec4 resUV; uniform vec3 light;
+      varying vec3 vP; uniform float showFlow;
+#ifdef PATCH
+ uniform sampler2D hi; uniform float block; varying vec2 vL;
+#endif
+      void main(){ vec3 ck=texture2D(clip,vUv).rgb; float cl=ck.r;
+        vec3 c=texture2D(base,vUv).rgb; float blk=0.0;
+        #ifdef PATCH
+        blk=block; if(cl<0.5&&blk<0.5) discard; c=pow(texture2D(hi,vL).rgb,vec3(0.80))*1.12; float ins=ck.b; if(blk>0.5){cl=1.0; ck.b=1.0; ck.g=0.0;}
+        #else
+        if(cl<0.5) discard; vec2 bw=vec2((vUv.x-resUV.x)/resUV.z,(1.0-vUv.y-resUV.y)/resUV.w); if(bw.x>0.0015&&bw.x<0.9985&&bw.y>0.0015&&bw.y<0.9985) discard;
+        #endif
+        vec2 sB=sAt(snowB,hasSnowB),sC=sAt(snow,hasSnow); float nz=fbm(vP.xz*2.3), wt=0.0;
+        if(mode<0.5){ if(hasRgb>0.5) c=texture2D(rgb,vUv).rgb; }
+        else{
+        float sf=snowF(sB,sC), sv=mix(sB.y,sC.y,mixT);
+        if(hasVeg>0.5&&showVeg>0.5){ vec3 vg=texture2D(veg,vUv).rgb; float nd=vg.r*2.0-1.0;
+            float k=smoothstep(0.18,0.22,nd)*step(0.5,vg.g)*(showSnow>0.5?1.0-step(0.5,sf):1.0);
+            vec3 gc=mix(vec3(0.65,0.76,0.29),vec3(0.04,0.43,0.13),smoothstep(0.2,0.65,nd));
+            c=mix(c,gc,k*0.85*(1.0-blk));}
+        if(hasSnow>0.5&&showSnow>0.5){
+          c=mix(c,vec3(0.49,0.52,0.56),(1.0-sC.y)*ck.b*0.5*mixT*(1.0-blk));
+          float gone=clamp(sB.x-sC.x,0.0,1.0)*sB.y*sC.y;                                  // where snow cover shrank since the previous month
+          vec2 dn=normalize(vec2(vN.x,-vN.y)+1e-4); float tr=vns(vec2(dot(vP.xz,vec2(-dn.y,dn.x))*7.0,dot(vP.xz,dn)*1.1-uTime*0.8));
+          wt=gone*smoothstep(0.55,0.85,tr)*(1.0-smoothstep(0.35,0.7,sf))*step(0.5,showFlow); c=mix(c,vec3(0.42,0.80,0.98),wt*0.62);
+          float cov=smoothstep(0.10,0.42,sf+(nz-0.5)*0.42*(1.0-abs(2.0*sf-1.0)))*sv;
+          vec3 sc=mix(vec3(0.70,0.81,0.94),vec3(1.0),smoothstep(0.15,0.85,dot(normalize(vN),light)+(nz-0.5)*0.25));
+          float gl=step(0.985,h21(floor(vP.xz*60.0)))*max(0.0,sin(uTime*1.7+h21(floor(vP.xz*60.0)+7.0)*40.0)); c=mix(c,sc*1.12+gl*0.25,cov*0.95); }
+        }
+        float sh=max(dot(normalize(vN),light),0.0);
+        float l=mode<0.5 ? 0.78+0.4*sh : 0.55+0.6*sh; if(blk>0.5) l=0.42+0.95*sh;
+        #ifdef PATCH
+        if(blk>0.5) c=mix(mix(vec3(dot(c,vec3(0.33))),c,0.45)*0.62,c,smoothstep(0.3,0.7,ins));
+        #endif
+        c=c*l*mix(0.3,1.0,smoothstep(0.5,0.9,cl)*(0.35+0.65*ck.b));
+        float rd=texture2D(ridge,vUv).r*25.5, tpp=max(fwidth(vUv.x*2195.0),1e-3), rpx=rd/tpp;    // distance to crest in screen pixels
+        float rin=step(rd,25.0)*(0.45+0.55*ck.b)*(1.0-blk);
+        c=mix(c,vec3(0.10,0.08,0.05),(1.0-smoothstep(1.6,2.8,rpx))*rin*0.55);          // dark halo (readable on snow)
+        c=mix(c,vec3(1.0,0.86,0.50),(1.0-smoothstep(0.7,1.5,rpx))*rin);
+        // catchment outline: constant ~3 px on screen at any zoom (screen-space derivative of the basin mask)
+        if(blk>0.5){gl_FragColor=vec4(c,1.0); return;}
+        float fw=max(fwidth(ck.b),1e-4), ln=1.0-smoothstep(2.0*fw,3.4*fw,abs(ck.b-0.5));
+        float far=clamp(fw*1.6-0.3,0.0,1.0);
+        float halo=1.0-smoothstep(3.2*fw,5.2*fw,abs(ck.b-0.5));
+        c=mix(c,vec3(0.08,0.06,0.03),halo*0.5*(1.0-far));
+        c=mix(c,vec3(1.0,0.72,0.25),max(ln,clamp(ck.g*1.3,0.0,1.0)*far));
+        gl_FragColor=vec4(c,1.0);}`;
 function initGL(H){
   const cv=$("gl"); renderer=new THREE.WebGLRenderer({canvas:cv,antialias:devicePixelRatio<1.5,powerPreference:"high-performance"});
   renderer.setPixelRatio(Math.min(1.25,devicePixelRatio)); scene=new THREE.Scene(); scene.background=new THREE.Color(0x22324a);
@@ -314,51 +393,17 @@ function initGL(H){
   const geo=terrainGeo(H,1);
   mat=new THREE.ShaderMaterial({uniforms:{
       base:{value:tex("img/base.jpg?v=3")},clip:{value:tex("img/clip.png?v=5")},ridge:{value:tex("img/ridges.png?v=3")},snow:{value:null},water:{value:null},rgb:{value:null},
-      hasRgb:{value:0},mode:{value:0},veg:{value:null},hasVeg:{value:0},showSnow:{value:1},showWater:{value:1},showVeg:{value:0},hasSnow:{value:0},hasWater:{value:0},resUV:{value:new THREE.Vector4(...META.res_uv)},
+      hasRgb:{value:0},mode:{value:0},veg:{value:null},hasVeg:{value:0},showSnow:{value:1},showWater:{value:1},showVeg:{value:0},showFlow:{value:1},uTime:{value:0},mixT:{value:1},snowB:{value:null},hasSnowB:{value:0},hasSnow:{value:0},hasWater:{value:0},resUV:{value:new THREE.Vector4(...META.res_uv)},
       light:{value:new THREE.Vector3(-0.5,0.6,0.62).normalize()}},
     extensions:{derivatives:true},
-    vertexShader:`varying vec2 vUv; varying vec3 vN; void main(){vUv=uv; vN=normalize(normal);
-      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-    fragmentShader:`uniform sampler2D base,clip,snow,water,rgb,veg,ridge; uniform float hasSnow,hasWater,hasRgb,hasVeg,mode,showSnow,showWater,showVeg; uniform vec4 resUV; uniform vec3 light;
-      varying vec2 vUv; varying vec3 vN;
-      void main(){ vec3 ck=texture2D(clip,vUv).rgb; float cl=ck.r; if(cl<0.5) discard;
-        vec3 c=texture2D(base,vUv).rgb;
-        if(mode<0.5){ if(hasRgb>0.5) c=texture2D(rgb,vUv).rgb; }
-        else{
-        float sf=0.0;
-        if(hasSnow>0.5){ vec3 s0=texture2D(snow,vUv).rgb; sf=(s0.r*255.0/250.0)/max(s0.g,0.05)*step(0.5,s0.g); }
-        if(hasVeg>0.5&&showVeg>0.5){ vec3 vg=texture2D(veg,vUv).rgb; float nd=vg.r*2.0-1.0;
-            float k=smoothstep(0.18,0.22,nd)*step(0.5,vg.g)*(showSnow>0.5?1.0-step(0.5,sf):1.0);
-            vec3 gc=mix(vec3(0.65,0.76,0.29),vec3(0.04,0.43,0.13),smoothstep(0.2,0.65,nd));
-            c=mix(c,gc,k*0.85);}
-        if(hasSnow>0.5&&showSnow>0.5){ vec3 sn=texture2D(snow,vUv).rgb; float valid=sn.g, inb=sn.b;
-          float f=(sn.r*255.0/250.0)/max(valid,0.05);
-          c=mix(c,vec3(0.49,0.52,0.56),(1.0-valid)*inb*0.5);
-          c=mix(c,vec3(0.92,0.97,1.0),smoothstep(0.08,0.55,f)*valid*0.9); }
-        if(hasWater>0.5&&showWater>0.5){ float vt=1.0-vUv.y; vec2 w=vec2((vUv.x-resUV.x)/resUV.z,(vt-resUV.y)/resUV.w);
-          if(w.x>0.0&&w.x<1.0&&w.y>0.0&&w.y<1.0){ float k=floor(texture2D(water,vec2(w.x,1.0-w.y)).r*255.0/80.0+0.5);
-            if(k==2.0) c=mix(c,vec3(0.20,0.52,0.95),0.88); else if(k==3.0) c=mix(c,vec3(0.6,0.63,0.67),0.6);} }
-        }
-        float sh=max(dot(normalize(vN),light),0.0);
-        float l=mode<0.5 ? 0.78+0.4*sh : 0.55+0.6*sh;
-        c=c*l*mix(0.3,1.0,smoothstep(0.5,0.9,cl)*(0.35+0.65*ck.b));
-        float rd=texture2D(ridge,vUv).r*25.5, tpp=max(fwidth(vUv.x*2195.0),1e-3), rpx=rd/tpp;    // distance to crest in screen pixels
-        float rin=step(rd,25.0)*(0.45+0.55*ck.b);
-        c=mix(c,vec3(0.10,0.08,0.05),(1.0-smoothstep(1.6,2.8,rpx))*rin*0.55);          // dark halo (readable on snow)
-        c=mix(c,vec3(1.0,0.86,0.50),(1.0-smoothstep(0.7,1.5,rpx))*rin);
-        // catchment outline: constant ~3 px on screen at any zoom (screen-space derivative of the basin mask)
-        float fw=max(fwidth(ck.b),1e-4), ln=1.0-smoothstep(2.0*fw,3.4*fw,abs(ck.b-0.5));
-        float far=clamp(fw*1.6-0.3,0.0,1.0);
-        float halo=1.0-smoothstep(3.2*fw,5.2*fw,abs(ck.b-0.5));
-        c=mix(c,vec3(0.08,0.06,0.03),halo*0.5*(1.0-far));
-        c=mix(c,vec3(1.0,0.72,0.25),max(ln,clamp(ck.g*1.3,0.0,1.0)*far));
-        gl_FragColor=vec4(c,1.0);}`});
+    vertexShader:VERT,
+    fragmentShader:FRAG});
   const mesh=new THREE.Mesh(geo,mat); mesh.rotation.x=-Math.PI/2; scene.add(mesh);
   camera=new THREE.PerspectiveCamera(42,1,0.1,2000);
   controls=new THREE.OrbitControls(camera,cv); controls.enableDamping=true; controls.maxPolarAngle=1.45; controls.minDistance=0.3; controls.maxDistance=420; controls.screenSpacePanning=false;
   controls.enableZoom=false; controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.ROTATE};
   controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};
-  window.MESH=mesh; cv.addEventListener("dblclick",flyTo); cv.addEventListener("contextmenu",e=>e.preventDefault());
+  window.MESH=mesh; SUV.init(FRAG,VERT); cv.addEventListener("dblclick",flyTo); cv.addEventListener("contextmenu",e=>e.preventDefault());
   cv.addEventListener("wheel",e=>{ e.preventDefault(); cancelAnimationFrame(anim);
     const k=Math.exp(Math.max(-1,Math.min(1,e.deltaY*(e.deltaMode?0.05:0.0015))));
     const P=pick(e.clientX,e.clientY)||controls.target.clone();
@@ -373,7 +418,7 @@ function initGL(H){
   const rs=()=>{const r=cv.parentElement.getBoundingClientRect(); if(!r.width||!r.height)return; renderer.setSize(r.width,r.height,false); camera.aspect=r.width/r.height; camera.updateProjectionMatrix(); dirty=true;};
   addEventListener("resize",rs); new ResizeObserver(rs).observe(cv.parentElement); rs();
   controls.addEventListener("change",()=>{dirty=true;});
-  (function loop(){requestAnimationFrame(loop); const ch=controls.update(); if(ch||dirty||controls.autoRotate){dirty=false; renderer.render(scene,camera); placeLabels(); placePop();}})();
+  (function loop(){requestAnimationFrame(loop); SUV.tick(performance.now()); const ch=controls.update(); if(ch||dirty||controls.autoRotate){dirty=false; renderer.render(scene,camera); placeLabels(); placePop();}})();
 }
 function terrainGeo(H,st){ const W=META.width_m/1000,Hh=META.height_m/1000,EX=2.0, nx=Math.floor((META.nx-1)/st)+1, ny=Math.floor((META.ny-1)/st)+1;
   const geo=new THREE.PlaneGeometry(W*(nx-1)*st/(META.nx-1),Hh*(ny-1)*st/(META.ny-1),nx-1,ny-1), p=geo.attributes.position, uv=geo.attributes.uv;
@@ -382,10 +427,11 @@ function terrainGeo(H,st){ const W=META.width_m/1000,Hh=META.height_m/1000,EX=2.
   geo.computeVertexNormals(); return geo; }
 function gpuCheck(){ const gl=renderer.getContext(); renderer.render(scene,camera); gl.finish(); const t0=performance.now();
   for(let k=0;k<4;k++){renderer.render(scene,camera);} gl.finish(); const ms=(performance.now()-t0)/4;
-  if(ms>16){ const g=window.MESH.geometry; window.MESH.geometry=terrainGeo(HGT,2); g.dispose(); dirty=true; console.log("slow GPU ("+ms.toFixed(0)+" ms/frame): half-resolution terrain"); } }
+  if(ms>16){ const g=window.MESH.geometry; window.MESH.geometry=terrainGeo(HGT,2); g.dispose(); const q=SUV.patch.geometry; SUV.patch.geometry=SUV.blockGeo(4); q.dispose(); SUV.fps=15; dirty=true; console.log("slow GPU ("+ms.toFixed(0)+" ms/frame): half-resolution terrain"); } }
 /* ridge crest lines (OpenStreetMap natural=ridge), draped on the terrain */
 let RIDGES=[];
-function hAt(x,z){ const W=META.width_m/1000,Hh=META.height_m/1000,nx=META.nx,ny=META.ny;
+function hAt(x,z){ return SUV.inBox(x,z)?SUV.y(SUV.hz(x,z)):hMain(x,z); }
+function hMain(x,z){ const W=META.width_m/1000,Hh=META.height_m/1000,nx=META.nx,ny=META.ny;
   const c=Math.max(0,Math.min(nx-1.001,(x+W/2)/W*(nx-1))), r=Math.max(0,Math.min(ny-1.001,(z+Hh/2)/Hh*(ny-1))), c0=Math.floor(c), r0=Math.floor(r), fc=c-c0, fr=r-r0;
   const g=(i,j)=>HGT[j*nx+i]; const h=g(c0,r0)*(1-fc)*(1-fr)+g(c0+1,r0)*fc*(1-fr)+g(c0,r0+1)*(1-fc)*fr+g(c0+1,r0+1)*fc*fr; return (h-META.hmin)/1000*2.0; }
 function addRidges(){
@@ -430,11 +476,11 @@ function addRidges(){
 /* labels (OpenStreetMap ridge / peak names) */
 let lbEls=[];
 function buildLabels(){
-  const box=$("labels"); box.innerHTML=""; lbEls=LBL.map(l=>{const d=document.createElement("div"); d.className="lb "+l.kind; d.innerHTML=l[L]+(l.kind==="peak"?`<small>${fmt(l.h)} m</small>`:""); box.appendChild(d); return [d,new THREE.Vector3(l.x,hAt(l.x,l.z)+0.02,l.z)];});
+  const box=$("labels"); box.innerHTML=""; lbEls=LBL.map(l=>{const d=document.createElement("div"); d.className="lb "+l.kind; if(!SUV.inBox(l.x,l.z)||l.kind==="ridge")d.classList.add("far"); d.innerHTML=l[L]+(l.kind==="peak"?`<small>${fmt(l.h)} m</small>`:""); box.appendChild(d); return [d,new THREE.Vector3(l.x,hAt(l.x,l.z)+0.02,l.z)];});
 }
 function placeLabels(){
   if(!lbEls.length)return; const r=$("gl").getBoundingClientRect(), dist=camera.position.distanceTo(controls.target);
-  for(const [d,p] of lbEls){ const v=p.clone().project(camera);
+  for(const [d,p] of lbEls){ const v=p.clone(); if(SUV.on)v.y*=SUV.g.scale.y; if(d.classList.contains("water"))v.y=SUV.y(SUV.lvl)*SUV.g.scale.y; v.project(camera);
     if(v.z>1||Math.abs(v.x)>1.02||Math.abs(v.y)>1.02||camera.position.distanceTo(p)>Math.max(150,dist*3)){d.style.display="none";continue;}
     d.style.display=""; d.style.left=((v.x+1)/2*r.width)+"px"; d.style.top=((1-v.y)/2*r.height)+"px";}
 }
@@ -458,7 +504,7 @@ async function showElev(x,y){
   const E=await loadElev(); const c=Math.min(E.w-1,Math.floor(u*E.w)), r=Math.min(E.h-1,Math.floor(v*E.h)), i=(r*E.w+c)*4;
   const h=E.d[i]*256+E.d[i+1]; const [la,lo]=utm2ll(META.x0+u*META.width_m, META.y1-v*META.height_m);
   const rr=$("gl").getBoundingClientRect(), pop=$("pop");
-  pop.innerHTML=`<b>${fmt(h)} ${t("elev")}</b> <br><span style="color:var(--mut)">${la.toFixed(4)}° N, ${lo.toFixed(4)}° E</span>`;
+  pop.innerHTML=P.$w?`<b>≈${fmt(SUV.lvl,1)} m</b> ${t("wl")}`:`<b>${fmt(h)} ${t("elev")}</b> <br><span style="color:var(--mut)">${la.toFixed(4)}° N, ${lo.toFixed(4)}° E</span>`;
   pop.style.display="block"; placePop();
 }
 function utm2ll(E,N){ // WGS84 UTM zone 42N -> lat/lon
@@ -474,7 +520,7 @@ let anim=null;
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
 function pick(x,y){
   const r=$("gl").getBoundingClientRect(); mouse.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);
-  ray.setFromCamera(mouse,camera); const h=ray.intersectObject(window.MESH)[0]; return h?h.point:null;
+  ray.setFromCamera(mouse,camera); const h=ray.intersectObjects([...(window.MESH.visible?[window.MESH]:[]),SUV.patch,...(mat.uniforms.showWater.value>0.5?[SUV.water]:[])]).filter(h=>h.object===window.MESH?!SUV.inBox(h.point.x,h.point.z):h.object!==SUV.water||(SUV.hz(h.point.x,h.point.z)<SUV.lvl&&SUV.isWat(h.point.x,h.point.z)))[0]; if(h)h.point.$w=h.object===SUV.water; return h?h.point:null;
 }
 function flyTo(e){
   const tg=pick(e.clientX,e.clientY); if(!tg)return; const d=camera.position.clone().sub(controls.target), dist=Math.max(4,d.length()*0.4);
@@ -486,6 +532,7 @@ function animTo(pos,tgt,ms=1100){
     camera.position.lerpVectors(p0,pos,e); controls.target.lerpVectors(t0,tgt,e); dirty=true; if(k<1)anim=requestAnimationFrame(step);})();
 }
 function view(which,instant){
+  if(SUV.on)SUV.toggle(false,true), cancelAnimationFrame(anim);
   const W=META.width_m/1000,Hh=META.height_m/1000;
   let tgt,pos;
   if(which==="basin"){const ph=innerWidth<=900; const sx=innerWidth<=1450?-36:-18; tgt=ph?new THREE.Vector3(-64,2,8):new THREE.Vector3(sx,2,0); pos=ph?new THREE.Vector3(-74,95,112):new THREE.Vector3(sx-12,98,96);}
@@ -498,7 +545,7 @@ function view(which,instant){
 function setMode(v){mat.uniforms.mode.value=v; dirty=true; ["mRgb","mCls"].forEach((b,i)=>$(b).classList.toggle("on",i===v)); $("lgCls").style.display=v===1?"":"none";
   if(v===1){ const e=document.querySelector('.lyr[data-ly="veg"]'); e.classList.add("on"); mat.uniforms.showVeg.value=1; if(typeof months!=="undefined"&&months&&months[idx]) setTex(months[idx]); }}
 $("mRgb").onclick=()=>setMode(0); $("mCls").onclick=()=>setMode(1);
-const LY={snow:"showSnow",water:"showWater",veg:"showVeg"};
+const LY={snow:"showSnow",water:"showWater",veg:"showVeg",flow:"showFlow"};
 document.querySelectorAll(".lyr").forEach(el=>el.onclick=()=>{el.classList.toggle("on"); mat.uniforms[LY[el.dataset.ly]].value=el.classList.contains("on")?1:0; dirty=true;
   if(el.dataset.ly==="veg"&&el.classList.contains("on")) setTex(months[idx]);});
 /* charts dock: drag to resize, button to hide/show */
@@ -539,7 +586,7 @@ function go(i){
     $("kWater").innerHTML=`${fmt(m.water_km2,1)}<small>km²</small>`;
     const d=m.water_date; $("kWaterS").innerHTML=(dW!=null?`${sgn(dW,1)} km² ${t("vsPrev")}`:"")+(d?`<em>${t("img")}: ${+d.slice(8)} ${L==="en"?t("M")[+d.slice(5,7)]:t("M")[+d.slice(5,7)].toLowerCase()} ${d.slice(0,4)}</em>`:`<em>${t(m.water_src==="radar"?"wRadar":"wComp")}</em>`);}
   else{$("kWater").innerHTML="—"; $("kWaterS").innerHTML=`<span class="warn">${t("noScene")}</span>`;}
-  if(ch1){ch1.$cursor=ch1.$keys.indexOf(m.k); ch1.update("none");}
+  if(ch1){ if(ch1.$y!==m.y)refreshCh1(); ch1.$cursor=ch1.$keys.indexOf(m.k); ch1.update("none");}
   if(ch2){ch2.$sel=YEARS.indexOf(m.y); ch2.update("none");}
 }
 let dragging=false;
@@ -551,15 +598,15 @@ function useTex(name,flag,url,nearest){ const U=mat.uniforms;
 function setTex(m){ setTex.cur=m.k;
   useTex("rgb","hasRgb",m.rgb&&`rgb/${m.k}.jpg`);
   useTex("veg","hasVeg",m.veg_png&&mat.uniforms.showVeg.value&&`veg/${m.k}.png`);
-  useTex("snow","hasSnow",m.snow_png&&`snow/${m.k}.png`,false);
-  useTex("water","hasWater",m.water_png&&`water/${m.k}.png`,true);
-  for(const d of [1]){const n=months[idx+d]; if(n){ if(n.snow_png)tex(`snow/${n.k}.png`); if(n.rgb)tex(`rgb/${n.k}.jpg`); if(n.veg_png&&mat.uniforms.showVeg.value)tex(`veg/${n.k}.png`); if(n.water_png)tex(`water/${n.k}.png`,true);} }
+  const ms=dragging?250:playing?1500:1200; SUV.month(m,ms);
+  if(!m.snow_png)useTex("snow","hasSnow",null); else{ const tx=tex(`snow/${m.k}.png`),put=()=>{if(setTex.cur===m.k){SUV.snowTo(tx,ms); dirty=true;}}; tx.$ok?put():(tx.$cb??=[]).push(put); }
+  for(const d of [1]){const n=months[idx+d]; if(n){ if(n.snow_png)tex(`snow/${n.k}.png`); if(n.rgb)tex(`rgb/${n.k}.jpg`); if(n.veg_png&&mat.uniforms.showVeg.value)tex(`veg/${n.k}.png`);} }
   dirty=true;
 }
 function togglePlay(){
   if(playing){clearInterval(playing);playing=null;$("play").textContent="▶";return;}
   $("play").textContent="❚❚"; if(idx>=months.length-1)go(0);
-  playing=setInterval(()=>{ if(idx>=months.length-1){togglePlay();return;} go(idx+1);},900);
+  playing=setInterval(()=>{ if(idx>=months.length-1){togglePlay();return;} go(idx+1);},1900);
 }
 addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return; if(e.key==="Escape"){marker(null); $("pop").style.display="none";} if(e.key==="ArrowRight")go(idx+1); if(e.key==="ArrowLeft")go(idx-1); if(e.key===" "){e.preventDefault();togglePlay();}});
 
@@ -605,17 +652,17 @@ function initCharts(){
   ch2.$r=pr(sn,wp); ch2.$r2=pr(ml,wp)[0];
 }
 function refreshCh1(){
-  if(!ch1)return; const sel=yearSel==="all"?ALL:ALL.filter(m=>m.y===+yearSel);
+  if(!ch1)return; const Y=months[idx].y, sel=Array.from({length:12},(_,i)=>ALL.find(m=>m.y===Y&&m.m===i+1)||{k:Y+"-"+(i+1),y:Y,m:i+1}); ch1.$y=Y;
   ch1.$keys=sel.map(m=>m.k);
-  ch1.data.labels=sel.map(m=>yearSel==="all"?(m.m===1?String(m.y):""):t("MS")[m.m]);
+  ch1.data.labels=sel.map(m=>t("MS")[m.m]);
   ch1.data.datasets[0].data=sel.map(m=>m.snow_km2==null?null:m.snow_km2/1000);
-  ch1.data.datasets[0].pointRadius=sel.map(m=>yearSel==="all"?((m.share||[100])[0]<50?2.5:0):3);
+  ch1.data.datasets[0].pointRadius=sel.map(()=>3);
   ch1.data.datasets[2].data=sel.map(m=>m.veg?m.veg.km2/1000:null); ch1.data.datasets[2].label=t("dsVeg");
   ch1.data.datasets[1].data=sel.map(m=>m.water_km2);
   ch1.$gaps=sel.map(m=>!!m.gap); ch1.data.datasets[3].data=sel.map(m=>m.gap?5:null);
   ch1.data.datasets[0].label=t("dsSnow"); ch1.data.datasets[1].label=t("dsWater");
   ch1.options.scales.y.title.text=t("snowAx"); ch1.options.scales.y1.title.text=t("waterAx");
-  $("ch1r").textContent=yearSel==="all"?"2016–2026":yearSel;
+  $("ch1r").textContent=Y;
   ch1.$cursor=ch1.$keys.indexOf(months[idx]?.k); ch1.update("none");
 }
 function refreshCh2(){

@@ -1,0 +1,124 @@
+/* 3D reservoir + snowmelt effects for the portal.
+   Water level follows the measured surface area (level-area curve); bed, snow thickness and stream speed are illustrative. */
+const SUV_T={
+ uz:{blk:"Suv ombori 3D",bT:"Sath – maydon – hajm egri çiziği",bL:"Suv sathi",bV:"Hajm",bA:"Maydon",bF:"Tölganlik",bM:"mln m³",bCur:"oydagi holat",bMan:"qölda tanlangan sath",
+  bN:"Maydon sun'iy yöldoşdan ölçangan. Sath, hajm va ombor tubi taxminiy hisoblangan.",lgFlow:"erigan qor suvi oqimi",lgFx:"Oqim, tölqin va qor qalinligi – vizual effekt",wl:"suv sathi (taxminiy)",vol:"Hajm",ar:"Maydon"},
+ en:{blk:"Reservoir 3D",bT:"Level – area – volume curve",bL:"Water level",bV:"Volume",bA:"Area",bF:"Fullness",bM:"million m³",bCur:"month shown",bMan:"level set by hand",
+  bN:"Area is measured from satellite. Level, volume and the reservoir bed are estimates.",lgFlow:"meltwater flow",lgFx:"Flow, waves and snow depth are visual effects",wl:"water level (estimate)",vol:"Volume",ar:"Area"},
+ ru:{blk:"Водохранилище 3D",bT:"Кривая уровень – площадь – объём",bL:"Уровень воды",bV:"Объём",bA:"Площадь",bF:"Наполнение",bM:"млн м³",bCur:"показанный месяц",bMan:"уровень задан вручную",
+  bN:"Площадь измерена по спутнику. Уровень, объём и дно водохранилища – оценка.",lgFlow:"сток талой воды",lgFx:"Течение, волны и толщина снега – визуальный эффект",wl:"уровень воды (оценка)",vol:"Объём",ar:"Площадь"}};
+const GL_NOISE=`
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y);}
+float vns(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=0.5,s=0.0; for(int i=0;i<4;i++){s+=a*vns(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=0.5;} return s;}`;
+const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:null,
+  async load(){
+    const j=n=>fetch(n,{cache:"no-cache"}).then(r=>r.json()), b=n=>fetch(n,{cache:"no-cache"}).then(r=>r.arrayBuffer());
+    const [B,h,sj,sp,sm]=await Promise.all([j("data/block.json"),b("data/block.bin"),j("data/streams.json"),b("data/streams.bin"),b("data/streams_melt.bin")]);
+    this.B=B; this.H=new Int16Array(h); this.sj=sj; this.sp=new Float32Array(sp); this.sm=new Uint8Array(sm);
+    for(const l in SUV_T) Object.assign(T[l],SUV_T[l]);
+    B.vA=z=>{const t=(z-B.lo)/(B.hi-B.lo); return B.A0+(B.A1-B.A0)*(t+B.b*t*(1-t));};
+    B.vV=z=>{const D=B.hi-B.lo,t=(z-B.lo)/D; return B.V0+D*(B.A0*t+(B.A1-B.A0)*(t*t/2+B.b*(t*t/2-t*t*t/3)));};
+    B.vL=a=>{let p=B.lo-10,q=B.hi+4; for(let i=0;i<40;i++){const m=(p+q)/2; B.vA(m)<a?p=m:q=m;} return (p+q)/2;};
+  },
+  y(z){return (z-META.hmin)/1000*2;},
+  box(){const W=META.width_m,Hh=META.height_m,B=this.B; return {x0:(B.x0-META.x0-W/2)/1000,z0:(META.y1-B.y1-Hh/2)/1000,w:B.nx*B.sc/1000,h:B.ny*B.sc/1000};},
+  inBox(x,z){const b=this.b; return b&&x>b.x0&&x<b.x0+b.w&&z>b.z0&&z<b.z0+b.h;},
+  hz(x,z){const B=this.B,b=this.b,c=Math.max(0,Math.min(B.nx-1,Math.round((x-b.x0)/b.w*B.nx-.5))),r=Math.max(0,Math.min(B.ny-1,Math.round((z-b.z0)/b.h*B.ny-.5))); return this.H[r*B.nx+c]/10;},
+  isWat(x,z){const i=texCache["data/block_dom.png"].image,b=this.b; if(!this.dg){const c=document.createElement("canvas"); c.width=i.width;c.height=i.height; const g=c.getContext("2d"); g.drawImage(i,0,0); this.dg=g.getImageData(0,0,c.width,c.height);}
+    const c=Math.floor((x-b.x0)/b.w*this.dg.width),r=Math.floor((z-b.z0)/b.h*this.dg.height); return this.dg.data[(r*this.dg.width+c)*4]>127;},
+  blockGeo(st){ const B=this.B,b=this.b,nx=Math.floor((B.nx-1)/st)+1,ny=Math.floor((B.ny-1)/st)+1;
+    const pos=new Float32Array(nx*ny*3),uv=new Float32Array(nx*ny*2),guv=new Float32Array(nx*ny*2),ix=new Uint32Array((nx-1)*(ny-1)*6),W=META.width_m/1000,Hh=META.height_m/1000;
+    for(let r=0,i=0;r<ny;r++)for(let c=0;c<nx;c++,i++){ const u=c/(nx-1),v=r/(ny-1),x=b.x0+u*b.w,z=b.z0+v*b.h;
+      const cc=Math.min(B.nx-1,Math.round(u*(B.nx-1))),rr=Math.min(B.ny-1,Math.round(v*(B.ny-1)));
+      const e=Math.min(u*b.w,(1-u)*b.w,v*b.h,(1-v)*b.h), k=Math.min(1,e/0.7), y=this.y(this.H[rr*B.nx+cc]/10)*k+hMain(x,z)*(1-k);
+      pos[i*3]=x; pos[i*3+1]=-z; pos[i*3+2]=y; uv[i*2]=u; uv[i*2+1]=1-v; guv[i*2]=(x+W/2)/W; guv[i*2+1]=1-(z+Hh/2)/Hh; }
+    let k=0; for(let r=0;r<ny-1;r++)for(let c=0;c<nx-1;c++){const a=r*nx+c,d=a+nx; ix[k++]=a;ix[k++]=d;ix[k++]=a+1;ix[k++]=d;ix[k++]=d+1;ix[k++]=a+1;}
+    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3)); g.setAttribute("uv",new THREE.BufferAttribute(guv,2)); g.setAttribute("luv",new THREE.BufferAttribute(uv,2));
+    g.setIndex(new THREE.BufferAttribute(ix,1)); g.computeVertexNormals(); g.$n=[nx,ny]; return g; },
+  init(frag,vert){
+    this.b=this.box(); const B=this.B,b=this.b,U=mat.uniforms;
+    const hf=new Uint16Array(B.nx*B.ny), f32=new Float32Array(1),i32=new Int32Array(f32.buffer);
+    const half=v=>{f32[0]=v; const x=i32[0]; let s=(x>>16)&0x8000,e=((x>>23)&255)-112,m=(x>>13)&0x3ff; return e<=0?s:s|(e<<10)|m;};
+    for(let r=0;r<B.ny;r++)for(let c=0;c<B.nx;c++) hf[(B.ny-1-r)*B.nx+c]=half(Math.max(0.01,Math.min(400,this.H[r*B.nx+c]/10-700)));
+    const bt=new THREE.DataTexture(hf,B.nx,B.ny,THREE.RedFormat,THREE.HalfFloatType); bt.internalFormat="R16F"; bt.minFilter=bt.magFilter=THREE.LinearFilter; bt.needsUpdate=true;
+    this.pm=new THREE.ShaderMaterial({uniforms:{...U,hi:{value:tex("img/block.jpg")},bedT:{value:bt},level:{value:880},block:{value:0}},defines:{PATCH:1},extensions:{derivatives:true},vertexShader:vert,fragmentShader:frag});
+    this.g=new THREE.Group(); scene.add(this.g);
+    this.patch=new THREE.Mesh(this.blockGeo(2),this.pm); this.patch.rotation.x=-Math.PI/2; this.g.add(this.patch);
+    // water surface
+    this.wm=new THREE.ShaderMaterial({transparent:true,extensions:{derivatives:true},uniforms:{bedT:{value:bt},dom:{value:tex("data/block_dom.png")},level:this.pm.uniforms.level,uTime:U.uTime,light:U.light,showWater:U.showWater,uIn:{value:0}},
+      vertexShader:`varying vec2 vL; varying vec3 vW; void main(){vL=uv; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader:`uniform sampler2D bedT,dom; uniform float level,uTime,showWater; uniform vec3 light; varying vec2 vL; varying vec3 vW;`+GL_NOISE+`
+      float fp; float lod(float f){return 1.0-smoothstep(0.12,0.45,f*fp);}   // drop wavelets smaller than a few pixels (no shimmer)
+      float wave(vec2 p){ float t=uTime; return 0.5+(vns(p*2.1+vec2(t*0.35,t*0.22))-0.5)*0.55*lod(2.1)+(vns(p*4.7+vec2(-t*0.5,t*0.4))-0.5)*0.28*lod(4.7)+(vns(p*11.0+vec2(t*0.9,-t*0.7))-0.5)*0.17*lod(11.0); }
+      void main(){ if(showWater<0.5||texture2D(dom,vL).r<0.4) discard; float bed=texture2D(bedT,vL).r+700.0, d=level-bed; if(d<=0.0) discard;
+        vec3 V=cameraPosition-vW; float dist=length(V); V/=dist; vec2 p=vW.xz; fp=length(fwidth(p)); float e=0.03, nr=clamp(20.0/dist-0.25,0.0,1.0)*lod(4.7), a=0.012+0.10*nr;
+        float h0=wave(p); vec3 N=normalize(vec3((h0-wave(p+vec2(e,0.0)))*a/e,1.0,(h0-wave(p+vec2(0.0,e)))*a/e));
+        float dn=clamp(d/45.0,0.0,1.0); vec3 c=mix(vec3(0.24,0.64,0.68),vec3(0.03,0.30,0.52),pow(dn,0.55));
+        float fr=0.03+0.75*pow(1.0-max(dot(N,V),0.0),4.0); vec3 R=reflect(-V,N); vec3 sky=mix(vec3(0.72,0.84,0.93),vec3(0.28,0.52,0.80),clamp(R.y*1.3,0.0,1.0));
+        c*=1.0+(h0-0.5)*0.36*(0.25+0.75*nr); c=mix(c,sky,clamp(fr,0.0,0.7));
+        vec3 S=normalize(vec3(light.x,light.z,-light.y)); vec3 Hf=normalize(S+V); c+=vec3(1.0,0.96,0.86)*pow(max(dot(N,Hf),0.0),mix(60.0,260.0,nr))*nr*0.9;
+        float foam=(1.0-smoothstep(0.0,1.6,d+0.9*sin(uTime*1.3+h0*9.0)*0.5))*0.75; c=mix(c,vec3(0.93,0.98,1.0),foam);
+        gl_FragColor=vec4(c,mix(0.55,0.95,smoothstep(0.0,18.0,d))); }`});
+    this.water=new THREE.Mesh(new THREE.PlaneGeometry(b.w,b.h),this.wm); this.water.rotation.x=-Math.PI/2; this.water.position.set(b.x0+b.w/2,0,b.z0+b.h/2); this.water.renderOrder=2; this.g.add(this.water);
+    // block side walls
+    const gn=this.patch.geometry.$n,P=this.patch.geometry.attributes.position.array,vs=[],cs=[],id=[],base=-0.55, edge=[];
+    for(let c=0;c<gn[0];c++)edge.push(c+(gn[1]-1)*gn[0]); for(let r=gn[1]-1;r>=0;r--)edge.push(r*gn[0]+gn[0]-1); for(let c=gn[0]-1;c>=0;c--)edge.push(c); for(let r=0;r<gn[1];r++)edge.push(r*gn[0]);
+    for(const i of edge){const x=P[i*3],z=-P[i*3+1],y=P[i*3+2]; vs.push(x,y,z,x,base,z);} for(let i=0;i<edge.length-1;i++){const a=i*2; id.push(a,a+1,a+2,a+1,a+3,a+2);}
+    const sg=new THREE.BufferGeometry(); sg.setAttribute("position",new THREE.Float32BufferAttribute(vs,3)); sg.setIndex(id);
+    this.wall=new THREE.Mesh(sg,new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:`varying vec3 p; void main(){p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+      fragmentShader:`varying vec3 p;`+GL_NOISE+`void main(){ float n=fbm(vec2((p.x+p.z)*0.9,p.y*5.0)); float s=0.5+0.5*sin((p.y+n*0.22)*26.0); vec3 c=mix(vec3(0.40,0.33,0.26),vec3(0.56,0.48,0.38),s); c*=0.62+0.38*smoothstep(-0.55,1.2,p.y); gl_FragColor=vec4(c,1.0);}`}));
+    this.wall.visible=false; this.g.add(this.wall);
+    this.streams(); this.panel();
+  },
+  streams(){ const sj=this.sj,sp=this.sp,n=sp.length/3,p=new Float32Array(n*6),tn=new Float32Array(n*6),q=new Float32Array(n*6),id=[]; this.sl=new Uint16Array(n*2);
+    let o=0; for(const [l,c,a0,a1] of sj.seg){ if(c<6){o+=c; continue;} for(let i=0;i<c;i++){ const k=o+i,u=o+Math.max(0,i-1),w=o+Math.min(c-1,i+1), x=sp[k*3],z=sp[k*3+1], h=hAt(x,z), yw=hAt(sp[w*3],sp[w*3+1]), yu=hAt(sp[u*3],sp[u*3+1]);
+        let tx=sp[w*3]-sp[u*3],tz=sp[w*3+1]-sp[u*3+1],ty=yw-yu; const L_=Math.hypot(tx,ty,tz)||1, ac=a0+(a1-a0)*i/(c-1), wd=1.1+0.62*Math.log2(Math.max(1,ac/12));
+        for(const s of [0,1]){const j=(k*2+s); p.set([x,h+0.02,z],j*3); tn.set([tx/L_,ty/L_,tz/L_],j*3); q.set([s*2-1,sp[k*3+2],wd],j*3); this.sl[j]=l;}
+        if(i<c-1){const a=k*2; id.push(a,a+1,a+2,a+1,a+3,a+2);} } o+=c; }
+    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(p,3)); g.setAttribute("tn",new THREE.BufferAttribute(tn,3)); g.setAttribute("q",new THREE.BufferAttribute(q,3));
+    g.setAttribute("m0",new THREE.BufferAttribute(new Float32Array(n*2),1)); g.setAttribute("m1",new THREE.BufferAttribute(new Float32Array(n*2),1)); g.setIndex(id);
+    const U=mat.uniforms,b=this.b;
+    this.st=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uTime:U.uTime,mixT:U.mixT,px:{value:new THREE.Vector2(1,1)},block:this.pm.uniforms.block,bx:{value:new THREE.Vector4(b.x0,b.z0,b.x0+b.w,b.z0+b.h)}},
+      vertexShader:`attribute vec3 tn,q; attribute float m0,m1; uniform float mixT; uniform vec2 px; varying float vD,vM,vS,vF; varying vec2 vP;
+        void main(){ vec4 a=modelViewMatrix*vec4(position,1.0), b=modelViewMatrix*vec4(position+tn*0.05,1.0); float dist=length(a.xyz); vF=smoothstep(35.0,95.0,dist); a.xyz*=0.9955; b.xyz*=0.9955;
+          vec4 A=projectionMatrix*a,B=projectionMatrix*b; vec2 d=(B.xy/B.w-A.xy/A.w)*px; d=length(d)>1e-5?normalize(d):vec2(1.0,0.0); vM=mix(m0,m1,mixT);
+          float w=q.z*clamp(46.0/dist,0.55,1.5)*(0.50+0.60*vM); A.xy+=vec2(-d.y,d.x)*q.x*w/px*A.w; gl_Position=A; vD=q.y; vS=q.x; vP=position.xz; }`,
+      fragmentShader:`uniform float uTime,block; uniform vec4 bx; varying float vD,vM,vS,vF; varying vec2 vP;
+        void main(){ if(block>0.5&&(vP.x<bx.x||vP.y<bx.y||vP.x>bx.z||vP.y>bx.w)) discard; float f=fract(vD*mix(0.42,0.055,vF)+uTime*0.42), f2=fract(vD*1.35+uTime*0.95);
+          float pl=smoothstep(0.0,0.25,f)*(1.0-smoothstep(0.30,1.0,f)), p2=smoothstep(0.55,0.75,f2)*(1.0-smoothstep(0.75,0.95,f2)); p2*=1.0-vF; float e=1.0-smoothstep(0.55,1.0,abs(vS));
+          vec3 c=mix(vec3(0.16,0.50,0.86),vec3(0.70,0.95,1.0),clamp(pl*0.75+p2*0.5,0.0,1.0)*vM); gl_FragColor=vec4(c,e*(0.30+vM*(0.32+0.38*pl+0.25*p2))); }`}));
+    this.st.renderOrder=1; this.st.frustumCulled=false; this.g.add(this.st); },
+  month(m,ms){ // snow textures handled by snowTo(); here: water level + stream strength
+    const i=ALL.indexOf(m); let a=m.water_km2; if(a==null){let p=i,n=i; while(p>=0&&ALL[p].water_km2==null)p--; while(n<ALL.length&&ALL[n].water_km2==null)n++;
+      a=p<0?ALL[n].water_km2:n>=ALL.length?ALL[p].water_km2:ALL[p].water_km2+(ALL[n].water_km2-ALL[p].water_km2)*(i-p)/(n-p);}
+    this.man=false; clearInterval(this.pl); this.pl=null; this.from=this.lvl; this.to=this.B.vL(a); this.t0=performance.now(); this.ms=this.ready?ms:1; this.ready=true;
+    const g=this.st.geometry,m0=g.attributes.m0,m1=g.attributes.m1,k=this.sj.months.indexOf(m.k),n=this.sj.n; m0.array.set(m1.array);
+    for(let j=0;j<this.sl.length;j++) m1.array[j]=k<0?0:Math.min(1,Math.pow(this.sm[k*n+this.sl[j]]/255,0.7)*1.15); m0.needsUpdate=m1.needsUpdate=true; this.ui(); },
+  snowTo(tx,ms){ const U=mat.uniforms; if(U.snow.value===tx)return; U.snowB.value=U.snow.value||tx; U.hasSnowB.value=U.hasSnow.value; U.snow.value=tx; U.hasSnow.value=1; U.mixT.value=U.hasSnowB.value?0:1; this.s0=performance.now(); this.sms=ms; },
+  tick(now){ const U=mat.uniforms; let act=false;
+    if(this.t0!=null){const k=Math.min(1,(now-this.t0)/this.ms),e=k*k*(3-2*k); this.lvl=this.from+(this.to-this.from)*e; if(k>=1)this.t0=null; act=true;}
+    if(U.mixT.value<1){U.mixT.value=Math.min(1,(now-this.s0)/this.sms); act=true;
+      if(U.mixT.value>=1){ const i=ALL.indexOf(months[idx]),pv=ALL[i-1]; if(pv&&pv.snow_png){const t_=tex(`snow/${pv.k}.png`),cur=months[idx].k,put=()=>{if(months[idx].k===cur&&U.mixT.value>=1){U.snowB.value=t_;U.hasSnowB.value=1;}}; t_.$ok?put():(t_.$cb??=[]).push(put);} } }
+    if(act||now-this.last>1000/this.fps){ this.last=now; U.uTime.value=now/1000%3600; this.pm.uniforms.level.value=this.lvl; this.water.position.y=this.y(this.lvl);
+      this.st.visible=U.mode.value>0.5&&U.showFlow.value>0.5; renderer.getSize(this.st.material.uniforms.px.value); dirty=true; if(act&&this.on)this.ui(); } },
+  toggle(v,instant){ if(v&&innerWidth>900&&innerHeight<820&&$('gl').clientHeight<480) $('dockBtn').click();   // short screens: fold the charts so the block has room
+    this.on=v; document.body.classList.toggle("blk",v); this.pm.uniforms.block.value=v?1:0; window.MESH.visible=!v; this.wall.visible=v; this.g.scale.y=v?1.7:1;
+    $("vBlk").classList.toggle("on",v); if(v){$("vBasin").classList.remove("on"); $("vRes").classList.remove("on"); const b=this.b,x=b.x0+b.w/2,z=b.z0+b.h/2; const nar=innerWidth<=900;
+      animTo(new THREE.Vector3(x-4,nar?34:17.5,z+(nar?38:23)),new THREE.Vector3(x-(nar?0:1.5),0,z+1),instant?1:1300); this.ui();} marker(null); $("pop").style.display="none"; dirty=true; },
+  panel(){ const d=document.createElement("div"); d.id="blkP"; d.innerHTML=`<div class="bh"><button class="btn" id="blkPlay">▶</button><b data-t="bT"></b></div><canvas id="blkC" width="560" height="150"></canvas>
+      <input type="range" id="blkS" min="835" max="892.1" step="0.1"><div class="be"><span>835 m</span><span id="blkW"></span><span id="blkX">${fmt(892.1,1)} m</span></div>
+      <div class="bk"><div><i data-t="bL"></i><b id="bkL"></b></div><div><i data-t="bA"></i><b id="bkA"></b></div><div><i data-t="bV"></i><b id="bkV"></b></div><div><i data-t="bF"></i><b id="bkF"></b></div></div><div class="bn" data-t="bN"></div>`;
+    $("stage").appendChild(d); $("blkS").oninput=e=>{this.stop(); this.man=true; this.t0=null; this.lvl=+e.target.value; this.ui();};
+    $("blkPlay").onclick=()=>{ if(this.pl){this.stop();return;} this.man=true; this.t0=null; let dir=this.lvl>891?-1:1; $("blkPlay").textContent="❚❚"; this.pl=setInterval(()=>{this.lvl+=dir*0.22; if(this.lvl>=892.1){this.lvl=892.1;dir=-1;} if(this.lvl<=835){this.lvl=835;dir=1;} this.ui();},33); };
+    $("vBlk").onclick=()=>{ if(this.on){view("basin");} else this.toggle(true); }; },
+  stop(){clearInterval(this.pl); this.pl=null; const p=$("blkPlay"); if(p)p.textContent="▶";},
+  ui(){ if(!$("blkP")||!this.on)return; const B=this.B,z=this.lvl; if(!this.pl)$("blkPlay").textContent="▶"; $("blkS").value=z; $("blkX").textContent=fmt(892.1,1)+" m";
+    $("bkL").innerHTML=`${fmt(z,1)} <small>m</small>`; $("bkA").innerHTML=`${fmt(B.vA(z)+1e-4,1)} <small>km²</small>`; $("bkV").innerHTML=`≈${fmt(Math.round(B.vV(z)/10)*10)} <small>${t("bM")}</small>`; $("bkF").innerHTML=`≈${fmt(B.vV(z)/B.V1*100,0)}<small>%</small>`;
+    const m=months[idx]; $("blkW").textContent=this.man?t("bMan"):`${t("M")[m.m]} ${m.y}`;
+    const c=$("blkC"),g=c.getContext("2d"),W=c.width,H=c.height,X=v=>8+(v-835)/57.1*(W-16),YV=v=>H-10-(v/B.V1)*(H-42),YA=a=>H-10-(a/B.A1)*(H-42); g.clearRect(0,0,W,H);
+    const ln=(f,col,dash,fill)=>{g.beginPath(); for(let i=0;i<=60;i++){const v=835+57.1*i/60; i?g.lineTo(X(v),f(v)):g.moveTo(X(v),f(v));} if(fill){g.lineTo(X(892.1),H-10);g.lineTo(X(835),H-10);g.closePath();g.fillStyle=fill;g.fill();return;} g.setLineDash(dash); g.lineWidth=3.5; g.strokeStyle=col; g.stroke(); g.setLineDash([]);};
+    g.save(); g.beginPath(); g.rect(0,0,X(z),H); g.clip(); ln(v=>YV(B.vV(v)),0,0,"rgba(60,150,255,.34)"); g.restore(); ln(v=>YV(B.vV(v)),"#5aaaff",[]); ln(v=>YA(B.vA(v)),"#ffcf5a",[10,7]);
+    g.strokeStyle="rgba(255,255,255,.6)"; g.lineWidth=2; g.beginPath(); g.moveTo(X(z),30); g.lineTo(X(z),H-10); g.stroke(); for(const [y,cl] of [[YV(B.vV(z)),"#5aaaff"],[YA(B.vA(z)),"#ffcf5a"]]){g.beginPath(); g.arc(X(z),y,7,0,7); g.fillStyle="#fff"; g.fill(); g.lineWidth=4; g.strokeStyle=cl; g.stroke();}
+    g.font="600 20px Inter,sans-serif"; g.fillStyle="#5aaaff"; g.fillText("— "+t("vol"),8,20); g.fillStyle="#ffcf5a"; g.fillText("- - "+t("ar"),30+g.measureText("— "+t("vol")).width,20); }
+};
