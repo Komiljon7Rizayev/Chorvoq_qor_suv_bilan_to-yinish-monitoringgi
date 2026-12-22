@@ -241,8 +241,8 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 </div></div>
 </div>
 <div id="info"><div class="box"><button class="btn x" onclick="info.style.display='none'" data-t="close"></button><div id="infoBody"></div></div></div>
-<script src="suv3d.js?v=12"></script>
-<script src="day.js?v=12"></script>
+<script src="suv3d.js?v=13"></script>
+<script src="day.js?v=13"></script>
 <script>
 const T={
 uz:{cKAZ:"QOZOĞISTON",cUZB:"ÖZBEKISTON",cKGZ:"QIRĞIZISTON",cTJK:"TOJIKISTON",cTKM:"TURKMANISTON",cAFG:"AFĞONISTON",tash:"Toşkent",chvShort:"Çorvoq",locT:"Joylaşuv: Toşkent şahridan ~70 km şimoli-şarqda",gapMsg:"Sun'iy yöldoş tasviri mavjud emas (bulut yoki çala tasvir)",gapM:"töliq tasvir yöq",charts:"Grafiklar",layers:"Qatlamlar",title:"Yillar kesimida qor va ösimlik qoplami hamda Çorvoq suv ombori suv yuzasi maydoni dinamikasi",basin:"Havza",res:"Çorvoq",rot:"Aylantiriş",method:"Usul",
@@ -538,6 +538,9 @@ function placeLabels(){
 let ELEV=null,elevLoading=null;
 function loadElev(){ if(elevLoading)return elevLoading; elevLoading=new Promise(res=>{const im=new Image(); im.onload=()=>{const c=document.createElement("canvas"); c.width=im.width; c.height=im.height;
   const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(im,0,0); ELEV={w:im.width,h:im.height,d:g.getImageData(0,0,im.width,im.height).data}; res(ELEV);}; im.src="img/elev.png";}); return elevLoading;}
+let CLIP=null,clipLoading=null;
+function loadClip(){ return clipLoading??=new Promise(res=>{const im=new Image(); im.onload=()=>{const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(im,0,0); CLIP={w:im.width,h:im.height,d:g.getImageData(0,0,im.width,im.height).data}; res();}; im.onerror=()=>res(); im.src="img/clip.png?v=5";}); }
+function clipAt(P,ch){ if(!CLIP)return 255; const u=P.x*1000/META.width_m+0.5,v=P.z*1000/META.height_m+0.5; if(u<0||u>=1||v<0||v>=1)return 0; return CLIP.d[(Math.floor(v*CLIP.h)*CLIP.w+Math.floor(u*CLIP.w))*4+ch]; }
 let MARK=null, markP=null;
 function marker(P){
   if(!MARK){ const c=document.createElement("canvas"); c.width=c.height=64; const g=c.getContext("2d");
@@ -549,10 +552,10 @@ function marker(P){
 function placePop(){ const pop=$("pop"); if(!markP||pop.style.display==="none")return; const v=markP.clone().project(camera), r=$("gl").getBoundingClientRect();
   if(v.z>1){pop.style.visibility="hidden";return;} pop.style.visibility=""; pop.style.left=((v.x+1)/2*r.width)+"px"; pop.style.top=((1-v.y)/2*r.height-4)+"px"; }
 async function showElev(x,y){
-  const P=pick(x,y); if(!P){marker(null); $("pop").style.display="none"; return;} marker(P); const W=META.width_m/1000,Hh=META.height_m/1000;
+  await loadClip(); const P=pick(x,y); if(!P||(!P.$w&&clipAt(P,2)<128)){marker(null); $("pop").style.display="none"; return;} marker(P); const W=META.width_m/1000,Hh=META.height_m/1000;
   const u=(P.x+W/2)/W, v=(P.z+Hh/2)/Hh; if(u<0||u>1||v<0||v>1)return;
   const E=await loadElev(); const c=Math.min(E.w-1,Math.floor(u*E.w)), r=Math.min(E.h-1,Math.floor(v*E.h)), i=(r*E.w+c)*4;
-  const h=E.d[i]*256+E.d[i+1]; const [la,lo]=utm2ll(META.x0+u*META.width_m, META.y1-v*META.height_m);
+  const h=SUV.inBox(P.x,P.z)&&!SUV.isWat(P.x,P.z)?SUV.hz(P.x,P.z):E.d[i]*256+E.d[i+1]; const [la,lo]=utm2ll(META.x0+u*META.width_m, META.y1-v*META.height_m);
   const rr=$("gl").getBoundingClientRect(), pop=$("pop");
   pop.innerHTML=P.$w?`<b>≈${fmt(SUV.lvl,1)} m</b> ${t("wl")}`:`<b>${fmt(h)} ${t("elev")}</b> <br><span style="color:var(--mut)">${la.toFixed(4)}° N, ${lo.toFixed(4)}° E</span>`;
   pop.style.display="block"; placePop();
@@ -570,7 +573,7 @@ let anim=null;
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
 function pick(x,y){
   const r=$("gl").getBoundingClientRect(); mouse.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);
-  ray.setFromCamera(mouse,camera); const h=ray.intersectObjects([...(window.MESH.visible?[window.MESH]:[]),SUV.patch,...(mat.uniforms.showWater.value>0.5?[SUV.water]:[])]).filter(h=>h.object===window.MESH?!SUV.inBox(h.point.x,h.point.z):h.object!==SUV.water||(SUV.hz(h.point.x,h.point.z)<SUV.lvl&&SUV.isWat(h.point.x,h.point.z)))[0]; if(h)h.point.$w=h.object===SUV.water; return h?h.point:null;
+  ray.setFromCamera(mouse,camera); const h=ray.intersectObjects([...(window.MESH.visible?[window.MESH]:[]),SUV.patch,...(mat.uniforms.showWater.value>0.5?[SUV.water]:[])]).filter(h=>h.object===window.MESH?!SUV.inBox(h.point.x,h.point.z)&&clipAt(h.point,0)>127:h.object===SUV.patch?SUV.on||clipAt(h.point,0)>127:h.object!==SUV.water||(SUV.hz(h.point.x,h.point.z)<SUV.lvl&&SUV.isWat(h.point.x,h.point.z)))[0]; if(h)h.point.$w=h.object===SUV.water; return h?h.point:null;
 }
 function flyTo(e){
   const tg=pick(e.clientX,e.clientY); if(!tg)return; const d=camera.position.clone().sub(controls.target), dist=Math.max(4,d.length()*0.4);
