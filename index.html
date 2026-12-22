@@ -130,10 +130,11 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
   .player{left:10px;right:10px;bottom:10px;padding:7px 10px;gap:10px}.player .lab{min-width:0;font-size:12px}
   .bottom{height:auto;grid-template-columns:1fr;grid-template-rows:240px 240px;padding:2px 10px 10px}
   html,body{overflow:auto}#app{height:auto;min-height:100vh}#stage{height:max(78vh,680px)}
-  .legend,footer{display:none} #labels .lb:not(.water){display:none!important}
+  .legend,footer{display:none} #labels .lb:not(.water):not(.main){display:none!important}
   .inset{right:10px;bottom:78px;padding:5px 6px 3px}.inset svg{width:150px;height:auto}.inset .it{display:none}}
 .legend .fxn{font-size:11px;line-height:1.35;color:var(--mut);margin:2px 0 6px}
 #blkP{display:none;position:absolute;left:18px;bottom:84px;z-index:2;width:330px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+.lb.river{font-size:11.5px;font-style:italic;font-weight:700;color:#9fd4ff;letter-spacing:.5px}.lb.river::before{background:#1668d8;border-color:#dcefff;width:6px;height:6px;margin-left:-3px}.lb.river.main{font-size:13.5px;color:#c9e7ff}
 .blk .kpi:not(.water){display:none}.blk #blkP{display:block}.blk .legend,.blk .inset,.blk footer,.blk .lb.far{display:none!important}
 #blkP .bh{display:flex;align-items:center;gap:10px;font-size:13px}#blkP .bh .btn{width:30px;height:30px;padding:0;border-radius:50%;font-size:11px;flex:none}
 #blkP canvas{width:100%;height:auto;display:block;margin-top:6px}#blkP input{width:100%;accent-color:#5aaaff;margin:2px 0 0}
@@ -141,7 +142,8 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 #blkP .bk{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#blkP .bk div{background:rgba(255,255,255,.06);border-radius:9px;padding:6px 9px}
 #blkP .bk i{display:block;font-style:normal;font-size:11px;color:var(--mut)}#blkP .bk b{font-size:16px;white-space:nowrap}#blkP .bk small{font-size:11.5px;font-weight:600;color:#cdd6e0}
 #blkP .bn{font-size:10.5px;line-height:1.35;color:var(--mut);margin-top:7px}
-@media (max-height:820px) and (min-width:901px){.legend,#blkP{max-height:calc(100% - 172px);overflow-y:auto;scrollbar-width:thin}}
+@media (max-height:1080px) and (min-width:901px){.legend{line-height:1.45!important;padding:7px 12px!important}}
+@media (min-width:901px){.legend,#blkP{max-height:calc(100% - 172px);overflow-y:auto;scrollbar-width:thin}}
 @media (max-width:900px){#blkP{left:10px;right:10px;width:auto;bottom:74px;padding:8px 11px}#blkP canvas{max-height:70px;object-fit:fill}#blkP .bk{grid-template-columns:repeat(4,1fr)}#blkP .bk b{font-size:12.5px}#blkP .bk div{padding:5px 6px}#blkP .bn{display:none}.blk .kpi:not(.water){display:none}}
 </style>
 </head>
@@ -187,6 +189,7 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
       <div class="lyr on" data-ly="snow"><span class="sw" style="background:#e9f6ff"></span><span data-t="lgSnow"></span><span class="tg"></span></div>
       <div class="lyr on" data-ly="water"><span class="sw" style="background:#3c96ff"></span><span data-t="lgWater"></span><span class="tg"></span></div>
       <div class="lyr" data-ly="veg"><span class="sw" style="background:linear-gradient(135deg,#a6c34a,#2f9e3a,#0b6b22)"></span><span data-t="lgVeg"></span><span class="tg"></span></div>
+      <div class="lyr on" data-ly="riv"><span class="sw" style="height:4px;background:#1668d8;box-shadow:0 0 0 1px #0b2a55"></span><span data-t="lgRiv"></span><span class="tg"></span></div>
       <div class="lyr on" data-ly="flow"><span class="sw" style="background:linear-gradient(90deg,#2a80db,#b3f2ff)"></span><span data-t="lgFlow"></span><span class="tg"></span></div><div class="fxn" data-t="lgFx"></div></div>
     <div><span class="sw" style="background:#7d8590"></span><span data-t="lgNo"></span></div>
     <div><span class="sw" style="background:none;border:2px solid #e2b55a"></span><span data-t="lgBasin"></span></div>
@@ -207,7 +210,7 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 </div></div>
 </div>
 <div id="info"><div class="box"><button class="btn x" onclick="info.style.display='none'" data-t="close"></button><div id="infoBody"></div></div></div>
-<script src="suv3d.js?v=8"></script>
+<script src="suv3d.js?v=9"></script>
 <script>
 const T={
 uz:{cKAZ:"QOZOĞISTON",cUZB:"ÖZBEKISTON",cKGZ:"QIRĞIZISTON",cTJK:"TOJIKISTON",cTKM:"TURKMANISTON",cAFG:"AFĞONISTON",tash:"Toşkent",chvShort:"Çorvoq",locT:"Joylaşuv: Toşkent şahridan ~70 km şimoli-şarqda",gapMsg:"Sun'iy yöldoş tasviri mavjud emas (bulut yoki çala tasvir)",gapM:"töliq tasvir yöq",charts:"Grafiklar",layers:"Qatlamlar",title:"Yillar kesimida qor va ösimlik qoplami hamda Çorvoq suv ombori suv yuzasi maydoni dinamikasi",basin:"Havza",res:"Çorvoq",rot:"Aylantiriş",method:"Usul",
@@ -227,7 +230,7 @@ uz:{cKAZ:"QOZOĞISTON",cUZB:"ÖZBEKISTON",cKGZ:"QIRĞIZISTON",cTJK:"TOJIKISTON",
  <h4>Yaşillik qoplami</h4>NDVI = (NIR − Qizil)/(NIR + Qizil): Sentinel-2 oylik median, böşliqlar Landsat 8/9, keyin MODIS MOD13Q1 (250 m). Ösimlik: NDVI &gt; 0,2, ya'ni tuproq yoki toşni ösimlikdan ajratadigan çegara qiymati.
  <h4>Suv</h4>Sentinel-2 (10 m): MNDWI &gt; 0, oyning 15-sanasiga eng yaqin bulutsiz surat. Bunday surat bölmagan oylarda oy davomidagi barça bulutsiz Sentinel-2 va Landsat 8/9 kuzatuvlarining oylik kompoziti olinadi, bulut qolgan joylar Sentinel-1 radari (VV &lt; −16 dB) bilan töldiriladi. Bevosita faqat suv yuzasi maydoni ölçanadi. Tor vodiylardagi qişki toğ soyasi suv deb hisoblanmasligi uçun ombor çegarasi aprel–sentabr suratlaridan olingan.
  <h4>Suv ombori 3D</h4>Suv sathi maydondan taxminiy hisoblanadi: 835 m – 13,1 km², 892,1 m – 40,0 km² nuqtalari orasidagi egri çiziq (ombor ma'lumotlari portali). Hajm ham şu egri çiziqdan. Ombor tubi 127 oylik suv çegaralaridan tiklangan (ölçangan çegaralarga örtaça moslik 96%), 838 m dan pasti taxminiy; bu batimetrik ölçov emas.
- <h4>Harakatli effektlar</h4>Oqim yöllari GLO-30 relyefidan (≥ 12 km² suv yiğiş maydoni), oqim yorqinligi yuqoridagi qor maydoni qisqarişiga boğliq. Oqim tezligi, tölqin, qor qalinligi va oylar orasidagi silliq ötiş – vizual effekt, ölçov emas.
+ <h4>Harakatli effektlar</h4>Oqim yöllari GLO-30 relyefidan (≥ 12 km² suv yiğiş maydoni). Omborga quyiladigan asosiy daryolar: Çotqol, Piskom va Köksuv; nomlar OpenStreetMap'dan olingan. Oqim yorqinligi yuqoridagi qor maydoni qisqarişiga boğliq. Oqim tezligi, tölqin, qor qalinligi va oylar orasidagi silliq ötiş – vizual effekt, ölçov emas.
  <h4>Xarita</h4>Haqiqiy rang: Sentinel-2 oylik bulutsiz median kompoziti; böşliqlar Landsat 8/9, keyin MODIS bilan. Relyef: Copernicus GLO-30, balandlik 2× börttirilgan. Nomlar: OpenStreetMap.`},
 en:{cKAZ:"KAZAKHSTAN",cUZB:"UZBEKISTAN",cKGZ:"KYRGYZSTAN",cTJK:"TAJIKISTAN",cTKM:"TURKMENISTAN",cAFG:"AFGHANISTAN",tash:"Tashkent",chvShort:"Charvak",locT:"Location: ~70 km northeast of Tashkent city, Uzbekistan",gapMsg:"No satellite image available (clouds or incomplete image)",gapM:"no complete image",charts:"Charts",layers:"Layers",title:"Snow and vegetation cover and Charvak Reservoir water surface area dynamics over the years",basin:"Catchment",res:"Reservoir",rot:"Rotate",method:"Method",
  snowSrc:"Snow",tSnow2:"Apr–Jun snow (mean)",tWater2:"May–Sep peak Charvak Reservoir water surface",allY:"All years",kSnow:"Mountain snow",kMelt:"Snowmelt",kWater:"Charvak Reservoir water surface",mRgb:"True colour",mCls:"Snow & water",mVeg:"Greenness",kVeg:"Vegetation cover",lgVeg:"vegetation (NDVI > 0.2)",avg:"mean",vegT:"vegetation",dsVeg:"vegetation, thousand km²",
@@ -246,7 +249,7 @@ en:{cKAZ:"KAZAKHSTAN",cUZB:"UZBEKISTAN",cKGZ:"KYRGYZSTAN",cTJK:"TAJIKISTAN",cTKM
  <h4>Vegetation cover</h4>NDVI = (NIR − Red)/(NIR + Red): Sentinel-2 monthly median, gaps Landsat 8/9, then MODIS MOD13Q1 (250 m). Vegetation: NDVI &gt; 0.2 — the soil/rock vs vegetation boundary of the NDVI threshold method.
  <h4>Water</h4>Sentinel-2 (10 m): MNDWI &gt; 0, clearest image nearest the 15th. In months without such an image, a monthly composite of all clear Sentinel-2 and Landsat 8/9 observations is used; remaining cloud gaps are filled with Sentinel-1 radar (VV &lt; −16 dB). Only the water surface area is measured directly. The reservoir limit is taken from April–September images so that winter hill shadow in narrow valleys is not counted as water.
  <h4>Reservoir 3D</h4>The level is estimated from the area with a curve through 835 m – 13.1 km² and 892.1 m – 40.0 km² (reservoir data portal); volume comes from the same curve. The bed is rebuilt from 127 monthly shorelines (mean overlap with the observed extents 96 %), below 838 m it is assumed; it is not a bathymetric survey.
- <h4>Animated effects</h4>Flow paths come from GLO-30 (≥ 12 km² upstream area); their brightness follows the upstream decrease of snow cover. Flow speed, waves, snow depth and the smooth transition between months are visual effects, not measurements.
+ <h4>Animated effects</h4>Flow paths come from GLO-30 (≥ 12 km² upstream area). The main rivers entering the reservoir are the Chatkal, Pskem and Koksu; names from OpenStreetMap. Stream brightness follows the upstream decrease of snow cover. Flow speed, waves, snow depth and the smooth transition between months are visual effects, not measurements.
  <h4>Map</h4>True colour: Sentinel-2 monthly cloud-free median; gaps from Landsat 8/9, then MODIS. Relief: Copernicus GLO-30, 2× vertical exaggeration. Names: OpenStreetMap.`},
 ru:{cKAZ:"КАЗАХСТАН",cUZB:"УЗБЕКИСТАН",cKGZ:"КЫРГЫЗСТАН",cTJK:"ТАДЖИКИСТАН",cTKM:"ТУРКМЕНИСТАН",cAFG:"АФГАНИСТАН",tash:"Ташкент",chvShort:"Чарвак",locT:"Расположение: ~70 км к северо-востоку от города Ташкента",gapMsg:"Спутниковый снимок недоступен (облачность или неполный снимок)",gapM:"нет полного снимка",charts:"Графики",layers:"Слои",title:"Динамика снежного и растительного покрова и водной поверхности Чарвакского водохранилища по годам",basin:"Бассейн",res:"Чарвак",rot:"Вращение",method:"Методика",
  snowSrc:"Снег",tSnow2:"снег апр–июн (среднее)",tWater2:"макс. водная поверхность Чарвакского водохранилища, май–сен",allY:"Все годы",kSnow:"Снег в горах",kMelt:"Таяние снега",kWater:"Водная поверхность Чарвакского водохранилища",mRgb:"Естественные цвета",mCls:"Снег и вода",mVeg:"Зелень",kVeg:"Растительный покров",lgVeg:"растительность (NDVI > 0,2)",avg:"ср.",vegT:"растительность",dsVeg:"растительность, тыс. км²",
@@ -265,7 +268,7 @@ ru:{cKAZ:"КАЗАХСТАН",cUZB:"УЗБЕКИСТАН",cKGZ:"КЫРГЫЗСТ
  <h4>Растительный покров</h4>NDVI = (NIR − Red)/(NIR + Red): месячная медиана Sentinel-2, пропуски — Landsat 8/9, затем MODIS MOD13Q1 (250 м). Растительность: NDVI &gt; 0,2 — граница почва/скалы и растительность в пороговом методе NDVI.
  <h4>Вода</h4>Sentinel-2 (10 м): MNDWI &gt; 0, чистый снимок, ближайший к 15-му числу. В месяцы без такого снимка берётся месячный композит всех безоблачных наблюдений Sentinel-2 и Landsat 8/9; оставшиеся облачные пропуски заполнены радаром Sentinel-1 (VV &lt; −16 дБ). Напрямую измеряется только площадь. Граница водохранилища взята по снимкам апреля–сентября, чтобы зимняя тень гор в узких долинах не считалась водой.
  <h4>Водохранилище 3D</h4>Уровень оценён по площади через кривую между точками 835 м – 13,1 км² и 892,1 м – 40,0 км² (портал данных водохранилища); объём – по той же кривой. Дно восстановлено по 127 месячным береговым линиям (среднее совпадение с наблюдениями 96 %), ниже 838 м – предположение; это не батиметрическая съёмка.
- <h4>Анимация</h4>Пути стока – по GLO-30 (водосбор ≥ 12 км²), яркость зависит от сокращения снега выше по течению. Скорость, волны, толщина снега и плавный переход между месяцами – визуальный эффект, а не измерение.
+ <h4>Анимация</h4>Пути стока – по GLO-30 (водосбор ≥ 12 км²). Главные реки, впадающие в водохранилище: Чаткал, Пскем и Коксу; названия – OpenStreetMap. Яркость зависит от сокращения снега выше по течению. Скорость, волны, толщина снега и плавный переход между месяцами – визуальный эффект, а не измерение.
  <h4>Карта</h4>Естественные цвета: месячная безоблачная медиана Sentinel-2; пропуски — Landsat 8/9, затем MODIS. Рельеф: Copernicus GLO-30, вертикальное превышение 2×. Названия: OpenStreetMap.`}};
 let L=localStorage.getItem("lang")||"uz"; if(!T[L])L="uz";
 const t=k=>T[L][k];
@@ -393,7 +396,7 @@ function initGL(H){
   const geo=terrainGeo(H,1);
   mat=new THREE.ShaderMaterial({uniforms:{
       base:{value:tex("img/base.jpg?v=3")},clip:{value:tex("img/clip.png?v=5")},ridge:{value:tex("img/ridges.png?v=3")},snow:{value:null},water:{value:null},rgb:{value:null},
-      hasRgb:{value:0},mode:{value:0},veg:{value:null},hasVeg:{value:0},showSnow:{value:1},showWater:{value:1},showVeg:{value:0},showFlow:{value:1},uTime:{value:0},mixT:{value:1},snowB:{value:null},hasSnowB:{value:0},hasSnow:{value:0},hasWater:{value:0},resUV:{value:new THREE.Vector4(...META.res_uv)},
+      hasRgb:{value:0},mode:{value:0},veg:{value:null},hasVeg:{value:0},showSnow:{value:1},showWater:{value:1},showVeg:{value:0},showFlow:{value:1},showRiv:{value:1},uTime:{value:0},mixT:{value:1},snowB:{value:null},hasSnowB:{value:0},hasSnow:{value:0},hasWater:{value:0},resUV:{value:new THREE.Vector4(...META.res_uv)},
       light:{value:new THREE.Vector3(-0.5,0.6,0.62).normalize()}},
     extensions:{derivatives:true},
     vertexShader:VERT,
@@ -480,7 +483,7 @@ function buildLabels(){
 }
 function placeLabels(){
   if(!lbEls.length)return; const r=$("gl").getBoundingClientRect(), dist=camera.position.distanceTo(controls.target);
-  for(const [d,p] of lbEls){ const v=p.clone(); if(SUV.on)v.y*=SUV.g.scale.y; if(d.classList.contains("water"))v.y=SUV.y(SUV.lvl)*SUV.g.scale.y; v.project(camera);
+  for(const [d,p] of lbEls){ const v=p.clone(); if(SUV.on)v.y*=SUV.g.scale.y; if(d.classList.contains("water"))v.y=SUV.y(SUV.lvl)*SUV.g.scale.y; if(d.classList.contains("river")&&(mat.uniforms.showRiv.value<0.5||(d.classList.contains("main")||d.classList.contains("near"))&&(dist<48||SUV.on)!==d.classList.contains("near"))){d.style.display="none";continue;} v.project(camera);
     if(v.z>1||Math.abs(v.x)>1.02||Math.abs(v.y)>1.02||camera.position.distanceTo(p)>Math.max(150,dist*3)){d.style.display="none";continue;}
     d.style.display=""; d.style.left=((v.x+1)/2*r.width)+"px"; d.style.top=((1-v.y)/2*r.height)+"px";}
 }
@@ -545,7 +548,7 @@ function view(which,instant){
 function setMode(v){mat.uniforms.mode.value=v; dirty=true; ["mRgb","mCls"].forEach((b,i)=>$(b).classList.toggle("on",i===v)); $("lgCls").style.display=v===1?"":"none";
   if(v===1){ const e=document.querySelector('.lyr[data-ly="veg"]'); e.classList.add("on"); mat.uniforms.showVeg.value=1; if(typeof months!=="undefined"&&months&&months[idx]) setTex(months[idx]); }}
 $("mRgb").onclick=()=>setMode(0); $("mCls").onclick=()=>setMode(1);
-const LY={snow:"showSnow",water:"showWater",veg:"showVeg",flow:"showFlow"};
+const LY={snow:"showSnow",water:"showWater",veg:"showVeg",flow:"showFlow",riv:"showRiv"};
 document.querySelectorAll(".lyr").forEach(el=>el.onclick=()=>{el.classList.toggle("on"); mat.uniforms[LY[el.dataset.ly]].value=el.classList.contains("on")?1:0; dirty=true;
   if(el.dataset.ly==="veg"&&el.classList.contains("on")) setTex(months[idx]);});
 /* charts dock: drag to resize, button to hide/show */

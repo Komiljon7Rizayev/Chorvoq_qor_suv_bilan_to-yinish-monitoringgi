@@ -2,11 +2,11 @@
    Water level follows the measured surface area (level-area curve); bed, snow thickness and stream speed are illustrative. */
 const SUV_T={
  uz:{blk:"Suv ombori 3D",bT:"Sath – maydon – hajm egri çiziği",bL:"Suv sathi",bV:"Hajm",bA:"Maydon",bF:"Tölganlik",bM:"mln m³",bCur:"oydagi holat",bMan:"qölda tanlangan sath",
-  bN:"Maydon sun'iy yöldoşdan ölçangan. Sath, hajm va ombor tubi taxminiy hisoblangan.",lgFlow:"erigan qor suvi oqimi",lgFx:"Oqim, tölqin va qor qalinligi – vizual effekt",wl:"suv sathi (taxminiy)",vol:"Hajm",ar:"Maydon"},
+  bN:"Maydon sun'iy yöldoşdan ölçangan. Sath, hajm va ombor tubi taxminiy hisoblangan.",lgRiv:"suv keltiradigan daryolar",lgFlow:"erigan qor suvi oqimi",lgFx:"Oqim, tölqin va qor qalinligi – vizual effekt",wl:"suv sathi (taxminiy)",vol:"Hajm",ar:"Maydon"},
  en:{blk:"Reservoir 3D",bT:"Level – area – volume curve",bL:"Water level",bV:"Volume",bA:"Area",bF:"Fullness",bM:"million m³",bCur:"month shown",bMan:"level set by hand",
-  bN:"Area is measured from satellite. Level, volume and the reservoir bed are estimates.",lgFlow:"meltwater flow",lgFx:"Flow, waves and snow depth are visual effects",wl:"water level (estimate)",vol:"Volume",ar:"Area"},
+  bN:"Area is measured from satellite. Level, volume and the reservoir bed are estimates.",lgRiv:"inflowing rivers",lgFlow:"meltwater flow",lgFx:"Flow, waves and snow depth are visual effects",wl:"water level (estimate)",vol:"Volume",ar:"Area"},
  ru:{blk:"Водохранилище 3D",bT:"Кривая уровень – площадь – объём",bL:"Уровень воды",bV:"Объём",bA:"Площадь",bF:"Наполнение",bM:"млн м³",bCur:"показанный месяц",bMan:"уровень задан вручную",
-  bN:"Площадь измерена по спутнику. Уровень, объём и дно водохранилища – оценка.",lgFlow:"сток талой воды",lgFx:"Течение, волны и толщина снега – визуальный эффект",wl:"уровень воды (оценка)",vol:"Объём",ar:"Площадь"}};
+  bN:"Площадь измерена по спутнику. Уровень, объём и дно водохранилища – оценка.",lgRiv:"питающие реки",lgFlow:"сток талой воды",lgFx:"Течение, волны и толщина снега – визуальный эффект",wl:"уровень воды (оценка)",vol:"Объём",ar:"Площадь"}};
 const GL_NOISE=`
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y);}
 float vns(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -14,8 +14,8 @@ float fbm(vec2 p){float a=0.5,s=0.0; for(int i=0;i<4;i++){s+=a*vns(p); p=mat2(1.
 const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:null,
   async load(){
     const j=n=>fetch(n,{cache:"no-cache"}).then(r=>r.json()), b=n=>fetch(n,{cache:"no-cache"}).then(r=>r.arrayBuffer());
-    const [B,h,sj,sp,sm]=await Promise.all([j("data/block.json"),b("data/block.bin"),j("data/streams.json"),b("data/streams.bin"),b("data/streams_melt.bin")]);
-    this.B=B; this.H=new Int16Array(h); this.sj=sj; this.sp=new Float32Array(sp); this.sm=new Uint8Array(sm);
+    const [B,h,sj,sp,sm,rj,rp]=await Promise.all([j("data/block.json"),b("data/block.bin"),j("data/streams.json"),b("data/streams.bin"),b("data/streams_melt.bin"),j("data/rivers.json"),b("data/rivers.bin")]);
+    this.B=B; this.H=new Int16Array(h); this.sj=sj; this.sp=new Float32Array(sp); this.sm=new Uint8Array(sm); this.rj=rj; this.rp=new Float32Array(rp);
     for(const l in SUV_T) Object.assign(T[l],SUV_T[l]);
     B.vA=z=>{const t=(z-B.lo)/(B.hi-B.lo); return B.A0+(B.A1-B.A0)*(t+B.b*t*(1-t));};
     B.vV=z=>{const D=B.hi-B.lo,t=(z-B.lo)/D; return B.V0+D*(B.A0*t+(B.A1-B.A0)*(t*t/2+B.b*(t*t/2-t*t*t/3)));};
@@ -69,7 +69,7 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
     this.wall=new THREE.Mesh(sg,new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:`varying vec3 p; void main(){p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
       fragmentShader:`varying vec3 p;`+GL_NOISE+`void main(){ float n=fbm(vec2((p.x+p.z)*0.9,p.y*5.0)); float s=0.5+0.5*sin((p.y+n*0.22)*26.0); vec3 c=mix(vec3(0.40,0.33,0.26),vec3(0.56,0.48,0.38),s); c*=0.62+0.38*smoothstep(-0.55,1.2,p.y); gl_FragColor=vec4(c,1.0);}`}));
     this.wall.visible=false; this.g.add(this.wall);
-    this.streams(); this.panel();
+    this.streams(); this.rivers(); this.panel();
   },
   streams(){ const sj=this.sj,sp=this.sp,n=sp.length/3,p=new Float32Array(n*6),tn=new Float32Array(n*6),q=new Float32Array(n*6),id=[]; this.sl=new Uint16Array(n*2);
     let o=0; for(const [l,c,a0,a1] of sj.seg){ if(c<6){o+=c; continue;} for(let i=0;i<c;i++){ const k=o+i,u=o+Math.max(0,i-1),w=o+Math.min(c-1,i+1), x=sp[k*3],z=sp[k*3+1], h=hAt(x,z), yw=hAt(sp[w*3],sp[w*3+1]), yu=hAt(sp[u*3],sp[u*3+1]);
@@ -89,19 +89,38 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
           float pl=smoothstep(0.0,0.25,f)*(1.0-smoothstep(0.30,1.0,f)), p2=smoothstep(0.55,0.75,f2)*(1.0-smoothstep(0.75,0.95,f2)); p2*=1.0-vF; float e=1.0-smoothstep(0.55,1.0,abs(vS));
           vec3 c=mix(vec3(0.16,0.50,0.86),vec3(0.70,0.95,1.0),clamp(pl*0.75+p2*0.5,0.0,1.0)*vM); gl_FragColor=vec4(c,e*(0.30+vM*(0.32+0.38*pl+0.25*p2))); }`}));
     this.st.renderOrder=1; this.st.frustumCulled=false; this.g.add(this.st); },
+  /* named rivers (OSM) on the GLO-30 network, continued over the exposed bed; hidden where the reservoir covers them */
+  rivers(){ const rp=this.rp,n=rp.length/3,p=new Float32Array(n*6),tn=new Float32Array(n*6),q=new Float32Array(n*6),id=[]; let o=0; this.rl=new Uint16Array(n*2);
+    for(const [lv,c] of this.rj.riv){ for(let i=0;i<c;i++){ const k=o+i,u=o+Math.max(0,i-1),w=o+Math.min(c-1,i+1),x=rp[k*3],z=rp[k*3+1],h=hAt(x,z);
+        const tx=rp[w*3]-rp[u*3],tz=rp[w*3+1]-rp[u*3+1],ty=hAt(rp[w*3],rp[w*3+1])-hAt(rp[u*3],rp[u*3+1]),L_=Math.hypot(tx,ty,tz)||1,wd=lv>1?2.0+1.6*Math.sqrt(i/c):1.7;
+        for(const e of [0,1]){const j=k*2+e; p.set([x,h+0.025,z],j*3); tn.set([tx/L_,ty/L_,tz/L_],j*3); q.set([e*2-1,rp[k*3+2],wd],j*3); this.rl[j]=this.rj.link[k];}
+        if(i<c-1){const a=k*2; id.push(a,a+1,a+2,a+1,a+3,a+2);} } o+=c; }
+    const g=new THREE.BufferGeometry(); for(const [k,v,d] of [["position",p,3],["tn",tn,3],["q",q,3],["m0",new Float32Array(n*2),1],["m1",new Float32Array(n*2),1]])g.setAttribute(k,new THREE.BufferAttribute(v,d)); g.setIndex(id);
+    const U=mat.uniforms,b=this.b;
+    this.rv=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uTime:U.uTime,mixT:U.mixT,px:{value:new THREE.Vector2(1,1)},lvY:{value:0},block:this.pm.uniforms.block,bx:{value:new THREE.Vector4(b.x0,b.z0,b.x0+b.w,b.z0+b.h)}},
+      vertexShader:`attribute vec3 tn,q; attribute float m0,m1; uniform float mixT; uniform vec2 px; varying float vD,vM,vS,vF,vY; varying vec2 vP;
+        void main(){ vec4 a=modelViewMatrix*vec4(position,1.0), b=modelViewMatrix*vec4(position+tn*0.05,1.0); float dist=length(a.xyz); vF=smoothstep(35.0,95.0,dist); a.xyz*=0.995; b.xyz*=0.995;
+          vec4 A=projectionMatrix*a,B=projectionMatrix*b; vec2 d=(B.xy/B.w-A.xy/A.w)*px; d=length(d)>1e-5?normalize(d):vec2(1.0,0.0); vM=mix(m0,m1,mixT);
+          float w=q.z*clamp(46.0/dist,0.75,1.6); A.xy+=vec2(-d.y,d.x)*q.x*w/px*A.w; gl_Position=A; vD=q.y; vS=q.x; vP=position.xz; vY=position.y; }`,
+      fragmentShader:`uniform float uTime,block,lvY; uniform vec4 bx; varying float vD,vM,vS,vF,vY; varying vec2 vP;
+        void main(){ bool in_=vP.x>bx.x&&vP.y>bx.y&&vP.x<bx.z&&vP.y<bx.w; if(block>0.5&&!in_) discard; if(in_&&vY<lvY+0.02) discard;
+          float f=fract(vD*mix(0.42,0.055,vF)+uTime*0.42), pl=smoothstep(0.0,0.25,f)*(1.0-smoothstep(0.30,1.0,f)), r=abs(vS);
+          vec3 c=mix(vec3(0.05,0.36,0.80),vec3(0.62,0.92,1.0),pl*(0.30+0.60*vM)); c=mix(c,vec3(0.02,0.12,0.30),smoothstep(0.55,0.80,r)); gl_FragColor=vec4(c,1.0-smoothstep(0.80,1.0,r)); }`}));
+    this.rv.renderOrder=2; this.rv.frustumCulled=false; this.g.add(this.rv); },
   month(m,ms){ // snow textures handled by snowTo(); here: water level + stream strength
     const i=ALL.indexOf(m); let a=m.water_km2; if(a==null){let p=i,n=i; while(p>=0&&ALL[p].water_km2==null)p--; while(n<ALL.length&&ALL[n].water_km2==null)n++;
       a=p<0?ALL[n].water_km2:n>=ALL.length?ALL[p].water_km2:ALL[p].water_km2+(ALL[n].water_km2-ALL[p].water_km2)*(i-p)/(n-p);}
     this.man=false; clearInterval(this.pl); this.pl=null; this.from=this.lvl; this.to=this.B.vL(a); this.t0=performance.now(); this.ms=this.ready?ms:1; this.ready=true;
     const g=this.st.geometry,m0=g.attributes.m0,m1=g.attributes.m1,k=this.sj.months.indexOf(m.k),n=this.sj.n; m0.array.set(m1.array);
-    for(let j=0;j<this.sl.length;j++) m1.array[j]=k<0?0:Math.min(1,Math.pow(this.sm[k*n+this.sl[j]]/255,0.7)*1.15); m0.needsUpdate=m1.needsUpdate=true; this.ui(); },
+    for(let j=0;j<this.sl.length;j++) m1.array[j]=k<0?0:Math.min(1,Math.pow(this.sm[k*n+this.sl[j]]/255,0.7)*1.15); m0.needsUpdate=m1.needsUpdate=true;
+    const r=this.rv.geometry.attributes; r.m0.array.set(r.m1.array); for(let j=0;j<this.rl.length;j++) r.m1.array[j]=k<0?0:Math.min(1,Math.pow(this.sm[k*n+this.rl[j]]/255,0.7)*1.15); r.m0.needsUpdate=r.m1.needsUpdate=true; this.ui(); },
   snowTo(tx,ms){ const U=mat.uniforms; if(U.snow.value===tx)return; U.snowB.value=U.snow.value||tx; U.hasSnowB.value=U.hasSnow.value; U.snow.value=tx; U.hasSnow.value=1; U.mixT.value=U.hasSnowB.value?0:1; this.s0=performance.now(); this.sms=ms; },
   tick(now){ const U=mat.uniforms; let act=false;
     if(this.t0!=null){const k=Math.min(1,(now-this.t0)/this.ms),e=k*k*(3-2*k); this.lvl=this.from+(this.to-this.from)*e; if(k>=1)this.t0=null; act=true;}
     if(U.mixT.value<1){U.mixT.value=Math.min(1,(now-this.s0)/this.sms); act=true;
       if(U.mixT.value>=1){ const i=ALL.indexOf(months[idx]),pv=ALL[i-1]; if(pv&&pv.snow_png){const t_=tex(`snow/${pv.k}.png`),cur=months[idx].k,put=()=>{if(months[idx].k===cur&&U.mixT.value>=1){U.snowB.value=t_;U.hasSnowB.value=1;}}; t_.$ok?put():(t_.$cb??=[]).push(put);} } }
     if(act||now-this.last>1000/this.fps){ this.last=now; U.uTime.value=now/1000%3600; this.pm.uniforms.level.value=this.lvl; this.water.position.y=this.y(this.lvl);
-      this.st.visible=U.mode.value>0.5&&U.showFlow.value>0.5; renderer.getSize(this.st.material.uniforms.px.value); dirty=true; if(act&&this.on)this.ui(); } },
+      this.st.visible=U.mode.value>0.5&&U.showFlow.value>0.5; renderer.getSize(this.st.material.uniforms.px.value); this.rv.visible=U.showRiv.value>0.5; this.rv.material.uniforms.px.value.copy(this.st.material.uniforms.px.value); this.rv.material.uniforms.lvY.value=this.y(this.lvl); dirty=true; if(act&&this.on)this.ui(); } },
   toggle(v,instant){ if(v&&innerWidth>900&&innerHeight<820&&$('gl').clientHeight<480) $('dockBtn').click();   // short screens: fold the charts so the block has room
     this.on=v; document.body.classList.toggle("blk",v); this.pm.uniforms.block.value=v?1:0; window.MESH.visible=!v; this.wall.visible=v; this.g.scale.y=v?1.7:1;
     $("vBlk").classList.toggle("on",v); if(v){$("vBasin").classList.remove("on"); $("vRes").classList.remove("on"); const b=this.b,x=b.x0+b.w/2,z=b.z0+b.h/2; const nar=innerWidth<=900;
