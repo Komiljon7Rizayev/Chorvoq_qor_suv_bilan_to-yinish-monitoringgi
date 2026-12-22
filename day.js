@@ -9,7 +9,7 @@ const DAY_T={
 const WX_IC=["☀️","⛅","☁️","🌧️","❄️"];
 const DAY={D:null,on:false,d:1,off:{},cur:null,ez:0,wx:[0.15,1,0],goal:[0.15,1,0],pl:0,ph:0,gl_:0,gh:0,sy:9,
   U(){ return {dayT:{value:null},dayB:{value:null},persist:{value:tex("img/persist.png")},dayOn:{value:0},dMix:{value:1},dOff:{value:new THREE.Vector2()},dOffB:{value:new THREE.Vector2()},wx:{value:new THREE.Vector4(0,1,0,0)},showWx:{value:1}}; },
-  async load(){ this.D=await fetch("data/day.json",{cache:"no-cache"}).then(r=>r.json()); let o=0; const [y0,m0]=this.D.start.split("-").map(Number);
+  async load(){ this.D=await grab("data/day.json","json"); let o=0; const [y0,m0]=this.D.start.split("-").map(Number);
     for(let y=y0,m=m0;o<this.D.n;){ const n=new Date(y,m,0).getDate(); this.off[`${y}-${String(m).padStart(2,"0")}`]=[o,Math.min(n,this.D.n-o),n]; o+=n; if(++m>12){m=1;y++;} }
     for(const l in DAY_T)Object.assign(T[l],DAY_T[l]); },
   init(){ const U=mat.uniforms, W=META.width_m/1000,Hh=META.height_m/1000;

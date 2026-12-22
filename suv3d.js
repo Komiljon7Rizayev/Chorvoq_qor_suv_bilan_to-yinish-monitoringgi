@@ -13,7 +13,7 @@ float vns(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(
 float fbm(vec2 p){float a=0.5,s=0.0; for(int i=0;i<4;i++){s+=a*vns(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=0.5;} return s;}`;
 const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:null,
   async load(){
-    const j=n=>fetch(n,{cache:"no-cache"}).then(r=>r.json()), b=n=>fetch(n,{cache:"no-cache"}).then(r=>r.arrayBuffer());
+    const j=n=>grab(n,"json"), b=n=>grab(n,"arrayBuffer");
     const [B,h,sj,sp,sm,rj,rp,bd]=await Promise.all([j("data/block.json"),b("data/block.bin"),j("data/streams.json"),b("data/streams.bin"),b("data/streams_flow.bin"),j("data/rivers.json"),b("data/rivers.bin"),j("data/melt_band.json")]);
     this.B=B; this.H=new Int16Array(h); this.sj=sj; this.sp=new Float32Array(sp); this.sm=new Uint8Array(sm); this.rj=rj; this.bd=bd; this.rp=new Float32Array(rp);
     for(const l in SUV_T) Object.assign(T[l],SUV_T[l]);
@@ -44,7 +44,7 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
         if(i<c-1){const a=k*2; id.push(a,a+1,a+2,a+1,a+3,a+2);} } o+=c; }
     const g=new THREE.BufferGeometry(); for(const [k,v,d] of [["position",p,3],["tn",tn,3],["q",q,3],["m0",new Float32Array(n*2),1],["m1",new Float32Array(n*2),1]])g.setAttribute(k,new THREE.BufferAttribute(v,d)); g.setIndex(id); return [g,lk]; },
   redrape(){ this.low=true; for(const [g,up] of [[this.st.geometry,0.02],[this.rv.geometry,0.025]]){const a=g.attributes.position; for(let i=0;i<a.count;i+=2){const y=this.srf(a.array[i*3],a.array[i*3+2])+up; a.array[i*3+1]=a.array[i*3+4]=y;} a.needsUpdate=true;} },
-  isWat(x,z){const i=texCache["data/block_dom.png"].image,b=this.b; if(!this.dg){const c=document.createElement("canvas"); c.width=i.width;c.height=i.height; const g=c.getContext("2d"); g.drawImage(i,0,0); this.dg=g.getImageData(0,0,c.width,c.height);}
+  isWat(x,z){const i=texCache["data/block_dom.png"].image,b=this.b; if(!i)return false; if(!this.dg){const c=document.createElement("canvas"); c.width=i.width;c.height=i.height; const g=c.getContext("2d"); g.drawImage(i,0,0); this.dg=g.getImageData(0,0,c.width,c.height);}
     const c=Math.floor((x-b.x0)/b.w*this.dg.width),r=Math.floor((z-b.z0)/b.h*this.dg.height); return this.dg.data[(r*this.dg.width+c)*4]>127;},
   blockGeo(st){ const B=this.B,b=this.b,nx=Math.floor((B.nx-1)/st)+1,ny=Math.floor((B.ny-1)/st)+1;
     const pos=new Float32Array(nx*ny*3),uv=new Float32Array(nx*ny*2),guv=new Float32Array(nx*ny*2),ix=new Uint32Array((nx-1)*(ny-1)*6),W=META.width_m/1000,Hh=META.height_m/1000;

@@ -241,8 +241,8 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 </div></div>
 </div>
 <div id="info"><div class="box"><button class="btn x" onclick="info.style.display='none'" data-t="close"></button><div id="infoBody"></div></div></div>
-<script src="suv3d.js?v=15"></script>
-<script src="day.js?v=15"></script>
+<script src="suv3d.js?v=16"></script>
+<script src="day.js?v=16"></script>
 <script>
 const T={
 uz:{cKAZ:"QOZOĞISTON",cUZB:"ÖZBEKISTON",cKGZ:"QIRĞIZISTON",cTJK:"TOJIKISTON",cTKM:"TURKMANISTON",cAFG:"AFĞONISTON",tash:"Toşkent",chvShort:"Çorvoq",locT:"Joylaşuv: Toşkent şahridan ~70 km şimoli-şarqda",gapMsg:"Sun'iy yöldoş tasviri mavjud emas (bulut yoki çala tasvir)",gapM:"töliq tasvir yöq",charts:"Grafiklar",layers:"Qatlamlar",title:"Yillar kesimida qor va ösimlik qoplami hamda Çorvoq suv ombori suv yuzasi maydoni dinamikasi",basin:"Havza",res:"Çorvoq",rot:"Aylantiriş",method:"Usul",
@@ -311,11 +311,18 @@ const fmt=(v,d=0)=>{ if(v==null) return "—"; const x=v.toLocaleString("ru-RU",
 const sgn=(v,d=0)=>{if(v==null)return"—"; const r=+v.toFixed(d); return (r>0?"+":r<0?"−":"")+fmt(Math.abs(r),d);};
 let S,META,LBL=[],HGT=null,ALL,months,idx=0,playing=null,yearSel="2026";
 const $=id=>document.getElementById(id);
+/* a file that did not arrive (connection lost for a moment) is asked for again by itself: after 1, 3, 8, 20 and 40 s, then every minute; at once when the connection is back or another file arrives */
+const LATE=new Set();
+function later(go,n){ const w={go}; w.id=setTimeout(()=>{LATE.delete(w); go(n+1);},([1,3,8,20,40][n]??60)*1000); LATE.add(w); }
+function wake(){ for(const w of [...LATE]){clearTimeout(w.id); LATE.delete(w); w.go(0);} }
+addEventListener("online",wake);
+const grab=(url,kind,max=5)=>new Promise((ok,no)=>{ const go=n=>fetch(url,{cache:"no-cache"}).then(r=>{ if(!r.ok)throw new Error(url+" "+r.status); return r[kind](); }).then(v=>{ok(v); wake();},e=>n<max?later(go,n):no(e)); go(0); });
+const pix=url=>new Promise(ok=>{ const go=n=>{ const im=new Image(); im.onload=()=>{const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(im,0,0); ok({w:im.width,h:im.height,d:g.getImageData(0,0,im.width,im.height).data}); wake();}; im.onerror=()=>later(go,n); im.src=url; }; go(0); });
 
 async function main(){
-  [S,META,LBL]=await Promise.all(["series","meta","labels"].map(n=>fetch(`data/${n}.json`,{cache:"no-cache"}).then(r=>r.json())));
-  RIDGES=await fetch("data/ridges.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).catch(()=>[]);
-  ALL=S.months; months=ALL.filter(m=>!m.gap); const heights=new Int16Array(await (await fetch("data/terrain.bin",{cache:"no-cache"})).arrayBuffer());
+  [S,META,LBL]=await Promise.all(["series","meta","labels"].map(n=>grab(`data/${n}.json`,"json")));
+  RIDGES=await grab("data/ridges.json","json",2).catch(()=>[]);
+  ALL=S.months; months=ALL.filter(m=>!m.gap); const heights=new Int16Array(await grab("data/terrain.bin","arrayBuffer"));
   HGT=heights; await Promise.all([SUV.load(),DAY.load()]); initGL(heights); initCharts(); initFilters(); applyLang();
   const sl=$("slider"); const mv=()=>DAY.on?DAY.set(+sl.value):go(+sl.value); sl.oninput=()=>{dragging=!DAY.on; mv();}; sl.onchange=()=>{dragging=false; mv();};
   $("play").onclick=togglePlay; $("vMlt").onclick=()=>meltMode(!meltOn);
@@ -359,11 +366,13 @@ function fillFilters(){
 let renderer,scene,camera,controls,mat,texCache={},dirty=true;
 const loader=new THREE.TextureLoader();
 const KEEP=new Set(["img/persist.png","img/block.jpg","data/block_dom.png","img/base.jpg?v=3","img/clip.png?v=5","img/ridges.png?v=3"]), LRU=[];
+function ask(tx,url,n){ loader.load(url,p=>{tx.image=p.image; tx.format=p.format; tx.needsUpdate=true; tx.$ok=true; dirty=true; (tx.$cb||[]).forEach(f=>f()); tx.$cb=null; wake();},undefined,
+  ()=>{ if(texCache[url]===tx)later(k=>{if(texCache[url]===tx)ask(tx,url,k);},n); }); }   // a picture already dropped from the cache is not asked for again
 function tex(url,nearest){
   if(texCache[url]){const i=LRU.indexOf(url); if(i>=0){LRU.splice(i,1); LRU.push(url);} return texCache[url];}
-  const tx=loader.load(url,()=>{tx.needsUpdate=true; tx.$ok=true; dirty=true; (tx.$cb||[]).forEach(f=>f()); tx.$cb=null;});
+  const tx=new THREE.Texture();
   tx.minFilter=tx.magFilter=nearest?THREE.NearestFilter:THREE.LinearFilter; tx.generateMipmaps=false;
-  texCache[url]=tx; if(!KEEP.has(url)){LRU.push(url);
+  texCache[url]=tx; ask(tx,url,0); if(!KEEP.has(url)){LRU.push(url);
     while(LRU.length>14){const old=LRU.shift(), u=mat&&Object.values(mat.uniforms).some(x=>x.value===texCache[old]); if(u){LRU.push(old); if(LRU.length<=15)break; continue;} texCache[old].dispose(); delete texCache[old];}}
   return tx;
 }
@@ -538,11 +547,9 @@ function placeLabels(){
     d.style.display=""; d.style.left=((v.x+1)/2*r.width)+"px"; d.style.top=((1-v.y)/2*r.height)+"px";}
 }
 /* elevation read-out: GLO-30 at 80 m packed in img/elev.png (hi, lo bytes) */
-let ELEV=null,elevLoading=null;
-function loadElev(){ if(elevLoading)return elevLoading; elevLoading=new Promise(res=>{const im=new Image(); im.onload=()=>{const c=document.createElement("canvas"); c.width=im.width; c.height=im.height;
-  const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(im,0,0); ELEV={w:im.width,h:im.height,d:g.getImageData(0,0,im.width,im.height).data}; res(ELEV);}; im.src="img/elev.png";}); return elevLoading;}
-let CLIP=null,clipLoading=null;
-function loadClip(){ return clipLoading??=new Promise(res=>{const im=new Image(); im.onload=()=>{const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(im,0,0); CLIP={w:im.width,h:im.height,d:g.getImageData(0,0,im.width,im.height).data}; res();}; im.onerror=()=>res(); im.src="img/clip.png?v=5";}); }
+let ELEV=null,elevLoading=null,CLIP=null,clipLoading=null;
+function loadElev(){ return elevLoading??=pix("img/elev.png").then(e=>ELEV=e); }
+function loadClip(){ return clipLoading??=pix("img/clip.png?v=5").then(c=>{CLIP=c;}); }
 function clipAt(P,ch){ if(!CLIP)return 255; const u=P.x*1000/META.width_m+0.5,v=P.z*1000/META.height_m+0.5; if(u<0||u>=1||v<0||v>=1)return 0; return CLIP.d[(Math.floor(v*CLIP.h)*CLIP.w+Math.floor(u*CLIP.w))*4+ch]; }
 let MARK=null, markP=null;
 function marker(P){
