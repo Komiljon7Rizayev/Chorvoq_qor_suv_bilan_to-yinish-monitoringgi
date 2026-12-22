@@ -241,8 +241,8 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 </div></div>
 </div>
 <div id="info"><div class="box"><button class="btn x" onclick="info.style.display='none'" data-t="close"></button><div id="infoBody"></div></div></div>
-<script src="suv3d.js?v=13"></script>
-<script src="day.js?v=13"></script>
+<script src="suv3d.js?v=14"></script>
+<script src="day.js?v=14"></script>
 <script>
 const T={
 uz:{cKAZ:"QOZOĞISTON",cUZB:"ÖZBEKISTON",cKGZ:"QIRĞIZISTON",cTJK:"TOJIKISTON",cTKM:"TURKMANISTON",cAFG:"AFĞONISTON",tash:"Toşkent",chvShort:"Çorvoq",locT:"Joylaşuv: Toşkent şahridan ~70 km şimoli-şarqda",gapMsg:"Sun'iy yöldoş tasviri mavjud emas (bulut yoki çala tasvir)",gapM:"töliq tasvir yöq",charts:"Grafiklar",layers:"Qatlamlar",title:"Yillar kesimida qor va ösimlik qoplami hamda Çorvoq suv ombori suv yuzasi maydoni dinamikasi",basin:"Havza",res:"Çorvoq",rot:"Aylantiriş",method:"Usul",
@@ -317,12 +317,12 @@ async function main(){
   RIDGES=await fetch("data/ridges.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).catch(()=>[]);
   ALL=S.months; months=ALL.filter(m=>!m.gap); const heights=new Int16Array(await (await fetch("data/terrain.bin",{cache:"no-cache"})).arrayBuffer());
   HGT=heights; await Promise.all([SUV.load(),DAY.load()]); initGL(heights); initCharts(); initFilters(); applyLang();
-  const sl=$("slider"); sl.max=months.length-1; sl.oninput=()=>{dragging=true; go(+sl.value);}; sl.onchange=()=>{dragging=false; go(+sl.value);};
+  const sl=$("slider"); const mv=()=>DAY.on?DAY.set(+sl.value):go(+sl.value); sl.oninput=()=>{dragging=!DAY.on; mv();}; sl.onchange=()=>{dragging=false; mv();};
   $("play").onclick=togglePlay; $("vMlt").onclick=()=>togglePlay(true);
   $("brand").onclick=e=>{ if(e.target.closest("a"))return; e.stopPropagation(); $("soc").classList.toggle("on"); };
   document.addEventListener("click",e=>{ if(!e.target.closest("#brand")) $("soc").classList.remove("on"); });
   setMode(1);   // opens in "Snow and water" with vegetation on
-  go(months.findIndex(m=>m.k==="2026-04"));
+  go(first(2026));   // opens on the first month of 2026
   $("load").style.display="none"; setTimeout(gpuCheck,1500);
 }
 
@@ -341,13 +341,16 @@ document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{L=b.dataset.l
 let YEARS=[];
 function initFilters(){
   YEARS=[...new Set(months.map(m=>m.y))];
-  $("fYear").onchange=()=>{yearSel=$("fYear").value; const m=months[idx];
-    if(yearSel!=="all"){const y=+yearSel; let k=months.findIndex(x=>x.y===y&&x.m===m.m); if(k<0)k=months.findIndex(x=>x.y===y); go(k);} refreshCh1(); go(idx);};
-  $("fMon").onchange=()=>{const mo=+$("fMon").value,y=months[idx].y; let k=months.findIndex(x=>x.y===y&&x.m===mo); if(k>=0)go(k);};
+  $("fYear").onchange=()=>{ if(playing)togglePlay(); const v=$("fYear").value; if(v==="all"&&!DAY.on){yearSel="all"; refreshCh1(); go(idx);} else goYear(v==="all"?2026:+v); };   // all years + daily -> 2026 daily
+  $("fMon").onchange=()=>{ if(playing)togglePlay(); DAY.d=1; const mo=+$("fMon").value,y=months[idx].y; let k=months.findIndex(x=>x.y===y&&x.m===mo); if(k>=0)go(k);};
 }
+const first=y=>months.findIndex(m=>m.y===y);
+function goYear(y){ yearSel=String(y); $("fYear").value=yearSel; DAY.d=1; idx=first(y); refreshCh1(); go(idx); }   // a new year always starts at its first month
+function span(){ if(yearSel==="all")return [0,months.length-1]; const a=first(+yearSel); return [a,a+months.filter(m=>m.y===+yearSel).length-1]; }   // months the slider and the player may use
+function syncSlider(){ const s=$("slider"),[a,b]=DAY.on?[1,DAY.off[months[idx].k][1]]:span(); s.min=a; s.max=b; s.value=DAY.on?DAY.d:idx; }
 function fillFilters(){
   if(!YEARS.length)return;
-  $("fYear").innerHTML=YEARS.map(y=>`<option value="${y}">${y}</option>`).join("");
+  $("fYear").innerHTML=`<option value="all">${t("allY")}</option>`+YEARS.map(y=>`<option value="${y}">${y}</option>`).join("");
   $("fYear").value=yearSel;
   $("fMon").innerHTML=t("M").slice(1).map((n,i)=>`<option value="${i+1}">${n}</option>`).join("");
 }
@@ -477,7 +480,7 @@ function terrainGeo(H,st){ const W=META.width_m/1000,Hh=META.height_m/1000,EX=2.
   geo.computeVertexNormals(); return geo; }
 function gpuCheck(){ const gl=renderer.getContext(); renderer.render(scene,camera); gl.finish(); const t0=performance.now();
   for(let k=0;k<4;k++){renderer.render(scene,camera);} gl.finish(); const ms=(performance.now()-t0)/4;
-  if(ms>16){ const g=window.MESH.geometry; window.MESH.geometry=terrainGeo(HGT,2); g.dispose(); const q=SUV.patch.geometry; SUV.patch.geometry=SUV.blockGeo(4); q.dispose(); SUV.fps=15; dirty=true; console.log("slow GPU ("+ms.toFixed(0)+" ms/frame): half-resolution terrain"); } }
+  if(ms>16){ const g=window.MESH.geometry; window.MESH.geometry=terrainGeo(HGT,2); g.dispose(); const q=SUV.patch.geometry; SUV.patch.geometry=SUV.blockGeo(4); q.dispose(); SUV.redrape(); SUV.fps=15; dirty=true; console.log("slow GPU ("+ms.toFixed(0)+" ms/frame): half-resolution terrain"); } }
 /* ridge crest lines (OpenStreetMap natural=ridge), draped on the terrain */
 let RIDGES=[];
 function hAt(x,z){ return SUV.inBox(x,z)?SUV.y(SUV.hz(x,z)):hMain(x,z); }
@@ -631,9 +634,9 @@ $("vInfo").onclick=()=>$("info").style.display="flex";
 
 /* ---------- month ---------- */
 function go(i){
-  idx=Math.max(0,Math.min(months.length-1,i)); const m=months[idx], pv=ALL[ALL.indexOf(m)-1]; $("slider").value=idx;
+  idx=Math.max(0,Math.min(months.length-1,i)); const m=months[idx], pv=ALL[ALL.indexOf(m)-1];
   if(yearSel!=="all"&&+yearSel!==m.y){yearSel=String(m.y); $("fYear").value=yearSel; refreshCh1();}
-  $("fMon").value=m.m;
+  $("fMon").value=m.m; [...$("fMon").options].forEach(o=>o.disabled=!months.some(x=>x.y===m.y&&x.m===+o.value)); syncSlider();
   clearTimeout(go.t); go.t=setTimeout(()=>setTex(m),dragging?160:0);
   DAY.strip(); const M=t("M"); $("mName").textContent=M[m.m].toUpperCase()+" "+m.y;
   const sh=m.share||[100,0,0]; $("mSub").textContent=t("snowSrc")+": "+[["Sentinel-2",sh[0]],["Landsat",sh[1]],["MODIS",sh[2]]].filter(x=>x[1]>=0.5).map(x=>`${x[0]} ${fmt(x[1],0)}%`).join(" · "); if(m.fill)$("mSub").textContent=t("snowSrc")+": "+t("fill"); if(m.one)$("mSub").textContent=t("snowSrc")+": "+t("one")(+m.one.slice(8));
@@ -654,7 +657,7 @@ function go(i){
     $("kWater").innerHTML=`${fmt(m.water_km2,1)}<small>km²</small>`;
     const d=m.water_date; $("kWaterS").innerHTML=(dW!=null?`${sgn(dW,1)} km² ${t("vsPrev")}`:"")+(d?`<em>${t("img")}: ${+d.slice(8)} ${L==="en"?t("M")[+d.slice(5,7)]:t("M")[+d.slice(5,7)].toLowerCase()} ${d.slice(0,4)}</em>`:`<em>${t(m.water_src==="radar"?"wRadar":"wComp")}</em>`);}
   else{$("kWater").innerHTML="—"; $("kWaterS").innerHTML=`<span class="warn">${t("noScene")}</span>`;}
-  DAY.ui(); if(ch1&&!DAY.on){ if(ch1.$y!==m.y)refreshCh1(); ch1.$cursor=ch1.$keys.indexOf(m.k); ch1.update("none");}
+  DAY.ui(); if(ch1&&!DAY.on){ if(ch1.$y!==(yearSel==="all"?"all":m.y))refreshCh1(); ch1.$cursor=ch1.$keys.indexOf(m.k); ch1.update("none");}
   if(ch2){ch2.$sel=YEARS.indexOf(m.y); ch2.update("none");}
 }
 let dragging=false;
@@ -676,10 +679,10 @@ function togglePlay(mel){ const was=MELT;
   if(playing){clearInterval(playing);playing=null;$("play").textContent="▶";MELT=0;$("vMlt").classList.remove("on");if(mel!==true||was)return;}
   if(mel===true){ if(DAY.on)DAY.toggle(false); const Y=months[idx].y,c=months.map((m,i)=>[m,i]).filter(([m])=>m.y===Y&&m.m<=8&&m.snow_km2!=null); if(c.length<2)return; const s0=c.filter(([m])=>m.m<=4).sort((a,b)=>b[0].snow_km2-a[0].snow_km2)[0]||c[0];
     if(mat.uniforms.mode.value<0.5)setMode(1); go(s0[1]); MELT=c[c.length-1][1]; $("vMlt").classList.add("on"); }
-  $("play").textContent="❚❚"; if(idx>=months.length-1&&!DAY.on)go(0);
-  playing=setInterval(()=>{ if(DAY.on){ if(!DAY.step(1))togglePlay(); return; } if(idx>=(MELT||months.length-1)){togglePlay();return;} go(idx+1);},DAY.on?1700:MELT?2600:1900);
+  $("play").textContent="❚❚"; if(DAY.on){ if(DAY.d>=DAY.off[months[idx].k][1])DAY.set(1); } else if(!MELT&&idx>=span()[1])go(span()[0]);
+  playing=setInterval(()=>{ if(DAY.on){ if(!DAY.step(1))togglePlay(); return; } if(idx>=(MELT||span()[1])){togglePlay();return;} go(idx+1);},DAY.on?1700:MELT?2600:1900);   // daily: only this month; monthly: only the chosen year (or all years)
 }
-addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return; if(e.key==="Escape"){marker(null); $("pop").style.display="none";} if(e.target.id!=="slider"){ if(e.key==="ArrowRight")DAY.on?DAY.step(1):go(idx+1); if(e.key==="ArrowLeft")DAY.on?DAY.step(-1):go(idx-1); } if(e.key===" "){e.preventDefault();togglePlay();}});
+addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return; if(e.key==="Escape"){marker(null); $("pop").style.display="none";} if(e.target.id!=="slider"){ if(e.key==="ArrowRight")DAY.on?DAY.step(1):go(Math.min(span()[1],idx+1)); if(e.key==="ArrowLeft")DAY.on?DAY.step(-1):go(Math.max(span()[0],idx-1)); } if(e.key===" "){e.preventDefault();togglePlay();}});
 
 /* ---------- charts ---------- */
 let ch1,ch2;
@@ -699,7 +702,7 @@ function initCharts(){
     {data:[],yAxisID:"y",borderColor:"transparent",backgroundColor:"#ffb86b",pointRadius:0,pointHoverRadius:0,showLine:false}]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},
       onClick:(e,els,c)=>{const x=Math.round(c.scales.x.getValueForPixel(e.x)); if(DAY.on){DAY.set(x+1);return;} const k=months.findIndex(m=>m.k===c.$keys[x]); if(k>=0)go(k);},
-      scales:{x:{ticks:{autoSkip:false,maxRotation:0},grid:{color:"rgba(255,255,255,.10)"}},
+      scales:{x:{ticks:{autoSkip:false,maxRotation:0},grid:{color:c=>ch1&&ch1.$y==="all"&&!DAY.on&&!ch1.data.labels[c.index]?"transparent":"rgba(255,255,255,.10)"}},
         y:{position:"left",min:0,max:10,title:{display:true,color:"#96e1ff"},grid:{color:"rgba(255,255,255,.12)"}},
         y1:{position:"right",min:0,max:45,title:{display:true,color:"#3c96ff"},grid:{display:false}}},
       plugins:{legend:{labels:{boxWidth:12,filter:i=>DAY.on?i.datasetIndex!==2:i.datasetIndex<3}},tooltip:{...tipStyle,callbacks:{title:it=>{ if(DAY.on)return `${it[0].dataIndex+1} ${t("M")[months[idx].m]} ${months[idx].y}`; const m=ALL.find(x=>x.k===ch1.$keys[it[0].dataIndex]);return t("M")[m.m]+" "+m.y+(m.one?" · "+t("one")(+m.one.slice(8)):"");},
@@ -714,7 +717,7 @@ function initCharts(){
     {data:sn,backgroundColor:"#96e1ff",yAxisID:"y",borderRadius:3,order:2},
     {type:"line",data:wp,borderColor:"#3c96ff",backgroundColor:"#3c96ff",yAxisID:"y1",pointRadius:4,borderWidth:2,tension:.2,order:1}]},
     options:{responsive:true,maintainAspectRatio:false,animation:false,
-      onClick:(e,els,c)=>{const yi=Math.round(c.scales.x.getValueForPixel(e.x)); const k=months.findIndex(m=>m.y===ys[yi]&&m.m===5); if(k>=0)go(k);},
+      onClick:(e,els,c)=>{const yi=Math.round(c.scales.x.getValueForPixel(e.x)); if(first(ys[yi])>=0)goYear(ys[yi]);},
       scales:{y:{min:0,title:{display:true,color:"#96e1ff"},grid:{color:"rgba(255,255,255,.12)"}},
               y1:{position:"right",min:35,max:41,ticks:{stepSize:1},title:{display:true,color:"#3c96ff"},grid:{display:false}}},
       plugins:{legend:{labels:{boxWidth:12}},tooltip:{...tipStyle,callbacks:{
@@ -723,17 +726,17 @@ function initCharts(){
   ch2.$r=pr(sn,wp); ch2.$r2=pr(ml,wp)[0];
 }
 function refreshCh1(){
-  if(!ch1||DAY.on)return; if(ch1.$day){ch1.$day=false; ch1.data.datasets[3]=ch1.$d3; delete ch1.options.scales.y2; ch1.data.datasets[1].pointRadius=2;} ch1.$d3??=ch1.data.datasets[3]; const Y=months[idx].y, sel=Array.from({length:12},(_,i)=>ALL.find(m=>m.y===Y&&m.m===i+1)||{k:Y+"-"+(i+1),y:Y,m:i+1}); ch1.$y=Y;
+  if(!ch1||DAY.on)return; if(ch1.$day){ch1.$day=false; ch1.data.datasets[3]=ch1.$d3; delete ch1.options.scales.y2; ch1.data.datasets[1].pointRadius=2;} ch1.$d3??=ch1.data.datasets[3]; const all=yearSel==="all", Y=all?"all":months[idx].y, sel=all?ALL:Array.from({length:12},(_,i)=>ALL.find(m=>m.y===Y&&m.m===i+1)||{k:Y+"-"+(i+1),y:Y,m:i+1}); ch1.$y=Y;
   ch1.$keys=sel.map(m=>m.k);
-  ch1.data.labels=sel.map(m=>t("MS")[m.m]);
+  ch1.data.labels=sel.map(m=>all?(m.m===1&&(innerWidth>700||m.y%2===0)?String(m.y):""):t("MS")[m.m]);
   ch1.data.datasets[0].data=sel.map(m=>m.snow_km2==null?null:m.snow_km2/1000);
-  ch1.data.datasets[0].pointRadius=sel.map(()=>3);
+  ch1.data.datasets[0].pointRadius=sel.map(()=>all?0:3); ch1.data.datasets[1].pointRadius=sel.map(()=>all?0:2);
   ch1.data.datasets[2].data=sel.map(m=>m.veg?m.veg.km2/1000:null); ch1.data.datasets[2].label=t("dsVeg");
   ch1.data.datasets[1].data=sel.map(m=>m.water_km2);
   ch1.$gaps=sel.map(m=>!!m.gap); ch1.data.datasets[3].data=sel.map(m=>m.gap?5:null);
   ch1.data.datasets[0].label=t("dsSnow"); ch1.data.datasets[1].label=t("dsWater");
   ch1.options.scales.y.title.text=t("snowAx"); ch1.options.scales.y1.title.text=t("waterAx");
-  $("ch1r").textContent=Y;
+  $("ch1r").textContent=all?"2016–2026":Y;
   ch1.$cursor=ch1.$keys.indexOf(months[idx]?.k); ch1.update("none");
 }
 function refreshCh2(){

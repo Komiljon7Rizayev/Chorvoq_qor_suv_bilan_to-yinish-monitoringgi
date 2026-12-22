@@ -25,6 +25,25 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
   box(){const W=META.width_m,Hh=META.height_m,B=this.B; return {x0:(B.x0-META.x0-W/2)/1000,z0:(META.y1-B.y1-Hh/2)/1000,w:B.nx*B.sc/1000,h:B.ny*B.sc/1000};},
   inBox(x,z){const b=this.b; return b&&x>b.x0&&x<b.x0+b.w&&z>b.z0&&z<b.z0+b.h;},
   hz(x,z){const B=this.B,b=this.b,c=Math.max(0,Math.min(B.nx-1,Math.round((x-b.x0)/b.w*B.nx-.5))),r=Math.max(0,Math.min(B.ny-1,Math.round((z-b.z0)/b.h*B.ny-.5))); return this.H[r*B.nx+c]/10;},
+  /* height of the drawn surface: exact triangle of the block mesh (both densities) or of the main mesh */
+  tri(g,c,r,nx,ny){ const c0=Math.max(0,Math.min(nx-2,Math.floor(c))),r0=Math.max(0,Math.min(ny-2,Math.floor(r))),fc=Math.min(1,Math.max(0,c-c0)),fr=Math.min(1,Math.max(0,r-r0)),a=g(c0,r0),b=g(c0+1,r0),d=g(c0,r0+1),e=g(c0+1,r0+1);
+    return fc+fr<=1?a+(b-a)*fc+(d-a)*fr:e+(d-e)*(1-fc)+(b-e)*(1-fr);},
+  srf(x,z){ const W=META.width_m/1000,Hh=META.height_m/1000,q=this.low?2:1,mn=()=>this.y(this.tri((i,j)=>HGT[j*q*META.nx+i*q],(x+W/2)/W*(META.nx-1)/q,(z+Hh/2)/Hh*(META.ny-1)/q,Math.floor((META.nx-1)/q)+1,Math.floor((META.ny-1)/q)+1));
+    if(!this.inBox(x,z))return mn(); const B=this.B,b=this.b,u=(x-b.x0)/b.w,v=(z-b.z0)/b.h; let y=-1e9;
+    for(const st of this.low?[4]:[1,2]){const nx=Math.floor((B.nx-1)/st)+1,ny=Math.floor((B.ny-1)/st)+1; y=Math.max(y,this.tri((i,j)=>this.H[Math.min(B.ny-1,Math.round(j/(ny-1)*(B.ny-1)))*B.nx+Math.min(B.nx-1,Math.round(i/(nx-1)*(B.nx-1)))]/10,u*(nx-1),v*(ny-1),nx,ny));}
+    const k=Math.min(1,Math.min(u*b.w,(1-u)*b.w,v*b.h,(1-v)*b.h)/0.7); return k<1?this.y(y)*k+mn()*(1-k):this.y(y);},
+  /* polyline -> dense smooth line on the surface; a(i)=[x,z,...] returns values interpolated along it */
+  dense(P){ const o=[],n=P.length,ph=innerWidth<=900?2:1; for(let i=0;i<n-1;i++){ const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(n-1,i+2)],L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]); if(L<1e-6)continue;
+      const tg=(a,b)=>{const x=b[0]-a[0],z=b[1]-a[1],l=Math.hypot(x,z)||1; return [x/l*L,z/l*L];},m1=tg(p0,p2),m2=tg(p1,p3),k=Math.max(1,Math.ceil(L/((this.inBox(p1[0],p1[1])?0.02:0.08)*ph)));
+      for(let j=0;j<k;j++){const t=j/k,t2=t*t,t3=t2*t,a=2*t3-3*t2+1,b=t3-2*t2+t,c=-2*t3+3*t2,d=t3-t2,q=p1.map((v,h)=>h===4?v:v+(p2[h]-v)*t); q[0]=a*p1[0]+b*m1[0]+c*p2[0]+d*m2[0]; q[1]=a*p1[1]+b*m1[1]+c*p2[1]+d*m2[1]; o.push(q);} }
+    o.push(P[n-1].slice()); return o;},
+  /* lines=[[ [x,z,dist,width,link], ... ], ...] -> ribbon geometry */
+  ribbon(lines,up){ const D=lines.map(l=>this.dense(l)),n=D.reduce((a,l)=>a+l.length,0),p=new Float32Array(n*6),tn=new Float32Array(n*6),q=new Float32Array(n*6),lk=new Uint16Array(n*2),id=[]; let o=0;
+    for(const l of D){ const c=l.length,y=l.map(v=>this.srf(v[0],v[1])); for(let i=0;i<c;i++){ const u=Math.max(0,i-2),w=Math.min(c-1,i+2),k=o+i,tx=l[w][0]-l[u][0],tz=l[w][1]-l[u][1],ty=y[w]-y[u],L=Math.hypot(tx,ty,tz)||1;
+        for(const s of [0,1]){const j=k*2+s; p.set([l[i][0],y[i]+up,l[i][1]],j*3); tn.set([tx/L,ty/L,tz/L],j*3); q.set([s*2-1,l[i][2],l[i][3]],j*3); lk[j]=Math.round(l[i][4]);}
+        if(i<c-1){const a=k*2; id.push(a,a+1,a+2,a+1,a+3,a+2);} } o+=c; }
+    const g=new THREE.BufferGeometry(); for(const [k,v,d] of [["position",p,3],["tn",tn,3],["q",q,3],["m0",new Float32Array(n*2),1],["m1",new Float32Array(n*2),1]])g.setAttribute(k,new THREE.BufferAttribute(v,d)); g.setIndex(id); return [g,lk]; },
+  redrape(){ this.low=true; for(const [g,up] of [[this.st.geometry,0.02],[this.rv.geometry,0.025]]){const a=g.attributes.position; for(let i=0;i<a.count;i+=2){const y=this.srf(a.array[i*3],a.array[i*3+2])+up; a.array[i*3+1]=a.array[i*3+4]=y;} a.needsUpdate=true;} },
   isWat(x,z){const i=texCache["data/block_dom.png"].image,b=this.b; if(!this.dg){const c=document.createElement("canvas"); c.width=i.width;c.height=i.height; const g=c.getContext("2d"); g.drawImage(i,0,0); this.dg=g.getImageData(0,0,c.width,c.height);}
     const c=Math.floor((x-b.x0)/b.w*this.dg.width),r=Math.floor((z-b.z0)/b.h*this.dg.height); return this.dg.data[(r*this.dg.width+c)*4]>127;},
   blockGeo(st){ const B=this.B,b=this.b,nx=Math.floor((B.nx-1)/st)+1,ny=Math.floor((B.ny-1)/st)+1;
@@ -74,39 +93,34 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
     this.wall.visible=false; this.g.add(this.wall);
     this.streams(); this.rivers(); this.panel();
   },
-  streams(){ const sj=this.sj,sp=this.sp,n=sp.length/3,p=new Float32Array(n*6),tn=new Float32Array(n*6),q=new Float32Array(n*6),id=[]; this.sl=new Uint16Array(n*2);
-    let o=0; for(const [l,c,a0,a1] of sj.seg){ if(c<6){o+=c; continue;} for(let i=0;i<c;i++){ const k=o+i,u=o+Math.max(0,i-1),w=o+Math.min(c-1,i+1), x=sp[k*3],z=sp[k*3+1], h=hAt(x,z), yw=hAt(sp[w*3],sp[w*3+1]), yu=hAt(sp[u*3],sp[u*3+1]);
-        let tx=sp[w*3]-sp[u*3],tz=sp[w*3+1]-sp[u*3+1],ty=yw-yu; const L_=Math.hypot(tx,ty,tz)||1, ac=a0+(a1-a0)*i/(c-1), wd=1.1+0.62*Math.log2(Math.max(1,ac/12));
-        for(const s of [0,1]){const j=(k*2+s); p.set([x,h+0.02,z],j*3); tn.set([tx/L_,ty/L_,tz/L_],j*3); q.set([s*2-1,sp[k*3+2],wd],j*3); this.sl[j]=l;}
-        if(i<c-1){const a=k*2; id.push(a,a+1,a+2,a+1,a+3,a+2);} } o+=c; }
-    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(p,3)); g.setAttribute("tn",new THREE.BufferAttribute(tn,3)); g.setAttribute("q",new THREE.BufferAttribute(q,3));
-    g.setAttribute("m0",new THREE.BufferAttribute(new Float32Array(n*2),1)); g.setAttribute("m1",new THREE.BufferAttribute(new Float32Array(n*2),1)); g.setIndex(id);
+  streams(){ const sp=this.sp,ls=[]; let o=0;
+    for(const [l,c,a0,a1] of this.sj.seg){ if(c>1){const r=[]; for(let i=0;i<c;i++){const k=(o+i)*3; r.push([sp[k],sp[k+1],sp[k+2],1.1+0.62*Math.log2(Math.max(1,(a0+(a1-a0)*i/(c-1))/12)),l]);} ls.push(r);} o+=c; }
+    const [g,lk]=this.ribbon(ls,0.02); this.sl=lk;
     const U=mat.uniforms,b=this.b;
-    this.st=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uTime:U.uTime,mixT:U.mixT,px:{value:new THREE.Vector2(1,1)},block:this.pm.uniforms.block,bx:{value:new THREE.Vector4(b.x0,b.z0,b.x0+b.w,b.z0+b.h)}},
+    this.st=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uTime:U.uTime,mixT:U.mixT,px:{value:new THREE.Vector2(1,1)},block:this.pm.uniforms.block,bedT:this.pm.uniforms.bedT,dom:this.wm.uniforms.dom,level:this.pm.uniforms.level,showWater:U.showWater,bx:{value:new THREE.Vector4(b.x0,b.z0,b.x0+b.w,b.z0+b.h)}},
       vertexShader:`attribute vec3 tn,q; attribute float m0,m1; uniform float mixT; uniform vec2 px; varying float vD,vM,vS,vF; varying vec2 vP;
         void main(){ vec4 a=modelViewMatrix*vec4(position,1.0), b=modelViewMatrix*vec4(position+tn*0.05,1.0); float dist=length(a.xyz); vF=smoothstep(35.0,95.0,dist); a.xyz*=0.9955; b.xyz*=0.9955;
           vec4 A=projectionMatrix*a,B=projectionMatrix*b; vec2 d=(B.xy/B.w-A.xy/A.w)*px; d=length(d)>1e-5?normalize(d):vec2(1.0,0.0); vM=mix(m0,m1,mixT);
           float w=q.z*clamp(46.0/dist,0.55,1.5)*(0.22+1.0*vM); A.xy+=vec2(-d.y,d.x)*q.x*w/px*A.w; gl_Position=A; vD=q.y; vS=q.x; vP=position.xz; }`,
-      fragmentShader:`uniform float uTime,block; uniform vec4 bx; varying float vD,vM,vS,vF; varying vec2 vP;
-        void main(){ if(block>0.5&&(vP.x<bx.x||vP.y<bx.y||vP.x>bx.z||vP.y>bx.w)) discard; float f=fract(vD*mix(0.42,0.055,vF)+uTime*0.42), f2=fract(vD*1.35+uTime*0.95);
+      fragmentShader:`uniform sampler2D bedT,dom; uniform float uTime,block,level,showWater; uniform vec4 bx; varying float vD,vM,vS,vF; varying vec2 vP;
+        bool wet(){ vec2 u=vec2((vP.x-bx.x)/(bx.z-bx.x),1.0-(vP.y-bx.y)/(bx.w-bx.y)); return showWater>0.5&&u.x>0.0&&u.y>0.0&&u.x<1.0&&u.y<1.0&&texture2D(dom,u).r>0.4&&level-texture2D(bedT,u).r-700.0>0.6; }
+        void main(){ if(wet()) discard; if(block>0.5&&(vP.x<bx.x||vP.y<bx.y||vP.x>bx.z||vP.y>bx.w)) discard; float f=fract(vD*mix(0.42,0.055,vF)+uTime*0.42), f2=fract(vD*1.35+uTime*0.95);
           float pl=smoothstep(0.0,0.25,f)*(1.0-smoothstep(0.30,1.0,f)), p2=smoothstep(0.55,0.75,f2)*(1.0-smoothstep(0.75,0.95,f2)); p2*=1.0-vF; float e=1.0-smoothstep(0.55,1.0,abs(vS));
           vec3 c=mix(vec3(0.16,0.50,0.86),vec3(0.70,0.95,1.0),clamp(pl*0.75+p2*0.5,0.0,1.0)*vM); gl_FragColor=vec4(c,e*smoothstep(0.03,0.22,vM)*(0.30+vM*(0.32+0.38*pl+0.25*p2))); }`}));
     this.st.renderOrder=1; this.st.frustumCulled=false; this.g.add(this.st); },
   /* named rivers (OSM) on the GLO-30 network, continued over the exposed bed; hidden where the reservoir covers them */
-  rivers(){ const rp=this.rp,n=rp.length/3,p=new Float32Array(n*6),tn=new Float32Array(n*6),q=new Float32Array(n*6),id=[]; let o=0; this.rl=new Uint16Array(n*2);
-    for(const [lv,c] of this.rj.riv){ for(let i=0;i<c;i++){ const k=o+i,u=o+Math.max(0,i-1),w=o+Math.min(c-1,i+1),x=rp[k*3],z=rp[k*3+1],h=hAt(x,z);
-        const tx=rp[w*3]-rp[u*3],tz=rp[w*3+1]-rp[u*3+1],ty=hAt(rp[w*3],rp[w*3+1])-hAt(rp[u*3],rp[u*3+1]),L_=Math.hypot(tx,ty,tz)||1,wd=this.rj.w[k];
-        for(const e of [0,1]){const j=k*2+e; p.set([x,h+0.025,z],j*3); tn.set([tx/L_,ty/L_,tz/L_],j*3); q.set([e*2-1,rp[k*3+2],wd],j*3); this.rl[j]=this.rj.link[k];}
-        if(i<c-1){const a=k*2; id.push(a,a+1,a+2,a+1,a+3,a+2);} } o+=c; }
-    const g=new THREE.BufferGeometry(); for(const [k,v,d] of [["position",p,3],["tn",tn,3],["q",q,3],["m0",new Float32Array(n*2),1],["m1",new Float32Array(n*2),1]])g.setAttribute(k,new THREE.BufferAttribute(v,d)); g.setIndex(id);
+  rivers(){ const rp=this.rp,rj=this.rj,ls=[]; let o=0;
+    for(const [lv,c] of rj.riv){const r=[]; for(let i=0;i<c;i++){const k=o+i; r.push([rp[k*3],rp[k*3+1],rp[k*3+2],rj.w[k],rj.link[k]]);} ls.push(r); o+=c;}
+    const [g,lk]=this.ribbon(ls,0.025); this.rl=lk;
     const U=mat.uniforms,b=this.b;
-    this.rv=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uTime:U.uTime,mixT:U.mixT,px:{value:new THREE.Vector2(1,1)},lvY:{value:0},block:this.pm.uniforms.block,bx:{value:new THREE.Vector4(b.x0,b.z0,b.x0+b.w,b.z0+b.h)}},
+    this.rv=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{uTime:U.uTime,mixT:U.mixT,px:{value:new THREE.Vector2(1,1)},block:this.pm.uniforms.block,bedT:this.pm.uniforms.bedT,dom:this.wm.uniforms.dom,level:this.pm.uniforms.level,showWater:U.showWater,bx:{value:new THREE.Vector4(b.x0,b.z0,b.x0+b.w,b.z0+b.h)}},
       vertexShader:`attribute vec3 tn,q; attribute float m0,m1; uniform float mixT; uniform vec2 px; varying float vD,vM,vS,vF,vY; varying vec2 vP;
         void main(){ vec4 a=modelViewMatrix*vec4(position,1.0), b=modelViewMatrix*vec4(position+tn*0.05,1.0); float dist=length(a.xyz); vF=smoothstep(35.0,95.0,dist); a.xyz*=0.995; b.xyz*=0.995;
           vec4 A=projectionMatrix*a,B=projectionMatrix*b; vec2 d=(B.xy/B.w-A.xy/A.w)*px; d=length(d)>1e-5?normalize(d):vec2(1.0,0.0); vM=mix(m0,m1,mixT);
           float w=q.z*clamp(46.0/dist,0.75,1.6)*(0.36+1.24*vM); A.xy+=vec2(-d.y,d.x)*q.x*w/px*A.w; gl_Position=A; vD=q.y; vS=q.x; vP=position.xz; vY=position.y; }`,
-      fragmentShader:`uniform float uTime,block,lvY; uniform vec4 bx; varying float vD,vM,vS,vF,vY; varying vec2 vP;
-        void main(){ bool in_=vP.x>bx.x&&vP.y>bx.y&&vP.x<bx.z&&vP.y<bx.w; if(block>0.5&&!in_) discard; if(in_&&vY<lvY+0.02) discard;
+      fragmentShader:`uniform sampler2D bedT,dom; uniform float uTime,block,level,showWater; uniform vec4 bx; varying float vD,vM,vS,vF,vY; varying vec2 vP;
+        bool wet(){ vec2 u=vec2((vP.x-bx.x)/(bx.z-bx.x),1.0-(vP.y-bx.y)/(bx.w-bx.y)); return showWater>0.5&&u.x>0.0&&u.y>0.0&&u.x<1.0&&u.y<1.0&&texture2D(dom,u).r>0.4&&level-texture2D(bedT,u).r-700.0>0.6; }
+        void main(){ bool in_=vP.x>bx.x&&vP.y>bx.y&&vP.x<bx.z&&vP.y<bx.w; if(block>0.5&&!in_) discard; if(wet()) discard;
           float f=fract(vD*mix(0.42,0.055,vF)+uTime*0.42), pl=smoothstep(0.0,0.25,f)*(1.0-smoothstep(0.30,1.0,f)), r=abs(vS);
           vec3 c=mix(vec3(0.05,0.36,0.80),vec3(0.62,0.92,1.0),pl*(0.12+0.80*vM)); c=mix(c,vec3(0.02,0.12,0.30),smoothstep(0.55,0.80,r)); gl_FragColor=vec4(c,1.0-smoothstep(0.80,1.0,r)); }`}));
     this.rv.renderOrder=2; this.rv.frustumCulled=false; this.g.add(this.rv); },
@@ -123,7 +137,7 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
     if(U.mixT.value<1){U.mixT.value=Math.min(1,(now-this.s0)/this.sms); act=true;
       if(U.mixT.value>=1){ const i=ALL.indexOf(months[idx]),pv=ALL[i-1]; if(pv&&pv.snow_png){const t_=tex(`snow/${pv.k}.png`),cur=months[idx].k,put=()=>{if(months[idx].k===cur&&U.mixT.value>=1){U.snowB.value=t_;U.hasSnowB.value=1;}}; t_.$ok?put():(t_.$cb??=[]).push(put);} } }
     if(act||now-this.last>1000/this.fps){ this.last=now; U.uTime.value=now/1000%3600; this.pm.uniforms.level.value=this.lvl; this.water.position.y=this.y(this.lvl);
-      this.st.visible=U.mode.value>0.5&&U.showFlow.value>0.5; renderer.getSize(this.st.material.uniforms.px.value); this.rv.visible=U.showRiv.value>0.5; this.rv.material.uniforms.px.value.copy(this.st.material.uniforms.px.value); this.rv.material.uniforms.lvY.value=this.y(this.lvl); dirty=true; if(act&&this.on)this.ui(); } },
+      this.st.visible=U.mode.value>0.5&&U.showFlow.value>0.5; renderer.getSize(this.st.material.uniforms.px.value); this.rv.visible=U.showRiv.value>0.5; this.rv.material.uniforms.px.value.copy(this.st.material.uniforms.px.value); dirty=true; if(act&&this.on)this.ui(); } },
   toggle(v,instant){ if(v&&innerWidth>900&&innerHeight<820&&$('gl').clientHeight<480) $('dockBtn').click();   // short screens: fold the charts so the block has room
     this.on=v; document.body.classList.toggle("blk",v); this.pm.uniforms.block.value=v?1:0; window.MESH.visible=!v; this.wall.visible=v; if(this.fine){this.fine.visible=v; this.patch.visible=!v;} else if(v&&innerWidth>900&&this.fps>=30)setTimeout(()=>{ if(this.fine||this.fps<30)return; this.fine=new THREE.Mesh(this.blockGeo(1),this.pm); this.fine.rotation.x=-Math.PI/2; this.g.add(this.fine); this.fine.visible=this.on; this.patch.visible=!this.on; dirty=true; },1500);
     $("vBlk").classList.toggle("on",v); if(v){$("vBasin").classList.remove("on"); $("vRes").classList.remove("on"); const b=this.b,x=b.x0+b.w/2,z=b.z0+b.h/2; const nar=innerWidth<=900;
