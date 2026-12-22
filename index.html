@@ -241,8 +241,8 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 </div></div>
 </div>
 <div id="info"><div class="box"><button class="btn x" onclick="info.style.display='none'" data-t="close"></button><div id="infoBody"></div></div></div>
-<script src="suv3d.js?v=14"></script>
-<script src="day.js?v=14"></script>
+<script src="suv3d.js?v=15"></script>
+<script src="day.js?v=15"></script>
 <script>
 const T={
 uz:{cKAZ:"QOZOĞISTON",cUZB:"ÖZBEKISTON",cKGZ:"QIRĞIZISTON",cTJK:"TOJIKISTON",cTKM:"TURKMANISTON",cAFG:"AFĞONISTON",tash:"Toşkent",chvShort:"Çorvoq",locT:"Joylaşuv: Toşkent şahridan ~70 km şimoli-şarqda",gapMsg:"Sun'iy yöldoş tasviri mavjud emas (bulut yoki çala tasvir)",gapM:"töliq tasvir yöq",charts:"Grafiklar",layers:"Qatlamlar",title:"Yillar kesimida qor va ösimlik qoplami hamda Çorvoq suv ombori suv yuzasi maydoni dinamikasi",basin:"Havza",res:"Çorvoq",rot:"Aylantiriş",method:"Usul",
@@ -318,7 +318,7 @@ async function main(){
   ALL=S.months; months=ALL.filter(m=>!m.gap); const heights=new Int16Array(await (await fetch("data/terrain.bin",{cache:"no-cache"})).arrayBuffer());
   HGT=heights; await Promise.all([SUV.load(),DAY.load()]); initGL(heights); initCharts(); initFilters(); applyLang();
   const sl=$("slider"); const mv=()=>DAY.on?DAY.set(+sl.value):go(+sl.value); sl.oninput=()=>{dragging=!DAY.on; mv();}; sl.onchange=()=>{dragging=false; mv();};
-  $("play").onclick=togglePlay; $("vMlt").onclick=()=>togglePlay(true);
+  $("play").onclick=togglePlay; $("vMlt").onclick=()=>meltMode(!meltOn);
   $("brand").onclick=e=>{ if(e.target.closest("a"))return; e.stopPropagation(); $("soc").classList.toggle("on"); };
   document.addEventListener("click",e=>{ if(!e.target.closest("#brand")) $("soc").classList.remove("on"); });
   setMode(1);   // opens in "Snow and water" with vegetation on
@@ -345,12 +345,12 @@ function initFilters(){
   $("fMon").onchange=()=>{ if(playing)togglePlay(); DAY.d=1; const mo=+$("fMon").value,y=months[idx].y; let k=months.findIndex(x=>x.y===y&&x.m===mo); if(k>=0)go(k);};
 }
 const first=y=>months.findIndex(m=>m.y===y);
-function goYear(y){ yearSel=String(y); $("fYear").value=yearSel; DAY.d=1; idx=first(y); refreshCh1(); go(idx); }   // a new year always starts at its first month
+function goYear(y){ meltNew=meltOn; yearSel=String(y); $("fYear").value=yearSel; DAY.d=1; idx=first(y); refreshCh1(); go(idx); }   // a new year always starts at its first month
 function span(){ if(yearSel==="all")return [0,months.length-1]; const a=first(+yearSel); return [a,a+months.filter(m=>m.y===+yearSel).length-1]; }   // months the slider and the player may use
 function syncSlider(){ const s=$("slider"),[a,b]=DAY.on?[1,DAY.off[months[idx].k][1]]:span(); s.min=a; s.max=b; s.value=DAY.on?DAY.d:idx; }
 function fillFilters(){
   if(!YEARS.length)return;
-  $("fYear").innerHTML=`<option value="all">${t("allY")}</option>`+YEARS.map(y=>`<option value="${y}">${y}</option>`).join("");
+  $("fYear").innerHTML=`<option value="all">${t("allY")}</option>`+[...YEARS].reverse().map(y=>`<option value="${y}">${y}</option>`).join("");
   $("fYear").value=yearSel;
   $("fMon").innerHTML=t("M").slice(1).map((n,i)=>`<option value="${i+1}">${n}</option>`).join("");
 }
@@ -674,11 +674,12 @@ function setTex(m){ setTex.cur=m.k;
   for(const d of [1]){const n=months[idx+d]; if(n){ if(n.snow_png)tex(`snow/${n.k}.png`); if(n.rgb)tex(`rgb/${n.k}.jpg`); if(n.veg_png&&mat.uniforms.showVeg.value)tex(`veg/${n.k}.png`);} }
   dirty=true; DAY.apply();
 }
-let MELT=0;   // last month index of a snowmelt run (max-snow month -> August of the chosen year)
-function togglePlay(mel){ const was=MELT;
-  if(playing){clearInterval(playing);playing=null;$("play").textContent="▶";MELT=0;$("vMlt").classList.remove("on");if(mel!==true||was)return;}
-  if(mel===true){ if(DAY.on)DAY.toggle(false); const Y=months[idx].y,c=months.map((m,i)=>[m,i]).filter(([m])=>m.y===Y&&m.m<=8&&m.snow_km2!=null); if(c.length<2)return; const s0=c.filter(([m])=>m.m<=4).sort((a,b)=>b[0].snow_km2-a[0].snow_km2)[0]||c[0];
-    if(mat.uniforms.mode.value<0.5)setMode(1); go(s0[1]); MELT=c[c.length-1][1]; $("vMlt").classList.add("on"); }
+let MELT=0, meltOn=false, meltNew=false;   // MELT: last month index of a running snowmelt series (max-snow month -> August of the chosen year)
+function meltMode(v){ if(playing)togglePlay(); if(v&&DAY.on)DAY.toggle(false); meltOn=meltNew=v; $("vMlt").classList.toggle("on",v); if(v&&mat.uniforms.mode.value<0.5)setMode(1); }   // only selects the series; it runs when play is pressed
+function togglePlay(){
+  if(playing){clearInterval(playing);playing=null;$("play").textContent="▶";MELT=0;return;}
+  if(meltOn&&!DAY.on){ const Y=months[idx].y,c=months.map((m,i)=>[m,i]).filter(([m])=>m.y===Y&&m.m<=8&&m.snow_km2!=null); if(c.length>1){ const s0=(c.filter(([m])=>m.m<=4).sort((a,b)=>b[0].snow_km2-a[0].snow_km2)[0]||c[0])[1];
+    MELT=c[c.length-1][1]; if(meltNew||idx<s0||idx>=MELT)go(s0); meltNew=false; } }
   $("play").textContent="❚❚"; if(DAY.on){ if(DAY.d>=DAY.off[months[idx].k][1])DAY.set(1); } else if(!MELT&&idx>=span()[1])go(span()[0]);
   playing=setInterval(()=>{ if(DAY.on){ if(!DAY.step(1))togglePlay(); return; } if(idx>=(MELT||span()[1])){togglePlay();return;} go(idx+1);},DAY.on?1700:MELT?2600:1900);   // daily: only this month; monthly: only the chosen year (or all years)
 }

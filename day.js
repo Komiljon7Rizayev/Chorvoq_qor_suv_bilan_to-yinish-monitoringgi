@@ -52,7 +52,7 @@ const DAY={D:null,on:false,d:1,off:{},cur:null,ez:0,wx:[0.15,1,0],goal:[0.15,1,0
     $("vDay").onclick=()=>{ if(!this.on){ if(this.dk!==months[idx].k)this.d=1; if(yearSel==="all"){ if(months[idx].y!==2026){idx=first(2026); this.d=1;} yearSel="2026"; $("fYear").value=yearSel; } } this.toggle(!this.on); }; $("dStrip").onclick=e=>{const b=e.target.closest("[data-d]"); if(!b)return; if(!this.on){this.d=+b.dataset.d; yearSel=String(months[idx].y); $("fYear").value=yearSel; this.toggle(true);} else this.set(+b.dataset.d);};
     const pl=document.querySelector(".player"),sz=()=>document.documentElement.style.setProperty("--pl",(pl.offsetHeight+16)+"px"); new ResizeObserver(sz).observe(pl); sz(); },
   i(){ const o=this.off[months[idx].k]; return o?o[0]+Math.min(this.d,o[1])-1:-1; },
-  toggle(v){ if(playing)togglePlay(); this.on=v; document.body.classList.toggle("dayon",v); $("vDay").classList.toggle("on",v); if(v&&mat.uniforms.mode.value<0.5)setMode(1);
+  toggle(v){ if(playing)togglePlay(); if(v)meltMode(false); this.on=v; document.body.classList.toggle("dayon",v); $("vDay").classList.toggle("on",v); if(v&&mat.uniforms.mode.value<0.5)setMode(1);
     if(!v){ mat.uniforms.dayOn.value=0; this.cur=null; refreshCh1(); } go(idx); },
   set(d){ const o=this.off[months[idx].k]; this.d=Math.max(1,Math.min(o[1],d)); this.apply(); this.ui(); },
   step(s){ const d=this.d+s; if(d<1||d>this.off[months[idx].k][1])return false; this.set(d); return true; },   // never leaves the chosen month
