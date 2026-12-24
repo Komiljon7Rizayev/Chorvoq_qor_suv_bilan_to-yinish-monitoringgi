@@ -130,7 +130,7 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
   .player{left:10px;right:10px;bottom:10px;padding:7px 10px;gap:10px}.player .lab{min-width:0;font-size:12px}
   .bottom{height:auto;grid-template-columns:1fr;grid-template-rows:240px 240px;padding:2px 10px 10px}
   html,body{overflow:auto}#app{height:auto;min-height:100vh}#stage{height:max(78vh,680px)}
-  .legend,footer{display:none} #labels .lb:not(.water):not(.main){display:none!important}
+  .legend,footer{display:none} #labels .lb:not(.water):not(.main):not(.photo){display:none!important}
   .inset{right:10px;bottom:78px;padding:5px 6px 3px}.inset svg{width:150px;height:auto}.inset .it{display:none}}
 .legend .fxn{font-size:11px;line-height:1.35;color:var(--mut);margin:2px 0 6px}
 #blkP{display:none;position:absolute;left:18px;bottom:84px;z-index:2;width:330px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
@@ -181,6 +181,20 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 @media (min-width:901px){.legend,#blkP,.dayon .legend,.dayon #blkP{max-height:calc(100% - var(--pl) - var(--mon,232px) - 34px)}}
 @container st (max-height:640px){.wrow{display:flex;gap:8px;align-items:flex-start}.wrow #hC{width:150px;margin-top:9px}.wrow #wxC{box-sizing:border-box;min-width:252px;max-width:330px}}
 @media (max-width:900px){.wrow{display:flex;gap:6px;align-items:flex-start}.wrow #hC{width:146px;margin-top:5px;padding:4px 6px}#hC .hl{gap:0}#hA{gap:3px;font-size:10px}#hA i{width:22px}#hA.on i::after{left:10px}.wrow #wxC{max-width:calc(100vw - 176px)}.kpis,.dayon .kpis{top:calc(var(--mon,152px) + 8px)}#hC .hl{font-size:10px}#hP{width:25px;height:25px;font-size:10px}}
+/* author card, peak photo */
+#vAu{display:inline-flex;align-items:center;gap:7px;padding:3px 12px 3px 4px;border-radius:20px}#vAu img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #ffd76a;box-sizing:border-box}
+.lb.photo{--ph:46px;padding-bottom:15px;text-align:center;z-index:3}.lb.photo .ph{display:block;margin:0 auto 3px;width:var(--ph);height:var(--ph);padding:0;border-radius:50%;border:2.5px solid #ffd76a;background:#22324a;box-shadow:0 0 0 2px rgba(20,32,52,.75),0 6px 16px rgba(0,0,0,.45);overflow:hidden;cursor:pointer;pointer-events:auto;transition:transform .2s;transform-origin:50% 100%}.lb.photo .ph:hover,.lb.photo .ph:focus-visible{transform:scale(1.18);outline:none;border-color:#fff}
+.lb.photo .ph img{display:block;width:100%;height:100%;object-fit:cover}.lb.photo.sm .nm{display:none}.lb.photo.sm{padding-bottom:6px}.lb.photo.sm .ph{margin-bottom:0}.lb.photo.sm::after{display:none}
+#dlg{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(8,14,24,.74);backdrop-filter:blur(5px)}#dlg.on{display:flex}
+#dlg .card{position:relative;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(290px,1fr);width:min(880px,100%);max-height:min(620px,calc(100vh - 36px));background:linear-gradient(160deg,#30445f,#22324a);border:1px solid rgba(255,215,106,.35);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:dlg .22s ease-out}@keyframes dlg{from{opacity:0;transform:translateY(12px) scale(.98)}}@media (prefers-reduced-motion:reduce){#dlg .card{animation:none}}
+#dlg .ph{min-height:0;padding:0;margin:0;border:0;border-radius:0;background:#1b2a40}#dlg .ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+#dlg .bd{display:flex;flex-direction:column;padding:30px 26px 24px;overflow:auto;min-height:480px;box-sizing:border-box}#dlg h3{font-size:25px;font-weight:800;margin:0 40px 6px 0;line-height:1.2;color:#fff}#dlg .ro{margin:0;color:#ffd76a;font-weight:700;font-size:15px}#dlg .sb{margin:3px 0 18px;color:#c6d2e1;font-size:13.5px;line-height:1.45}
+#dlg .pr{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:10px 12px;margin-bottom:10px}#dlg .pr>div{flex:1;min-width:0}#dlg .pr small{display:block;color:#aebccd;font-size:11.5px}#dlg .pr a,#dlg .pr b{color:#fff;font-weight:700;font-size:14.5px;text-decoration:none;overflow-wrap:anywhere}#dlg .pr a:hover{color:#ffe39a}
+#dlg svg{width:20px;height:20px;display:block}#dlg .pi{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:rgba(124,196,255,.16);color:#9fd4ff}#dlg .pc{flex:none;width:36px;height:36px;border-radius:9px;border:0;background:none;color:#c6d2e1;display:grid;place-items:center;cursor:pointer}#dlg .pc:hover{background:rgba(255,255,255,.1);color:#fff}#dlg .pc.ok{color:#6fe08f}
+#dlg .bt{display:flex;gap:10px;margin-top:auto;padding-top:12px}#dlg .bt>*{flex:1;text-align:center;padding:12px 10px;border-radius:12px;font:700 14px Inter,sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box}#dlg .b1{background:#ffd76a;color:#1b2a40;border:1px solid #ffd76a}#dlg .b1:hover{background:#ffe39a}#dlg .b2{background:none;color:#fff;border:1px solid rgba(255,255,255,.35)}#dlg .b2:hover{background:rgba(255,255,255,.1)}
+#dlg .cx{position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(10,18,32,.6);color:#fff;font:400 24px/1 Inter,sans-serif;cursor:pointer}#dlg .cx:hover{background:rgba(10,18,32,.9)}#dlg :focus-visible{outline:2px solid #ffd76a;outline-offset:2px}
+@media (min-width:901px){@container st (max-height:640px){.blk #blkP{width:252px;box-sizing:border-box}}}
+@media (max-width:700px){#dlg{padding:12px}#dlg .card{grid-template-columns:1fr;grid-template-rows:auto auto;max-height:calc(100dvh - 24px);overflow:auto;width:min(420px,100%)}#dlg .ph{height:min(44vh,330px)}#dlg .ph.au img{object-position:50% 40%}#dlg .bd{min-height:0;padding:18px 18px 16px;overflow:visible}#dlg h3{font-size:21px;margin-right:0}#dlg .sb{margin-bottom:12px}#dlg .cx{position:absolute}}
 </style>
 </head>
 <body>
@@ -201,6 +215,7 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
   <button class="btn" id="vBlk" data-t="blk"></button>
   <button class="btn" id="vRot" data-t="rot"></button>
   <button class="btn" id="vInfo" data-t="method"></button>
+  <button class="btn" id="vAu"><img src="img/author_s.jpg" alt=""><span data-t="author"></span></button>
   <div class="vsep"></div>
   <div class="grp"><button class="btn on" data-lang="uz">UZ</button><button class="btn" data-lang="en">EN</button><button class="btn" data-lang="ru">RU</button></div>
   </div>
@@ -249,9 +264,11 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
     </div>
 </div></div>
 </div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"></div>
 <div id="info"><div class="box"><button class="btn x" onclick="info.style.display='none'" data-t="close"></button><div id="infoBody"></div></div></div>
 <script src="suv3d.js?v=19"></script>
-<script src="day.js?v=19"></script>
+<script src="day.js?v=20"></script>
+<script src="people.js?v=20"></script>
 <script>
 const T={
 uz:{cKAZ:"QOZOĞISTON",cUZB:"ÖZBEKISTON",cKGZ:"QIRĞIZISTON",cTJK:"TOJIKISTON",cTKM:"TURKMANISTON",cAFG:"AFĞONISTON",tash:"Toşkent",chvShort:"Çorvoq",locT:"Joylaşuv: Toşkent şahridan ~70 km şimoli-şarqda",gapMsg:"Sun'iy yöldoş tasviri mavjud emas (bulut yoki çala tasvir)",gapM:"töliq tasvir yöq",charts:"Grafiklar",layers:"Qatlamlar",title:"Yillar kesimida qor va ösimlik qoplami hamda Çorvoq suv ombori suv yuzasi maydoni dinamikasi",basin:"Havza",res:"Çorvoq",rot:"Aylantiriş",method:"Usul",
@@ -473,7 +490,7 @@ function initGL(H){
   controls=new THREE.OrbitControls(camera,cv); controls.enableDamping=true; controls.maxPolarAngle=1.45; controls.minDistance=0.3; controls.maxDistance=420; controls.screenSpacePanning=false;
   controls.enableZoom=false; controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.ROTATE};
   controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};
-  window.MESH=mesh; SUV.init(FRAG,VERT); DAY.init(); cv.addEventListener("dblclick",flyTo); cv.addEventListener("contextmenu",e=>e.preventDefault());
+  window.MESH=mesh; SUV.init(FRAG,VERT); DAY.init(); PPL.init(); cv.addEventListener("dblclick",flyTo); cv.addEventListener("contextmenu",e=>e.preventDefault());
   cv.addEventListener("wheel",e=>{ e.preventDefault(); cancelAnimationFrame(anim);
     const k=Math.exp(Math.max(-1,Math.min(1,e.deltaY*(e.deltaMode?0.05:0.0015))));
     const P=pick(e.clientX,e.clientY)||controls.target.clone();
@@ -547,13 +564,17 @@ function addRidges(){
 /* labels (OpenStreetMap ridge / peak names) */
 let lbEls=[];
 function buildLabels(){
-  const box=$("labels"); box.innerHTML=""; lbEls=LBL.map(l=>{const d=document.createElement("div"); d.className="lb "+l.kind; if(!SUV.inBox(l.x,l.z)||l.kind==="ridge")d.classList.add("far"); d.innerHTML=l[L]+(l.kind==="peak"?`<small>${fmt(l.h)} m</small>`:""); box.appendChild(d); return [d,new THREE.Vector3(l.x,hAt(l.x,l.z)+0.02,l.z)];});
+  const box=$("labels"); box.innerHTML=""; lbEls=LBL.map(l=>{const d=document.createElement("div"); d.className="lb "+l.kind; if(!SUV.inBox(l.x,l.z)||l.kind==="ridge")d.classList.add("far"); d.innerHTML=l.img?`<button class="ph" type="button" title="${t("pkO")}" aria-label="${l[L]}: ${t("pkO")}"><img src="${l.img}" alt=""></button><span class="nm">${l[L]}<small>${fmt(l.h)} m</small></span>`:l[L]+(l.kind==="peak"?`<small>${fmt(l.h)} m</small>`:""); box.appendChild(d); return [d,new THREE.Vector3(l.x,hAt(l.x,l.z)+0.02,l.z)];});
 }
 function placeLabels(){
   if(!lbEls.length)return; const r=$("gl").getBoundingClientRect(), dist=camera.position.distanceTo(controls.target);
   for(const [d,p] of lbEls){ const v=p.clone(); if(SUV.on)v.y*=SUV.g.scale.y; if(d.classList.contains("water"))v.y=SUV.y(SUV.lvl)*SUV.g.scale.y; if(d.classList.contains("river")&&(mat.uniforms.showRiv.value<0.5||(d.classList.contains("main")||d.classList.contains("near"))&&(dist<48||SUV.on)!==d.classList.contains("near"))){d.style.display="none";continue;} v.project(camera);
     if(v.z>1||Math.abs(v.x)>1.02||Math.abs(v.y)>1.02||camera.position.distanceTo(p)>Math.max(150,dist*3)){d.style.display="none";continue;}
+    if(d.classList.contains("photo")){ const s=Math.round(Math.max(innerWidth>900?36:34,Math.min(78,1750/camera.position.distanceTo(p)))); d.style.setProperty("--ph",s+"px"); d.classList.toggle("sm",dist>95); }
     d.style.display=""; d.style.left=((v.x+1)/2*r.width)+"px"; d.style.top=((1-v.y)/2*r.height)+"px";}
+  const P=lbEls.find(e=>e[0].classList.contains("photo")); if(!P||P[0].style.display==="none")return;      // a small label half covered by the photo is hidden
+  const s=parseFloat(P[0].style.getPropertyValue("--ph")),x=parseFloat(P[0].style.left),y=parseFloat(P[0].style.top)-(P[0].classList.contains("sm")?6:36);
+  for(const [d] of lbEls){ const dam=d.classList.contains("dam"); if(d.style.display==="none"||!dam&&!d.classList.contains("river"))continue; const w=d._w||(d._w=d.offsetWidth),X=parseFloat(d.style.left),Y=parseFloat(d.style.top)+(dam?18:-20); if(Math.abs(X-x)<(w+s)/2-3&&Y>y-s-6&&Y<y+8)d.style.display="none"; }
 }
 /* elevation read-out: GLO-30 at 80 m packed in img/elev.png (hi, lo bytes) */
 let ELEV=null,elevLoading=null,CLIP=null,clipLoading=null;
