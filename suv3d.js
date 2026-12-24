@@ -68,7 +68,7 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
     this.wm=new THREE.ShaderMaterial({transparent:true,extensions:{derivatives:true},uniforms:{bedT:{value:bt},dom:{value:tex("data/block_dom.png")},level:this.pm.uniforms.level,uTime:U.uTime,light:U.light,showWater:U.showWater,wx:U.wx,uIn:{value:0},rk:{value:new THREE.Vector3(5.5,5.5,1)}},
       vertexShader:`varying vec2 vL; varying vec3 vW; void main(){vL=uv; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;}`,
       fragmentShader:`uniform sampler2D bedT,dom; uniform float level,uTime,showWater; uniform vec3 light,rk; uniform vec4 wx; varying vec2 vL; varying vec3 vW;`+GL_NOISE+`
-      float ring(vec2 p,float k){ p*=k; vec2 i=floor(p),f=fract(p)-0.5; float r=h21(i+k),a=fract(uTime*(0.7+0.5*r)+r*9.0); f-=(vec2(h21(i+3.1),h21(i+9.7))-0.5)*0.45; return (1.0-smoothstep(0.0,0.075+0.05*a,abs(length(f)-a*0.34)))*(1.0-a); }
+      float ring(vec2 p,float k){ p*=k; vec2 i=floor(p),f=fract(p)-0.5; float r=h21(i+k),a=fract(uTime*(0.7+0.5*r)+r*9.0); f-=(vec2(h21(i+3.1),h21(i+9.7))-0.5)*0.45; return (1.0-smoothstep(0.0,0.075+0.05*a,abs(length(f)-a*0.34)))*(1.0-a)*smoothstep(-0.05,0.05,wx.z*1.05-h21(i+6.1)); }   // number of rings follows the rain rate
       float fp; float lod(float f){return 1.0-smoothstep(0.12,0.45,f*fp);}   // drop wavelets smaller than a few pixels (no shimmer)
       float drops(vec2 p,float k){ return (ring(p,k)+ring(p+3.7,k*1.37)+ring(p+8.3,k*0.81))*lod(k*1.6); }
       float wave(vec2 p){ float t=uTime; return 0.5+(vns(p*2.1+vec2(t*0.35,t*0.22))-0.5)*0.55*lod(2.1)+(vns(p*4.7+vec2(-t*0.5,t*0.4))-0.5)*0.28*lod(4.7)+(vns(p*11.0+vec2(t*0.9,-t*0.7))-0.5)*0.17*lod(11.0); }
@@ -80,7 +80,7 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
         c*=1.0+(h0-0.5)*0.36*(0.25+0.75*nr); c=mix(c,sky,clamp(fr,0.0,0.7));
         vec3 S=normalize(vec3(light.x,light.z,-light.y)); vec3 Hf=normalize(S+V); c+=vec3(1.0,0.96,0.86)*pow(max(dot(N,Hf),0.0),mix(60.0,260.0,nr))*nr*0.9*mix(1.0,wx.y,wx.w);
         if(wx.w>0.0){ c*=mix(1.0,mix(1.0,0.72,smoothstep(0.3,0.95,wx.x)),wx.w); c+=vec3(1.0,0.93,0.72)*pow(max(dot(N,Hf),0.0),40.0)*0.22*wx.y*wx.w;
-          float rn=(rk.z<1.0?drops(p,rk.x)*(1.0-rk.z):0.0)+drops(p,rk.y)*rk.z; rn*=smoothstep(0.02,0.4,wx.z)*wx.w; c=mix(c,vec3(0.86,0.95,1.0),clamp(rn,0.0,1.0)*0.85); }      // rain drops: one size for the whole reservoir (DAY.rings)
+          float rn=(rk.z<1.0?drops(p,rk.x)*(1.0-rk.z):0.0)+drops(p,rk.y)*rk.z; rn*=smoothstep(0.0,0.05,wx.z)*wx.w; c=mix(c,vec3(0.86,0.95,1.0),clamp(rn,0.0,1.0)*0.85); }      // rain drops: one size for the whole reservoir (DAY.rings)
         float foam=(1.0-smoothstep(0.0,1.6,d+0.9*sin(uTime*1.3+h0*9.0)*0.5))*0.75; c=mix(c,vec3(0.93,0.98,1.0),foam);
         gl_FragColor=vec4(c,mix(0.55,0.95,smoothstep(0.0,18.0,d))); }`});
     this.water=new THREE.Mesh(new THREE.PlaneGeometry(b.w,b.h),this.wm); this.water.rotation.x=-Math.PI/2; this.water.position.set(b.x0+b.w/2,0,b.z0+b.h/2); this.water.renderOrder=2; this.g.add(this.water);
