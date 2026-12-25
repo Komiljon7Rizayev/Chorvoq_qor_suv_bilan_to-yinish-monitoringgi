@@ -274,8 +274,8 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 </div>
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"></div>
 <div id="info"><div class="box"><button class="btn x" onclick="info.style.display='none'" data-t="close"></button><div id="infoBody"></div></div></div>
-<script src="suv3d.js?v=20"></script>
-<script src="dam3d.js?v=2"></script>
+<script src="suv3d.js?v=21"></script>
+<script src="dam3d.js?v=3"></script>
 <script src="day.js?v=20"></script>
 <script src="people.js?v=20"></script>
 <script>
@@ -357,7 +357,7 @@ const pix=url=>new Promise(ok=>{ const go=n=>{ const im=new Image(); im.onload=(
 async function main(){
   [S,META,LBL]=await Promise.all(["series","meta","labels"].map(n=>grab(`data/${n}.json`,"json")));
   RIDGES=await grab("data/ridges.json","json",2).catch(()=>[]);
-  ALL=S.months; YL=ALL[ALL.length-1].y; yearSel=String(YL); document.querySelector("h1 .yr").textContent="2016–"+YL; months=ALL.filter(m=>!m.gap); const heights=new Int16Array(await grab("data/terrain.bin","arrayBuffer"));
+  ALL=S.months; YL=ALL[ALL.length-1].y; yearSel=String(YL); document.querySelector("h1 .yr").textContent="2016–"+YL; months=ALL.filter(m=>!m.gap); const heights=new Int16Array(await grab("data/terrain.bin?v=2","arrayBuffer"));
   HGT=heights; await Promise.all([SUV.load(),DAY.load()]); initGL(heights); initCharts(); initFilters(); applyLang();
   const sl=$("slider"); const mv=()=>DAY.on?DAY.set(+sl.value):go(+sl.value); sl.oninput=()=>{dragging=!DAY.on; mv();}; sl.onchange=()=>{dragging=false; mv();};
   $("play").onclick=togglePlay; $("vMlt").onclick=()=>meltMode(!meltOn);
@@ -402,7 +402,7 @@ function fillFilters(){
 /* ---------- 3D ---------- */
 let renderer,scene,camera,controls,mat,texCache={},dirty=true;
 const loader=new THREE.TextureLoader();
-const KEEP=new Set(["img/persist.png","img/block.jpg","data/block_dom.png","img/base.jpg?v=3","img/clip.png?v=6","img/ridges.png?v=3"]), LRU=[];
+const KEEP=new Set(["img/persist.png","img/block.jpg","data/block_dom.png","img/base.jpg?v=3","img/clip.png?v=7","img/ridges.png?v=3"]), LRU=[];
 function ask(tx,url,n){ loader.load(url,p=>{tx.image=p.image; tx.format=p.format; tx.needsUpdate=true; tx.$ok=true; dirty=true; (tx.$cb||[]).forEach(f=>f()); tx.$cb=null; wake();},undefined,
   ()=>{ if(texCache[url]===tx)later(k=>{if(texCache[url]===tx)ask(tx,url,k);},n); }); }   // a picture already dropped from the cache is not asked for again
 function tex(url,nearest){
@@ -520,7 +520,7 @@ function initGL(H){
   const W=META.width_m/1000,Hh=META.height_m/1000,EX=2.0;
   const geo=terrainGeo(H,1);
   mat=new THREE.ShaderMaterial({uniforms:{
-      base:{value:tex("img/base.jpg?v=3")},clip:{value:tex("img/clip.png?v=6")},ridge:{value:tex("img/ridges.png?v=3")},snow:{value:null},water:{value:null},rgb:{value:null},
+      base:{value:tex("img/base.jpg?v=3")},clip:{value:tex("img/clip.png?v=7")},ridge:{value:tex("img/ridges.png?v=3")},snow:{value:null},water:{value:null},rgb:{value:null},
       hasRgb:{value:0},mode:{value:0},veg:{value:null},hasVeg:{value:0},showSnow:{value:1},showWater:{value:1},showVeg:{value:0},showFlow:{value:1},showRiv:{value:1},uTime:{value:0},...DAY.U(),mixT:{value:1},band:{value:new THREE.Vector4(900,3800,900,3800)},snowB:{value:null},hasSnowB:{value:0},hasSnow:{value:0},hasWater:{value:0},resUV:{value:new THREE.Vector4(...META.res_uv)},
       light:{value:new THREE.Vector3(-0.5,0.6,0.62).normalize()}},
     extensions:{derivatives:true},
@@ -620,7 +620,7 @@ function placeLabels(){
 /* elevation read-out: GLO-30 at 80 m packed in img/elev.png (hi, lo bytes) */
 let ELEV=null,elevLoading=null,CLIP=null,clipLoading=null;
 function loadElev(){ return elevLoading??=pix("img/elev.png").then(e=>ELEV=e); }
-function loadClip(){ return clipLoading??=pix("img/clip.png?v=6").then(c=>{CLIP=c;}); }
+function loadClip(){ return clipLoading??=pix("img/clip.png?v=7").then(c=>{CLIP=c;}); }
 function clipAt(P,ch){ if(!CLIP)return 255; const u=P.x*1000/META.width_m+0.5,v=P.z*1000/META.height_m+0.5; if(u<0||u>=1||v<0||v>=1)return 0; return CLIP.d[(Math.floor(v*CLIP.h)*CLIP.w+Math.floor(u*CLIP.w))*4+ch]; }
 let MARK=null, markP=null;
 function marker(P){

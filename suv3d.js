@@ -14,7 +14,7 @@ float fbm(vec2 p){float a=0.5,s=0.0; for(int i=0;i<4;i++){s+=a*vns(p); p=mat2(1.
 const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:null,
   async load(){
     const j=n=>grab(n,"json"), b=n=>grab(n,"arrayBuffer");
-    const [B,h,sj,sp,sm,rj,rp,bd,ofl,dj,db]=await Promise.all([j("data/block.json"),b("data/block.bin"),j("data/streams.json"),b("data/streams.bin"),b("data/streams_flow.bin"),j("data/rivers.json"),b("data/rivers.bin"),j("data/melt_band.json"),j("data/outflow.json"),j("data/dam.json"),b("data/dam.bin")]);
+    const [B,h,sj,sp,sm,rj,rp,bd,ofl,dj,db]=await Promise.all([j("data/block.json"),b("data/block.bin"),j("data/streams.json"),b("data/streams.bin?v=2"),b("data/streams_flow.bin"),j("data/rivers.json"),b("data/rivers.bin?v=2"),j("data/melt_band.json"),j("data/outflow.json"),j("data/dam.json"),b("data/dam.bin")]);
     this.damLoad(dj,db); this.ofl=ofl; this.B=B; this.H=new Int16Array(h); this.sj=sj; this.sp=new Float32Array(sp); this.sm=new Uint8Array(sm); this.rj=rj; this.bd=bd; this.rp=new Float32Array(rp);
     for(const l in SUV_T) Object.assign(T[l],SUV_T[l]);
     B.vA=z=>{const t=(z-B.lo)/(B.hi-B.lo); return B.A0+(B.A1-B.A0)*(t+B.b*t*(1-t));};
