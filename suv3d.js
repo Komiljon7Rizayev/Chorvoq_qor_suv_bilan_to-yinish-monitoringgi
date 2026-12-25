@@ -14,8 +14,8 @@ float fbm(vec2 p){float a=0.5,s=0.0; for(int i=0;i<4;i++){s+=a*vns(p); p=mat2(1.
 const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:null,
   async load(){
     const j=n=>grab(n,"json"), b=n=>grab(n,"arrayBuffer");
-    const [B,h,sj,sp,sm,rj,rp,bd]=await Promise.all([j("data/block.json"),b("data/block.bin"),j("data/streams.json"),b("data/streams.bin"),b("data/streams_flow.bin"),j("data/rivers.json"),b("data/rivers.bin"),j("data/melt_band.json")]);
-    this.B=B; this.H=new Int16Array(h); this.sj=sj; this.sp=new Float32Array(sp); this.sm=new Uint8Array(sm); this.rj=rj; this.bd=bd; this.rp=new Float32Array(rp);
+    const [B,h,sj,sp,sm,rj,rp,bd,ofl,dj,db]=await Promise.all([j("data/block.json"),b("data/block.bin"),j("data/streams.json"),b("data/streams.bin"),b("data/streams_flow.bin"),j("data/rivers.json"),b("data/rivers.bin"),j("data/melt_band.json"),j("data/outflow.json"),j("data/dam.json"),b("data/dam.bin")]);
+    this.damLoad(dj,db); this.ofl=ofl; this.B=B; this.H=new Int16Array(h); this.sj=sj; this.sp=new Float32Array(sp); this.sm=new Uint8Array(sm); this.rj=rj; this.bd=bd; this.rp=new Float32Array(rp);
     for(const l in SUV_T) Object.assign(T[l],SUV_T[l]);
     B.vA=z=>{const t=(z-B.lo)/(B.hi-B.lo); return B.A0+(B.A1-B.A0)*(t+B.b*t*(1-t));};
     B.vV=z=>{const D=B.hi-B.lo,t=(z-B.lo)/D; return B.V0+D*(B.A0*t+(B.A1-B.A0)*(t*t/2+B.b*(t*t/2-t*t*t/3)));};
@@ -24,11 +24,11 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
   y(z){return (z-META.hmin)/1000*2;},
   box(){const W=META.width_m,Hh=META.height_m,B=this.B; return {x0:(B.x0-META.x0-W/2)/1000,z0:(META.y1-B.y1-Hh/2)/1000,w:B.nx*B.sc/1000,h:B.ny*B.sc/1000};},
   inBox(x,z){const b=this.b; return b&&x>b.x0&&x<b.x0+b.w&&z>b.z0&&z<b.z0+b.h;},
-  hz(x,z){const B=this.B,b=this.b,c=Math.max(0,Math.min(B.nx-1,Math.round((x-b.x0)/b.w*B.nx-.5))),r=Math.max(0,Math.min(B.ny-1,Math.round((z-b.z0)/b.h*B.ny-.5))); return this.H[r*B.nx+c]/10;},
+  hz(x,z){ if(this.inDam(x,z)) return this.dzAt(x,z); const B=this.B,b=this.b,c=Math.max(0,Math.min(B.nx-1,Math.round((x-b.x0)/b.w*B.nx-.5))),r=Math.max(0,Math.min(B.ny-1,Math.round((z-b.z0)/b.h*B.ny-.5))); return this.H[r*B.nx+c]/10;},
   /* height of the drawn surface: exact triangle of the block mesh (both densities) or of the main mesh */
   tri(g,c,r,nx,ny){ const c0=Math.max(0,Math.min(nx-2,Math.floor(c))),r0=Math.max(0,Math.min(ny-2,Math.floor(r))),fc=Math.min(1,Math.max(0,c-c0)),fr=Math.min(1,Math.max(0,r-r0)),a=g(c0,r0),b=g(c0+1,r0),d=g(c0,r0+1),e=g(c0+1,r0+1);
     return fc+fr<=1?a+(b-a)*fc+(d-a)*fr:e+(d-e)*(1-fc)+(b-e)*(1-fr);},
-  srf(x,z){ const W=META.width_m/1000,Hh=META.height_m/1000,q=this.low?2:1,mn=()=>this.y(this.tri((i,j)=>HGT[j*q*META.nx+i*q],(x+W/2)/W*(META.nx-1)/q,(z+Hh/2)/Hh*(META.ny-1)/q,Math.floor((META.nx-1)/q)+1,Math.floor((META.ny-1)/q)+1));
+  srf(x,z,raw){ if(!raw&&this.inDam(x,z)) return this.y(this.dzAt(x,z)); const W=META.width_m/1000,Hh=META.height_m/1000,q=this.low?2:1,mn=()=>this.y(this.tri((i,j)=>HGT[j*q*META.nx+i*q],(x+W/2)/W*(META.nx-1)/q,(z+Hh/2)/Hh*(META.ny-1)/q,Math.floor((META.nx-1)/q)+1,Math.floor((META.ny-1)/q)+1));
     if(!this.inBox(x,z))return mn(); const B=this.B,b=this.b,u=(x-b.x0)/b.w,v=(z-b.z0)/b.h; let y=-1e9;
     for(const st of this.low?[4]:[1,2]){const nx=Math.floor((B.nx-1)/st)+1,ny=Math.floor((B.ny-1)/st)+1; y=Math.max(y,this.tri((i,j)=>this.H[Math.min(B.ny-1,Math.round(j/(ny-1)*(B.ny-1)))*B.nx+Math.min(B.nx-1,Math.round(i/(nx-1)*(B.nx-1)))]/10,u*(nx-1),v*(ny-1),nx,ny));}
     const k=Math.min(1,Math.min(u*b.w,(1-u)*b.w,v*b.h,(1-v)*b.h)/0.7); return k<1?this.y(y)*k+mn()*(1-k):this.y(y);},
@@ -43,7 +43,7 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
         for(const s of [0,1]){const j=k*2+s; p.set([l[i][0],y[i]+up,l[i][1]],j*3); tn.set([tx/L,ty/L,tz/L],j*3); q.set([s*2-1,l[i][2],l[i][3]],j*3); lk[j]=Math.round(l[i][4]);}
         if(i<c-1){const a=k*2; id.push(a,a+1,a+2,a+1,a+3,a+2);} } o+=c; }
     const g=new THREE.BufferGeometry(); for(const [k,v,d] of [["position",p,3],["tn",tn,3],["q",q,3],["m0",new Float32Array(n*2),1],["m1",new Float32Array(n*2),1]])g.setAttribute(k,new THREE.BufferAttribute(v,d)); g.setIndex(id); return [g,lk]; },
-  redrape(){ this.low=true; for(const [g,up] of [[this.st.geometry,0.02],[this.rv.geometry,0.025]]){const a=g.attributes.position; for(let i=0;i<a.count;i+=2){const y=this.srf(a.array[i*3],a.array[i*3+2])+up; a.array[i*3+1]=a.array[i*3+4]=y;} a.needsUpdate=true;} },
+  redrape(){ this.low=true; { const g=this.dm.geometry; this.dm.geometry=this.damGeo(); g.dispose(); } for(const [g,up] of [[this.st.geometry,0.02],[this.rv.geometry,0.025]]){const a=g.attributes.position; for(let i=0;i<a.count;i+=2){const y=this.srf(a.array[i*3],a.array[i*3+2])+up; a.array[i*3+1]=a.array[i*3+4]=y;} a.needsUpdate=true;} },
   isWat(x,z){const i=texCache["data/block_dom.png"].image,b=this.b; if(!i)return false; if(!this.dg){const c=document.createElement("canvas"); c.width=i.width;c.height=i.height; const g=c.getContext("2d"); g.drawImage(i,0,0); this.dg=g.getImageData(0,0,c.width,c.height);}
     const c=Math.floor((x-b.x0)/b.w*this.dg.width),r=Math.floor((z-b.z0)/b.h*this.dg.height); return this.dg.data[(r*this.dg.width+c)*4]>127;},
   blockGeo(st){ const B=this.B,b=this.b,nx=Math.floor((B.nx-1)/st)+1,ny=Math.floor((B.ny-1)/st)+1;
@@ -57,22 +57,22 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
     g.setIndex(new THREE.BufferAttribute(ix,1)); g.computeVertexNormals(); g.$n=[nx,ny]; return g; },
   init(frag,vert){
     this.b=this.box(); const B=this.B,b=this.b,U=mat.uniforms;
-    const hf=new Uint16Array(B.nx*B.ny), f32=new Float32Array(1),i32=new Int32Array(f32.buffer);
+    this.damTex(); const hf=new Uint16Array(B.nx*B.ny), f32=new Float32Array(1),i32=new Int32Array(f32.buffer);
     const half=v=>{f32[0]=v; const x=i32[0]; let s=(x>>16)&0x8000,e=((x>>23)&255)-112,m=(x>>13)&0x3ff; return e<=0?s:s|(e<<10)|m;};
     for(let r=0;r<B.ny;r++)for(let c=0;c<B.nx;c++) hf[(B.ny-1-r)*B.nx+c]=half(Math.max(0.01,Math.min(400,this.H[r*B.nx+c]/10-700)));
     const bt=new THREE.DataTexture(hf,B.nx,B.ny,THREE.RedFormat,THREE.HalfFloatType); bt.internalFormat="R16F"; bt.minFilter=bt.magFilter=THREE.LinearFilter; bt.needsUpdate=true;
-    this.pm=new THREE.ShaderMaterial({uniforms:{...U,hi:{value:tex("img/block.jpg")},bedT:{value:bt},level:{value:880},block:{value:0}},defines:{PATCH:1},extensions:{derivatives:true},vertexShader:vert,fragmentShader:frag});
+    this.pm=new THREE.ShaderMaterial({uniforms:{...U,damR:this.dU.damR,hi:{value:tex("img/block.jpg")},bedT:{value:bt},level:{value:880},block:{value:0}},defines:{PATCH:1},extensions:{derivatives:true},vertexShader:vert,fragmentShader:frag});
     this.g=new THREE.Group(); scene.add(this.g);
     this.patch=new THREE.Mesh(this.blockGeo(2),this.pm); this.patch.rotation.x=-Math.PI/2; this.g.add(this.patch);
     // water surface
-    this.wm=new THREE.ShaderMaterial({transparent:true,extensions:{derivatives:true},uniforms:{bedT:{value:bt},dom:{value:tex("data/block_dom.png")},level:this.pm.uniforms.level,uTime:U.uTime,light:U.light,showWater:U.showWater,wx:U.wx,uIn:{value:0},rk:{value:new THREE.Vector3(5.5,5.5,1)}},
+    this.wm=new THREE.ShaderMaterial({transparent:true,extensions:{derivatives:true},uniforms:{...this.dU,bedT:{value:bt},dom:{value:tex("data/block_dom.png")},level:this.pm.uniforms.level,uTime:U.uTime,light:U.light,showWater:U.showWater,wx:U.wx,uIn:{value:0},rk:{value:new THREE.Vector3(5.5,5.5,1)}},
       vertexShader:`varying vec2 vL; varying vec3 vW; void main(){vL=uv; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;}`,
-      fragmentShader:`uniform sampler2D bedT,dom; uniform float level,uTime,showWater; uniform vec3 light,rk; uniform vec4 wx; varying vec2 vL; varying vec3 vW;`+GL_NOISE+`
+      fragmentShader:`uniform sampler2D bedT,dom,dbT; uniform vec2 dn; uniform vec4 damR; uniform float level,uTime,showWater; uniform vec3 light,rk; uniform vec4 wx; varying vec2 vL; varying vec3 vW;`+GL_NOISE+`
       float ring(vec2 p,float k){ p*=k; vec2 i=floor(p),f=fract(p)-0.5; float r=h21(i+k),a=fract(uTime*(0.7+0.5*r)+r*9.0); f-=(vec2(h21(i+3.1),h21(i+9.7))-0.5)*0.45; return (1.0-smoothstep(0.0,0.075+0.05*a,abs(length(f)-a*0.34)))*(1.0-a)*smoothstep(-0.05,0.05,wx.z*1.05-h21(i+6.1)); }   // number of rings follows the rain rate
       float fp; float lod(float f){return 1.0-smoothstep(0.12,0.45,f*fp);}   // drop wavelets smaller than a few pixels (no shimmer)
       float drops(vec2 p,float k){ return (ring(p,k)+ring(p+3.7,k*1.37)+ring(p+8.3,k*0.81))*lod(k*1.6); }
       float wave(vec2 p){ float t=uTime; return 0.5+(vns(p*2.1+vec2(t*0.35,t*0.22))-0.5)*0.55*lod(2.1)+(vns(p*4.7+vec2(-t*0.5,t*0.4))-0.5)*0.28*lod(4.7)+(vns(p*11.0+vec2(t*0.9,-t*0.7))-0.5)*0.17*lod(11.0); }
-      void main(){ if(showWater<0.5||texture2D(dom,vL).r<0.4) discard; float bed=texture2D(bedT,vL).r+700.0, d=level-bed; if(d<=0.0) discard;
+      void main(){ float dm=texture2D(dom,vL).r,bed=texture2D(bedT,vL).r+700.0; vec2 dq=(vL-damR.xy)/(damR.zw-damR.xy); if(dq.x>0.0&&dq.x<1.0&&dq.y>0.0&&dq.y<1.0){ vec4 k=texture2D(dbT,(vec2(dq.x,1.0-dq.y)*(dn-1.0)+0.5)/dn); bed=k.r+700.0; dm=k.g; } if(showWater<0.5||dm<0.4) discard; float d=level-bed; if(d<=0.0) discard;
         vec3 V=cameraPosition-vW; float dist=length(V); V/=dist; vec2 p=vW.xz; fp=length(fwidth(p)); float e=0.03, nr=clamp(20.0/dist-0.25,0.0,1.0)*lod(4.7), a=0.012+0.10*nr;
         float h0=wave(p); vec3 N=normalize(vec3((h0-wave(p+vec2(e,0.0)))*a/e,1.0,(h0-wave(p+vec2(0.0,e)))*a/e));
         float dn=clamp(d/45.0,0.0,1.0); vec3 c=mix(vec3(0.24,0.64,0.68),vec3(0.03,0.30,0.52),pow(dn,0.55));
@@ -92,7 +92,7 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
     this.wall=new THREE.Mesh(sg,new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:`varying vec3 p; void main(){p=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
       fragmentShader:`varying vec3 p;`+GL_NOISE+`void main(){ float n=fbm(vec2((p.x+p.z)*0.9,p.y*5.0)); float s=0.5+0.5*sin((p.y+n*0.22)*26.0); vec3 c=mix(vec3(0.40,0.33,0.26),vec3(0.56,0.48,0.38),s); c*=0.62+0.38*smoothstep(-0.55,1.2,p.y); gl_FragColor=vec4(c,1.0);}`}));
     this.wall.visible=false; this.g.add(this.wall);
-    this.streams(); this.rivers(); this.panel();
+    this.streams(); this.rivers(); this.outflow(); this.dam(vert,frag); this.panel();
   },
   streams(){ const sp=this.sp,ls=[]; let o=0;
     for(const [l,c,a0,a1] of this.sj.seg){ if(c>1){const r=[]; for(let i=0;i<c;i++){const k=(o+i)*3; r.push([sp[k],sp[k+1],sp[k+2],1.1+0.62*Math.log2(Math.max(1,(a0+(a1-a0)*i/(c-1))/12)),l]);} ls.push(r);} o+=c; }
@@ -125,6 +125,28 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
           float f=fract(vD*mix(0.42,0.055,vF)+uTime*0.42), pl=smoothstep(0.0,0.25,f)*(1.0-smoothstep(0.30,1.0,f)), r=abs(vS);
           vec3 c=mix(vec3(0.05,0.36,0.80),vec3(0.62,0.92,1.0),pl*(0.12+0.80*vM)); c=mix(c,vec3(0.02,0.12,0.30),smoothstep(0.55,0.80,r)); gl_FragColor=vec4(c,1.0-smoothstep(0.80,1.0,r)); }`}));
     this.rv.renderOrder=2; this.rv.frustumCulled=false; this.g.add(this.rv); },
+  /* water leaving the HPP: schematic strength 0..1 from the estimated live storage; nothing below the dead level (835 m) */
+  oq(z){ const B=this.B,v=B.vV(835),s=Math.max(0,Math.min(1,(B.vV(z)-v)/(B.vV(890)-v))),k=Math.max(0,Math.min(1,(z-832)/3)); return (0.12+0.88*s)*k; },
+  outflow(){ const P=this.ofl,n=P.length,K=7,y0=this.y(744.5),c=[],a=[],id=[],ys=P.map(p=>Math.max(y0,this.srf(p[0],p[1])+0.004));
+    for(let i=0;i<n;i++){ const u=P[Math.max(0,i-1)],w=P[Math.min(n-1,i+1)],x=w[0]-u[0],z=w[1]-u[1],l=Math.hypot(x,z)||1; let y=0,m=0; for(let j=Math.max(0,i-3);j<=Math.min(n-1,i+3);j++){y+=ys[j];m++;}
+      for(let k=0;k<K;k++){ c.push(P[i][0],y/m,P[i][1]); a.push(-z/l,x/l,k/(K-1)*2-1,P[i][2]); if(i<n-1&&k<K-1){const o=i*K+k; id.push(o,o+1,o+K,o+1,o+K+1,o+K);} } }
+    const g=new THREE.BufferGeometry(),h=new Float32Array(n*K); for(let i=0;i<n*K;i++)h[i]=P[Math.floor(i/K)][3];
+    g.setAttribute("position",new THREE.Float32BufferAttribute(c,3)); g.setAttribute("a",new THREE.Float32BufferAttribute(a,4)); g.setAttribute("h",new THREE.BufferAttribute(h,1)); g.setIndex(id);
+    this.oU={ph:{value:0},q:{value:1},pw:{value:0.002},tm:{value:0}};
+    this.of=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:this.oU,
+      vertexShader:`attribute vec4 a; attribute float h; uniform float q,pw; varying float vS,vD,vH,vF;
+        void main(){ float dist=length((modelViewMatrix*vec4(position,1.0)).xyz),w=max(h*mix(0.55,1.0,q),pw*dist*mix(1.5,2.6,q)); vec3 p=position; p.xz+=a.xy*a.z*w; vec4 m=modelViewMatrix*vec4(p,1.0); m.xyz*=0.998; gl_Position=projectionMatrix*m; vS=a.z; vD=a.w; vH=w; vF=smoothstep(5.0,16.0,dist); }`,
+      fragmentShader:`uniform float ph,q,tm; varying float vS,vD,vH,vF;
+        float hs(vec2 p){ vec3 r=fract(vec3(p.xyx)*0.1031); r+=dot(r,r.yzx+33.33); return fract((r.x+r.y)*r.z); }
+        float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hs(i),hs(i+vec2(1.0,0.0)),f.x),mix(hs(i+vec2(0.0,1.0)),hs(i+vec2(1.0,1.0)),f.x),f.y); }
+        void main(){ if(q<0.01) discard; float r=abs(vS),d=vD-ph*(1.0-0.30*r*r),c=vS*vH*1000.0;
+          float s=ns(vec2(c/9.0,d*11.0))*0.6+ns(vec2(c/4.0+7.0,d*26.0))*0.4, t=ns(vec2(c/5.0,(vD-ph*1.25)*70.0))*0.55+ns(vec2(c/2.4,(vD-ph*1.1)*150.0+tm*0.6))*0.45;
+          vec3 col=mix(vec3(0.03,0.27,0.40),vec3(0.13,0.55,0.66),smoothstep(0.25,0.8,s)); col=mix(col,vec3(0.72,0.93,0.97),smoothstep(0.66,0.86,s)*(0.18+0.45*q));
+          float fo=exp(-vD/(0.07+0.26*q))*(0.35+0.75*q); col=mix(col,vec3(0.96,0.99,1.0),clamp(smoothstep(0.72-0.55*fo,0.95-0.40*fo,t)*fo*1.25,0.0,1.0));
+          float pl=fract((vD-ph*2.2)/0.62); col=mix(col,vec3(0.62,0.93,1.0),vF*smoothstep(0.0,0.35,pl)*(1.0-smoothstep(0.42,1.0,pl))*(0.25+0.6*q));
+          gl_FragColor=vec4(col,(1.0-smoothstep(0.80,1.0,r))*smoothstep(0.0,0.03,vD-0.022*r*r)*(1.0-smoothstep(2.45,2.66,vD))*mix(0.80,0.96,q)*max(vF,smoothstep(1.90,2.00,vD))); }`}));
+    this.of.renderOrder=2; this.of.frustumCulled=false; this.g.add(this.of);
+    document.addEventListener("click",v=>{ if(v.target.closest&&v.target.closest(".lb.dam"))this.hpp(); }); },
   month(m,ms){ // snow textures handled by snowTo(); here: water level + stream strength
     const i=ALL.indexOf(m); let a=m.water_km2; if(a==null){let p=i,n=i; while(p>=0&&ALL[p].water_km2==null)p--; while(n<ALL.length&&ALL[n].water_km2==null)n++;
       a=p<0?ALL[n].water_km2:n>=ALL.length?ALL[p].water_km2:ALL[p].water_km2+(ALL[n].water_km2-ALL[p].water_km2)*(i-p)/(n-p);}
@@ -137,21 +159,21 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
     if(this.t0!=null){const k=Math.min(1,(now-this.t0)/this.ms),e=k*k*(3-2*k); this.lvl=this.from+(this.to-this.from)*e; if(k>=1)this.t0=null; act=true;}
     if(U.mixT.value<1){U.mixT.value=Math.min(1,(now-this.s0)/this.sms); act=true;
       if(U.mixT.value>=1){ const i=ALL.indexOf(months[idx]),pv=ALL[i-1]; if(pv&&pv.snow_png){const t_=tex(`snow/${pv.k}.png`),cur=months[idx].k,put=()=>{if(months[idx].k===cur&&U.mixT.value>=1){U.snowB.value=t_;U.hasSnowB.value=1;}}; t_.$ok?put():(t_.$cb??=[]).push(put);} } }
-    if(act||now-this.last>1000/this.fps){ this.last=now; U.uTime.value=now/1000%3600; this.pm.uniforms.level.value=this.lvl; this.water.position.y=this.y(this.lvl);
+    if(act||now-this.last>1000/this.fps){ const dt=Math.min(0.1,(now-this.last)/1000),q=this.oq(this.lvl),O=this.oU; O.q.value=q; this.damTick(q); O.ph.value+=dt*(0.025+0.095*q); O.tm.value+=dt*(0.55+0.65*q); O.pw.value=2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,$("gl").clientHeight*renderer.getPixelRatio()); this.last=now; U.uTime.value=now/1000%3600; this.pm.uniforms.level.value=this.lvl; this.water.position.y=this.y(this.lvl);
       this.st.visible=U.mode.value>0.5&&U.showFlow.value>0.5; renderer.getSize(this.st.material.uniforms.px.value); this.rv.visible=U.showRiv.value>0.5; this.rv.material.uniforms.px.value.copy(this.st.material.uniforms.px.value); dirty=true; if(act&&this.on)this.ui(); } },
   toggle(v,instant){ if(v&&innerWidth>900&&innerHeight<820&&$('gl').clientHeight<480) $('dockBtn').click();   // short screens: fold the charts so the block has room
-    this.on=v; document.body.classList.toggle("blk",v); this.pm.uniforms.block.value=v?1:0; window.MESH.visible=!v; this.wall.visible=v; if(this.fine){this.fine.visible=v; this.patch.visible=!v;} else if(v&&innerWidth>900&&this.fps>=30)setTimeout(()=>{ if(this.fine||this.fps<30)return; this.fine=new THREE.Mesh(this.blockGeo(1),this.pm); this.fine.rotation.x=-Math.PI/2; this.g.add(this.fine); this.fine.visible=this.on; this.patch.visible=!this.on; dirty=true; },1500);
+    this.on=v; document.body.classList.toggle("blk",v); document.body.classList.remove("hz"); this.pm.uniforms.block.value=v?1:0; window.MESH.visible=!v; this.wall.visible=v; if(this.fine){this.fine.visible=v; this.patch.visible=!v;} else if(v&&innerWidth>900&&this.fps>=30)setTimeout(()=>{ if(this.fine||this.fps<30)return; this.fine=new THREE.Mesh(this.blockGeo(1),this.pm); this.fine.rotation.x=-Math.PI/2; this.g.add(this.fine); this.fine.visible=this.on; this.patch.visible=!this.on; dirty=true; },1500);
     $("vBlk").classList.toggle("on",v); if(v){$("vBasin").classList.remove("on"); $("vRes").classList.remove("on"); const b=this.b,x=b.x0+b.w/2,z=b.z0+b.h/2; const nar=innerWidth<=900;
       animTo(new THREE.Vector3(x-4,nar?34:17.5,z+(nar?38:23)),new THREE.Vector3(x-(nar?0:1.5),0,z+1),instant?1:1300); this.ui();} marker(null); $("pop").style.display="none"; dirty=true; },
   panel(){ const d=document.createElement("div"); d.id="blkP"; d.innerHTML=`<div class="bh"><button class="btn" id="blkPlay">▶</button><b data-t="bT"></b></div><canvas id="blkC" width="560" height="150"></canvas>
       <input type="range" id="blkS" min="835" max="892.1" step="0.1"><div class="be"><span>835 m</span><span id="blkW"></span><span id="blkX">${fmt(892.1,1)} m</span></div>
-      <div class="bk"><div><i data-t="bL"></i><b id="bkL"></b></div><div><i data-t="bA"></i><b id="bkA"></b></div><div><i data-t="bV"></i><b id="bkV"></b></div><div><i data-t="bF"></i><b id="bkF"></b></div></div><div class="bn" data-t="bN"></div>`;
-    $("stage").appendChild(d); $("blkS").oninput=e=>{this.stop(); this.man=true; this.t0=null; this.lvl=+e.target.value; this.ui();};
+      <div class="bk"><div><i data-t="bL"></i><b id="bkL"></b></div><div><i data-t="bA"></i><b id="bkA"></b></div><div><i data-t="bV"></i><b id="bkV"></b></div><div><i data-t="bF"></i><b id="bkF"></b></div></div><div class="ofl"><span><span data-t="oF"></span> <b id="oP"></b><br><span id="oD"></span> <small data-t="oN"></small></span><button class="btn" id="oZ" type="button" data-t="oZ"></button></div><div class="bn" data-t="bN"></div>`;
+    $("stage").appendChild(d); $("oZ").onclick=()=>this.hpp(); $("blkS").oninput=e=>{this.stop(); this.man=true; this.t0=null; this.lvl=+e.target.value; this.ui();};
     $("blkPlay").onclick=()=>{ if(this.pl){this.stop();return;} this.man=true; this.t0=null; let dir=this.lvl>891?-1:1; $("blkPlay").textContent="❚❚"; this.pl=setInterval(()=>{this.lvl+=dir*0.22; if(this.lvl>=892.1){this.lvl=892.1;dir=-1;} if(this.lvl<=835){this.lvl=835;dir=1;} this.ui();},33); };
     $("vBlk").onclick=()=>{ if(this.on){view("basin");} else this.toggle(true); }; },
   stop(){clearInterval(this.pl); this.pl=null; const p=$("blkPlay"); if(p)p.textContent="▶";},
   ui(){ if(!$("blkP")||!this.on)return; const B=this.B,z=this.lvl; if(!this.pl)$("blkPlay").textContent="▶"; $("blkS").value=z; $("blkX").textContent=fmt(892.1,1)+" m";
-    $("bkL").innerHTML=`${fmt(z,1)} <small>m</small>`; $("bkA").innerHTML=`${fmt(B.vA(z)+1e-4,1)} <small>km²</small>`; $("bkV").innerHTML=`≈${fmt(Math.round(B.vV(z)/10)*10)} <small>${t("bM")}</small>`; $("bkF").innerHTML=`≈${fmt(B.vV(z)/B.V1*100,0)}<small>%</small>`;
+    $("oP").textContent=Math.round(this.oq(z)*100)+" %"; $("bkL").innerHTML=`${fmt(z,1)} <small>m</small>`; $("bkA").innerHTML=`${fmt(B.vA(z)+1e-4,1)} <small>km²</small>`; $("bkV").innerHTML=`≈${fmt(Math.round(B.vV(z)/10)*10)} <small>${t("bM")}</small>`; $("bkF").innerHTML=`≈${fmt(B.vV(z)/B.V1*100,0)}<small>%</small>`;
     const m=months[idx]; $("blkW").textContent=this.man?t("bMan"):`${t("M")[m.m]} ${m.y}`;
     const c=$("blkC"),g=c.getContext("2d"),W=c.width,H=c.height,X=v=>8+(v-835)/57.1*(W-16),YV=v=>H-10-(v/B.V1)*(H-42),YA=a=>H-10-(a/B.A1)*(H-42); g.clearRect(0,0,W,H);
     const ln=(f,col,dash,fill)=>{g.beginPath(); for(let i=0;i<=60;i++){const v=835+57.1*i/60; i?g.lineTo(X(v),f(v)):g.moveTo(X(v),f(v));} if(fill){g.lineTo(X(892.1),H-10);g.lineTo(X(835),H-10);g.closePath();g.fillStyle=fill;g.fill();return;} g.setLineDash(dash); g.lineWidth=3.5; g.strokeStyle=col; g.stroke(); g.setLineDash([]);};
