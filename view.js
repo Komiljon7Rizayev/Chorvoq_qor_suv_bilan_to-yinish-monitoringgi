@@ -35,4 +35,4 @@ const VIEW={zg:0,P:null,mx:-1,my:-1,act:0,seen:0,last:0,ema:16,s:1,still:0,d2:0,
     const c=camera.position,k0=this.k||"",k=[c.x,c.y,c.z,controls.target.x,controls.target.z].map(v=>v.toFixed(3)).join(); this.k=k; const mv=k!==k0; if(mv){this.act=now; this.still=now;}
     /* a busy graphics card: fewer pixels only while the picture is moving, full sharpness as soon as it stands still */
     if(mv&&gap<400){ this.ema+=(gap-this.ema)*0.12; if(this.ema>27&&this.s>0.62&&now-(this.sc||0)>450){ this.sc=now; this.size(Math.max(0.6,this.s*0.8)); this.ema=20; } } else if(this.s<1&&now-this.still>260){ this.size(1); this.ema=16; }
-    SUV.tick(now); DAY.tick(now); const ch=controls.update(),up=keepAbove(); if(ch||up||dirty||controls.autoRotate){ dirty=false; renderer.render(scene,camera); placeLabels(); placePop(); } } };
+    LVL.tick(now); SUV.tick(now); DAY.tick(now); const ch=controls.update(),up=keepAbove(); if(ch||up||dirty||controls.autoRotate){ dirty=false; renderer.render(scene,camera); placeLabels(); placePop(); } } };
