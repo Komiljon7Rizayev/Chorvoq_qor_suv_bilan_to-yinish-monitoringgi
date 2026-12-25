@@ -195,10 +195,20 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 #dlg .cx{position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(10,18,32,.6);color:#fff;font:400 24px/1 Inter,sans-serif;cursor:pointer}#dlg .cx:hover{background:rgba(10,18,32,.9)}#dlg :focus-visible{outline:2px solid #ffd76a;outline-offset:2px}
 @media (min-width:901px){@container st (max-height:640px){.blk #blkP{width:252px;box-sizing:border-box}}}
 @media (max-width:700px){#dlg{padding:12px}#dlg .card{grid-template-columns:1fr;grid-template-rows:auto auto;max-height:calc(100dvh - 24px);overflow:auto;width:min(420px,100%)}#dlg .ph{height:min(44vh,330px)}#dlg .ph.au img{object-position:50% 40%}#dlg .bd{min-height:0;padding:18px 18px 16px;overflow:visible}#dlg h3{font-size:21px;margin-right:0}#dlg .sb{margin-bottom:12px}#dlg .cx{position:absolute}}
+.flt{display:flex;gap:6px;align-items:center}
+.lng{position:relative}#lgB{display:flex;align-items:center;gap:6px;padding:4px 9px 4px 5px}.gl{width:28px;height:28px;display:block;flex:none}#lgB i{width:7px;height:7px;border:solid #cfd9e6;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px);transition:transform .15s}.lng.op #lgB i{transform:rotate(-135deg) translate(-2px,-2px)}
+.lgm{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:60;background:#22324a;border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:0 10px 28px rgba(0,0,0,.45);min-width:148px}.lng.op .lgm{display:block}
+.lgm button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:8px;color:#eef3f9;font:600 14px Inter,sans-serif;padding:6px 9px;cursor:pointer;text-align:left}.lgm button:hover,.lgm button:focus-visible{background:rgba(255,255,255,.12);outline:none}.lgm button.on{background:rgba(74,163,255,.24)}
+@media (min-width:901px){header{grid-template-columns:auto minmax(0,1fr) auto auto}.flt{grid-column:3;grid-row:1;margin-right:44px;align-self:start}.flt select{height:32px;padding-top:0;padding-bottom:0}.tools{grid-column:4;max-width:430px;align-self:start}}
+@media (min-width:901px) and (max-width:1330px){.flt{flex-direction:column;align-items:stretch;margin-right:20px}header h1{font-size:18px}header h1 .yr{font-size:13px;padding:1px 7px}}
+@media (min-width:901px){html[lang=ru] header h1{-webkit-line-clamp:3}}@media (min-width:1331px) and (max-width:1800px){html[lang=ru] header h1{font-size:20px}}
+@media (min-width:901px){@container st (max-height:540px){footer{display:none}}}
+@media (max-width:900px){.flt{grid-column:1;grid-row:3;justify-self:center}.tools{grid-row:4}.gl{width:24px;height:24px}}
 </style>
 </head>
 <body>
 <div id="app">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="glC"><circle cx="16" cy="16" r="15"/></clipPath><radialGradient id="glS" cx=".34" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#001" stop-opacity=".5"/></radialGradient><g id="glG"><g fill="none" stroke="#0a1a30" stroke-opacity=".3" stroke-width=".7"><ellipse cx="16" cy="16" rx="6.5" ry="15"/><path d="M16 1v30M1 16h30M3.2 8.6q12.8 4.4 25.6 0M3.2 23.4q12.8-4.4 25.6 0"/></g><circle cx="16" cy="16" r="15" fill="url(#glS)"/><circle cx="16" cy="16" r="15" fill="none" stroke="#e8eef6" stroke-width="1.2"/></g></defs><symbol id="fl-uz" viewBox="0 0 32 32"><g clip-path="url(#glC)"><path fill="#fff" d="M0 0h32v32H0z"/><path fill="#0099b5" d="M0 0h32v11H0z"/><path fill="#1eb53a" d="M0 21h32v11H0z"/><path fill="#ce1126" d="M0 11h32v.9H0zM0 20.1h32v.9H0z"/><g fill="#fff"><path d="M10.2 3.4a3.6 3.6 0 100 6.6 3.3 3.3 0 110-6.6z"/><circle cx="16.2" cy="5.0" r=".62"/><circle cx="18.6" cy="5.0" r=".62"/><circle cx="21.0" cy="5.0" r=".62"/><circle cx="13.8" cy="7.2" r=".62"/><circle cx="16.2" cy="7.2" r=".62"/><circle cx="18.6" cy="7.2" r=".62"/><circle cx="21.0" cy="7.2" r=".62"/><circle cx="11.4" cy="9.4" r=".62"/><circle cx="13.8" cy="9.4" r=".62"/><circle cx="16.2" cy="9.4" r=".62"/><circle cx="18.6" cy="9.4" r=".62"/><circle cx="21.0" cy="9.4" r=".62"/></g></g><use href="#glG"/></symbol><symbol id="fl-en" viewBox="0 0 32 32"><g clip-path="url(#glC)"><path fill="#012169" d="M0 0h32v32H0z"/><path stroke="#fff" stroke-width="6" d="M0 0l32 32M32 0L0 32"/><path stroke="#c8102e" stroke-width="2.2" d="M0 0l32 32M32 0L0 32"/><path stroke="#fff" stroke-width="10" d="M16 0v32M0 16h32"/><path stroke="#c8102e" stroke-width="6" d="M16 0v32M0 16h32"/></g><use href="#glG"/></symbol><symbol id="fl-ru" viewBox="0 0 32 32"><g clip-path="url(#glC)"><path fill="#fff" d="M0 0h32v11H0z"/><path fill="#0039a6" d="M0 11h32v10H0z"/><path fill="#d52b1e" d="M0 21h32v11H0z"/></g><use href="#glG"/></symbol></svg>
 <header>
   <div class="brand" id="brand" title="GEOTAHLIL"><img src="img/logo.png" alt="GEOTAHLIL">
     <div class="soc" id="soc">
@@ -206,10 +216,8 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
       <a href="https://www.instagram.com/geotahlil.uz/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><defs><linearGradient id="igG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#igG)"/><rect x="5.5" y="5.5" width="13" height="13" rx="4" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="15.9" cy="8.1" r="1" fill="#fff"/></svg><span>Instagram<small>@geotahlil.uz</small></span></a>
     </div></div>
   <h1><span data-t="title"></span><span class="yr">2016–2026</span></h1>
+  <div class="flt"><select id="fYear"></select><select id="fMon"></select></div>
   <div class="tools">
-  <select id="fYear"></select>
-  <select id="fMon"></select>
-  <div class="vsep"></div>
   <button class="btn on" id="vBasin" data-t="basin"></button>
   <button class="btn" id="vRes" data-t="res"></button>
   <button class="btn" id="vBlk" data-t="blk"></button>
@@ -217,7 +225,7 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
   <button class="btn" id="vInfo" data-t="method"></button>
   <button class="btn" id="vAu"><img src="img/author_s.jpg" alt=""><span data-t="author"></span></button>
   <div class="vsep"></div>
-  <div class="grp"><button class="btn on" data-lang="uz">UZ</button><button class="btn" data-lang="en">EN</button><button class="btn" data-lang="ru">RU</button></div>
+  <div class="lng" id="lng"><button class="btn" id="lgB" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Til / Language / Язык"><svg class="gl" aria-hidden="true"><use href="#fl-uz"/></svg><i></i></button><div class="lgm"><button type="button" data-lang="uz" lang="uz"><svg class="gl" aria-hidden="true"><use href="#fl-uz"/></svg>Özbekça</button><button type="button" data-lang="en" lang="en"><svg class="gl" aria-hidden="true"><use href="#fl-en"/></svg>English</button><button type="button" data-lang="ru" lang="ru"><svg class="gl" aria-hidden="true"><use href="#fl-ru"/></svg>Русский</button></div></div>
   </div>
 </header>
 <div id="stage">
@@ -363,12 +371,14 @@ async function main(){
 function applyLang(){
   document.documentElement.lang=L; localStorage.setItem("lang",L);
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
-  document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===L));
+  document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===L)); $("lgB").querySelector("use").setAttribute("href","#fl-"+L);
   document.title=t("title")+" · 2016–"+YL;
   $("infoBody").innerHTML=t("info");
   fillFilters(); buildLabels(); if(months){refreshCh1(); refreshCh2(); go(idx);}
 }
-document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{L=b.dataset.lang; applyLang();});
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{L=b.dataset.lang; applyLang(); lgOpen(false); $("lgB").focus({preventScroll:true});});
+function lgOpen(v){ $("lng").classList.toggle("op",v); $("lgB").setAttribute("aria-expanded",v); }
+$("lgB").onclick=()=>lgOpen(!$("lng").classList.contains("op")); document.addEventListener("pointerdown",e=>{if(!$("lng").contains(e.target))lgOpen(false);}); document.addEventListener("keydown",e=>{if(e.key==="Escape")lgOpen(false);});
 
 /* ---------- filters ---------- */
 let YEARS=[];
