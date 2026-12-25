@@ -14,7 +14,7 @@ float fbm(vec2 p){float a=0.5,s=0.0; for(int i=0;i<4;i++){s+=a*vns(p); p=mat2(1.
 const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:null,
   async load(){
     const j=n=>grab(n,"json"), b=n=>grab(n,"arrayBuffer");
-    const [B,h,sj,sp,sm,rj,rp,bd,ofl,dj,db]=await Promise.all([j("data/block.json"),b("data/block.bin"),j("data/streams.json"),b("data/streams.bin?v=2"),b("data/streams_flow.bin"),j("data/rivers.json"),b("data/rivers.bin?v=2"),j("data/melt_band.json"),j("data/outflow.json?v=2"),j("data/dam.json?v=2"),b("data/dam.bin")]);
+    const [B,h,sj,sp,sm,rj,rp,bd,ofl,dj,db]=await Promise.all([j("data/block.json"),b("data/block.bin"),j("data/streams.json"),b("data/streams.bin?v=2"),b("data/streams_flow.bin"),j("data/rivers.json"),b("data/rivers.bin?v=2"),j("data/melt_band.json"),j("data/outflow.json?v=4"),j("data/dam.json?v=2"),b("data/dam.bin")]);
     this.damLoad(dj,db); this.ofl=ofl; this.B=B; this.H=new Int16Array(h); this.sj=sj; this.sp=new Float32Array(sp); this.sm=new Uint8Array(sm); this.rj=rj; this.bd=bd; this.rp=new Float32Array(rp);
     for(const l in SUV_T) Object.assign(T[l],SUV_T[l]);
     B.vA=z=>{const t=(z-B.lo)/(B.hi-B.lo); return B.A0+(B.A1-B.A0)*(t+B.b*t*(1-t));};
@@ -145,7 +145,7 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
           float fo=exp(-vD/(0.07+0.26*q))*(0.35+0.75*q); col=mix(col,vec3(0.96,0.99,1.0),clamp(smoothstep(0.72-0.55*fo,0.95-0.40*fo,t)*fo*1.25,0.0,1.0));
           float pl=fract((vD-ph*2.2)/0.62); col=mix(col,vec3(0.62,0.93,1.0),vF*smoothstep(0.0,0.35,pl)*(1.0-smoothstep(0.42,1.0,pl))*(0.25+0.6*q));
           { float n1=ns(vec2(c/14.0,d*62.0))*0.6+ns(vec2(c/5.0+3.0,d*170.0))*0.4; vec3 cn=mix(vec3(0.05,0.33,0.41),vec3(0.11,0.47,0.54),n1)*(0.86+0.28*n1); cn=mix(vec3(0.24,0.52,0.52),cn,1.0-smoothstep(0.55,1.0,r)*0.6); col=mix(cn,col,vF); }      // close up: same water as at the plant
-          gl_FragColor=vec4(col,(1.0-smoothstep(0.84,1.0,r))*smoothstep(0.0,0.03,vD-0.022*r*r)*(1.0-smoothstep(${(LE-0.7).toFixed(2)},${(LE-0.02).toFixed(2)},vD))*(1.0-step(0.5,bk)*smoothstep(2.45,2.64,vD))*mix(0.80,0.96,q)*max(vF,smoothstep(1.55,1.70,vD))); }`}));
+          gl_FragColor=vec4(col,(1.0-smoothstep(0.84,1.0,r))*smoothstep(0.0,0.03,vD-0.022*r*r)*(1.0-smoothstep(${(LE-0.25).toFixed(2)},${(LE-0.02).toFixed(2)},vD))*(1.0-step(0.5,bk)*smoothstep(2.45,2.64,vD))*mix(0.80,0.96,q)*max(vF,smoothstep(1.55,1.70,vD))); }`}));
     this.of.renderOrder=2; this.of.frustumCulled=false; this.g.add(this.of);
     document.addEventListener("click",v=>{ if(v.target.closest&&v.target.closest(".lb.dam"))this.hpp(); }); },
   month(m,ms){ // snow textures handled by snowTo(); here: water level + stream strength
