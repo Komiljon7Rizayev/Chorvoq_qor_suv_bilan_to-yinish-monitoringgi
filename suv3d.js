@@ -14,7 +14,7 @@ float fbm(vec2 p){float a=0.5,s=0.0; for(int i=0;i<4;i++){s+=a*vns(p); p=mat2(1.
 const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:null,
   async load(){
     const j=n=>grab(n,"json"), b=n=>grab(n,"arrayBuffer");
-    const [B,h,sj,sp,sm,rj,rp,bd,ofl,dj,db]=await Promise.all([j("data/block.json"),b("data/block.bin"),j("data/streams.json"),b("data/streams.bin?v=2"),b("data/streams_flow.bin"),j("data/rivers.json"),b("data/rivers.bin?v=2"),j("data/melt_band.json"),j("data/outflow.json"),j("data/dam.json"),b("data/dam.bin")]);
+    const [B,h,sj,sp,sm,rj,rp,bd,ofl,dj,db]=await Promise.all([j("data/block.json"),b("data/block.bin"),j("data/streams.json"),b("data/streams.bin?v=2"),b("data/streams_flow.bin"),j("data/rivers.json"),b("data/rivers.bin?v=2"),j("data/melt_band.json"),j("data/outflow.json?v=2"),j("data/dam.json?v=2"),b("data/dam.bin")]);
     this.damLoad(dj,db); this.ofl=ofl; this.B=B; this.H=new Int16Array(h); this.sj=sj; this.sp=new Float32Array(sp); this.sm=new Uint8Array(sm); this.rj=rj; this.bd=bd; this.rp=new Float32Array(rp);
     for(const l in SUV_T) Object.assign(T[l],SUV_T[l]);
     B.vA=z=>{const t=(z-B.lo)/(B.hi-B.lo); return B.A0+(B.A1-B.A0)*(t+B.b*t*(1-t));};
@@ -127,16 +127,16 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
     this.rv.renderOrder=2; this.rv.frustumCulled=false; this.g.add(this.rv); },
   /* water leaving the HPP: schematic strength 0..1 from the estimated live storage; nothing below the dead level (835 m) */
   oq(z){ const B=this.B,v=B.vV(835),s=Math.max(0,Math.min(1,(B.vV(z)-v)/(B.vV(890)-v))),k=Math.max(0,Math.min(1,(z-832)/3)); return (0.12+0.88*s)*k; },
-  outflow(){ const P=this.ofl,n=P.length,K=7,y0=this.y(744.5),c=[],a=[],id=[],ys=P.map(p=>Math.max(y0,this.srf(p[0],p[1])+0.004));
+  outflow(){ const P=this.ofl,n=P.length,K=7,y0=this.y(742),c=[],a=[],id=[],ys=P.map((p,i)=>{ if(p[2]<1.7)return Math.max(y0,this.srf(p[0],p[1])+0.004); const u=P[Math.max(0,i-1)],w=P[Math.min(n-1,i+1)],x=w[0]-u[0],z=w[1]-u[1],l=Math.hypot(x,z)||1; let m=-9; for(let k=-4;k<=4;k++)m=Math.max(m,this.srf(p[0]-z/l*p[3]*k/5,p[1]+x/l*p[3]*k/5)); return m+0.004; }); { const t=ys.slice(); for(let i=0;i<n;i++)if(P[i][2]>1.7){let m=-9; for(let j=Math.max(0,i-4);j<=Math.min(n-1,i+4);j++)m=Math.max(m,t[j]); ys[i]=m;} } this.ofy=ys; const LE=P[n-1][2];
     for(let i=0;i<n;i++){ const u=P[Math.max(0,i-1)],w=P[Math.min(n-1,i+1)],x=w[0]-u[0],z=w[1]-u[1],l=Math.hypot(x,z)||1; let y=0,m=0; for(let j=Math.max(0,i-3);j<=Math.min(n-1,i+3);j++){y+=ys[j];m++;}
       for(let k=0;k<K;k++){ c.push(P[i][0],y/m,P[i][1]); a.push(-z/l,x/l,k/(K-1)*2-1,P[i][2]); if(i<n-1&&k<K-1){const o=i*K+k; id.push(o,o+1,o+K,o+1,o+K+1,o+K);} } }
     const g=new THREE.BufferGeometry(),h=new Float32Array(n*K); for(let i=0;i<n*K;i++)h[i]=P[Math.floor(i/K)][3];
     g.setAttribute("position",new THREE.Float32BufferAttribute(c,3)); g.setAttribute("a",new THREE.Float32BufferAttribute(a,4)); g.setAttribute("h",new THREE.BufferAttribute(h,1)); g.setIndex(id);
-    this.oU={ph:{value:0},q:{value:1},pw:{value:0.002},tm:{value:0}};
+    this.oU={bk:this.pm.uniforms.block,ph:{value:0},q:{value:1},pw:{value:0.002},tm:{value:0}};
     this.of=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:this.oU,
       vertexShader:`attribute vec4 a; attribute float h; uniform float q,pw; varying float vS,vD,vH,vF;
-        void main(){ float dist=length((modelViewMatrix*vec4(position,1.0)).xyz),w=max(h*mix(0.55,1.0,q),pw*dist*mix(1.5,2.6,q)); vec3 p=position; p.xz+=a.xy*a.z*w; vec4 m=modelViewMatrix*vec4(p,1.0); m.xyz*=0.998; gl_Position=projectionMatrix*m; vS=a.z; vD=a.w; vH=w; vF=smoothstep(5.0,16.0,dist); }`,
-      fragmentShader:`uniform float ph,q,tm; varying float vS,vD,vH,vF;
+        void main(){ float dist=length((modelViewMatrix*vec4(position,1.0)).xyz),w=max(h*mix(mix(0.55,1.0,q),1.0,smoothstep(1.4,1.75,a.w)),pw*dist*mix(1.5,2.6,q)); vec3 p=position; p.xz+=a.xy*a.z*w; vec4 m=modelViewMatrix*vec4(p,1.0); m.xyz*=0.998; gl_Position=projectionMatrix*m; vS=a.z; vD=a.w; vH=w; vF=smoothstep(5.0,16.0,dist); }`,
+      fragmentShader:`uniform float ph,q,tm,bk; varying float vS,vD,vH,vF;
         float hs(vec2 p){ vec3 r=fract(vec3(p.xyx)*0.1031); r+=dot(r,r.yzx+33.33); return fract((r.x+r.y)*r.z); }
         float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hs(i),hs(i+vec2(1.0,0.0)),f.x),mix(hs(i+vec2(0.0,1.0)),hs(i+vec2(1.0,1.0)),f.x),f.y); }
         void main(){ if(q<0.01) discard; float r=abs(vS),d=vD-ph*(1.0-0.30*r*r),c=vS*vH*1000.0;
@@ -144,7 +144,8 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
           vec3 col=mix(vec3(0.03,0.27,0.40),vec3(0.13,0.55,0.66),smoothstep(0.25,0.8,s)); col=mix(col,vec3(0.72,0.93,0.97),smoothstep(0.66,0.86,s)*(0.18+0.45*q));
           float fo=exp(-vD/(0.07+0.26*q))*(0.35+0.75*q); col=mix(col,vec3(0.96,0.99,1.0),clamp(smoothstep(0.72-0.55*fo,0.95-0.40*fo,t)*fo*1.25,0.0,1.0));
           float pl=fract((vD-ph*2.2)/0.62); col=mix(col,vec3(0.62,0.93,1.0),vF*smoothstep(0.0,0.35,pl)*(1.0-smoothstep(0.42,1.0,pl))*(0.25+0.6*q));
-          gl_FragColor=vec4(col,(1.0-smoothstep(0.80,1.0,r))*smoothstep(0.0,0.03,vD-0.022*r*r)*(1.0-smoothstep(2.45,2.66,vD))*mix(0.80,0.96,q)*max(vF,smoothstep(1.90,2.00,vD))); }`}));
+          { float n1=ns(vec2(c/14.0,d*62.0))*0.6+ns(vec2(c/5.0+3.0,d*170.0))*0.4; vec3 cn=mix(vec3(0.05,0.33,0.41),vec3(0.11,0.47,0.54),n1)*(0.86+0.28*n1); cn=mix(vec3(0.24,0.52,0.52),cn,1.0-smoothstep(0.55,1.0,r)*0.6); col=mix(cn,col,vF); }      // close up: same water as at the plant
+          gl_FragColor=vec4(col,(1.0-smoothstep(0.84,1.0,r))*smoothstep(0.0,0.03,vD-0.022*r*r)*(1.0-smoothstep(${(LE-0.7).toFixed(2)},${(LE-0.02).toFixed(2)},vD))*(1.0-step(0.5,bk)*smoothstep(2.45,2.64,vD))*mix(0.80,0.96,q)*max(vF,smoothstep(1.55,1.70,vD))); }`}));
     this.of.renderOrder=2; this.of.frustumCulled=false; this.g.add(this.of);
     document.addEventListener("click",v=>{ if(v.target.closest&&v.target.closest(".lb.dam"))this.hpp(); }); },
   month(m,ms){ // snow textures handled by snowTo(); here: water level + stream strength
