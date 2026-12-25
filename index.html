@@ -275,7 +275,7 @@ footer{position:absolute;right:18px;bottom:84px;z-index:2;font-size:11px;color:v
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"></div>
 <div id="info"><div class="box"><button class="btn x" onclick="info.style.display='none'" data-t="close"></button><div id="infoBody"></div></div></div>
 <script src="suv3d.js?v=20"></script>
-<script src="dam3d.js?v=1"></script>
+<script src="dam3d.js?v=2"></script>
 <script src="day.js?v=20"></script>
 <script src="people.js?v=20"></script>
 <script>
@@ -402,7 +402,7 @@ function fillFilters(){
 /* ---------- 3D ---------- */
 let renderer,scene,camera,controls,mat,texCache={},dirty=true;
 const loader=new THREE.TextureLoader();
-const KEEP=new Set(["img/persist.png","img/block.jpg","data/block_dom.png","img/base.jpg?v=3","img/clip.png?v=5","img/ridges.png?v=3"]), LRU=[];
+const KEEP=new Set(["img/persist.png","img/block.jpg","data/block_dom.png","img/base.jpg?v=3","img/clip.png?v=6","img/ridges.png?v=3"]), LRU=[];
 function ask(tx,url,n){ loader.load(url,p=>{tx.image=p.image; tx.format=p.format; tx.needsUpdate=true; tx.$ok=true; dirty=true; (tx.$cb||[]).forEach(f=>f()); tx.$cb=null; wake();},undefined,
   ()=>{ if(texCache[url]===tx)later(k=>{if(texCache[url]===tx)ask(tx,url,k);},n); }); }   // a picture already dropped from the cache is not asked for again
 function tex(url,nearest){
@@ -443,7 +443,7 @@ const FRAG=SNW+GL_NOISE+`uniform sampler2D base,clip,rgb,veg,ridge; uniform floa
 #ifdef PATCH
  uniform sampler2D hi; uniform float block; uniform vec4 damR; varying vec2 vL;
 #ifdef DAM
- uniform sampler2D dT; varying vec2 vD;
+ uniform sampler2D dT,bsT; varying vec2 vD;
 #endif
 #endif
       void main(){ vec3 ck=texture2D(clip,vUv).rgb; float cl=ck.r;
@@ -502,6 +502,9 @@ const FRAG=SNW+GL_NOISE+`uniform sampler2D base,clip,rgb,veg,ridge; uniform floa
         // catchment outline: constant ~3 px on screen at any zoom (screen-space derivative of the basin mask)
         #ifdef PATCH
         ck=ck0;
+        #ifdef DAM
+        { vec2 e=min(vD,1.0-vD)*vec2(2700.0,1400.0); ck.g*=1.0-smoothstep(0.0,40.0,min(e.x,e.y)); ck.b=texture2D(bsT,vec2(vD.x,1.0-vD.y)).r; }   // catchment outline over the dam crest
+        #endif
         #endif
         if(blk>0.5){gl_FragColor=vec4(c,1.0); return;}
         float fw=max(fwidth(ck.b),1e-4), ln=1.0-smoothstep(2.0*fw,3.4*fw,abs(ck.b-0.5));
@@ -517,7 +520,7 @@ function initGL(H){
   const W=META.width_m/1000,Hh=META.height_m/1000,EX=2.0;
   const geo=terrainGeo(H,1);
   mat=new THREE.ShaderMaterial({uniforms:{
-      base:{value:tex("img/base.jpg?v=3")},clip:{value:tex("img/clip.png?v=5")},ridge:{value:tex("img/ridges.png?v=3")},snow:{value:null},water:{value:null},rgb:{value:null},
+      base:{value:tex("img/base.jpg?v=3")},clip:{value:tex("img/clip.png?v=6")},ridge:{value:tex("img/ridges.png?v=3")},snow:{value:null},water:{value:null},rgb:{value:null},
       hasRgb:{value:0},mode:{value:0},veg:{value:null},hasVeg:{value:0},showSnow:{value:1},showWater:{value:1},showVeg:{value:0},showFlow:{value:1},showRiv:{value:1},uTime:{value:0},...DAY.U(),mixT:{value:1},band:{value:new THREE.Vector4(900,3800,900,3800)},snowB:{value:null},hasSnowB:{value:0},hasSnow:{value:0},hasWater:{value:0},resUV:{value:new THREE.Vector4(...META.res_uv)},
       light:{value:new THREE.Vector3(-0.5,0.6,0.62).normalize()}},
     extensions:{derivatives:true},
@@ -617,7 +620,7 @@ function placeLabels(){
 /* elevation read-out: GLO-30 at 80 m packed in img/elev.png (hi, lo bytes) */
 let ELEV=null,elevLoading=null,CLIP=null,clipLoading=null;
 function loadElev(){ return elevLoading??=pix("img/elev.png").then(e=>ELEV=e); }
-function loadClip(){ return clipLoading??=pix("img/clip.png?v=5").then(c=>{CLIP=c;}); }
+function loadClip(){ return clipLoading??=pix("img/clip.png?v=6").then(c=>{CLIP=c;}); }
 function clipAt(P,ch){ if(!CLIP)return 255; const u=P.x*1000/META.width_m+0.5,v=P.z*1000/META.height_m+0.5; if(u<0||u>=1||v<0||v>=1)return 0; return CLIP.d[(Math.floor(v*CLIP.h)*CLIP.w+Math.floor(u*CLIP.w))*4+ch]; }
 let MARK=null, markP=null;
 function marker(P){
