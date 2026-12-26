@@ -5,7 +5,7 @@ const NOW={d:null,T:{uz:{n:"Hozir",m:"toğda",c:"bulut",w:"şamol",k:"km/soat",h
   t(){ return this.T[L]||this.T.uz; },
   clock(){ return new Date(Date.now()+18e6).toISOString().slice(0,13)+":00"; },
   async load(){ const V="temperature_2m,rain,snowfall,cloud_cover,wind_speed_10m"; let d=null; try{ const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=41.65,41.86&longitude=69.97,70.80&elevation=900,2700&hourly=${V}&models=icon_seamless&past_days=1&forecast_days=3&timezone=Asia%2FTashkent`); if(!r.ok)throw 0; const j=await r.json(); d={time:j[0].hourly.time,res:j[0].hourly,mid:j[1].hourly}; }catch(e){ try{ const j=await (await fetch("data/now.json?"+Date.now())).json(); d={time:j.time,...j.d.icon}; }catch(x){} }
-    if(d&&d.time.includes(this.clock())){ this.d=d; this.at=Date.now(); } else if(this.d&&!this.d.time.includes(this.clock()))this.d=null; this.ui(); },
+    if(d&&d.time.includes(this.clock())){ this.d=d; this.at=Date.now(); } else if(this.d&&!this.d.time.includes(this.clock()))this.d=null; this.ui(); if(this.d&&typeof HR!=="undefined")HR.fresh(); },
   at_(p,i){ const o=this.d[p]; return {t:o.temperature_2m[i],r:o.rain[i]||0,s:o.snowfall[i]||0,cl:o.cloud_cover[i],w:o.wind_speed_10m[i]}; },
   ic(q,i){ const h=this.d.time[i],a=HR.alt(+h.slice(0,4),+h.slice(5,7),+h.slice(8,10),+h.slice(11,13)),w=q.r+q.s/0.7,c=w<0.1?(q.cl<25?0:q.cl<70?1:2):q.s/0.7/w>0.5?4:3; return c>1?WX_IC[c]:a>-1?WX_IC[c]:c?"☁️":"🌙"; },
   dg(v){ return (v>0?"+":v<0?"−":"")+fmt(Math.abs(v),0)+" °C"; },
