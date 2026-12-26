@@ -29,9 +29,7 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
   tri(g,c,r,nx,ny){ const c0=Math.max(0,Math.min(nx-2,Math.floor(c))),r0=Math.max(0,Math.min(ny-2,Math.floor(r))),fc=Math.min(1,Math.max(0,c-c0)),fr=Math.min(1,Math.max(0,r-r0)),a=g(c0,r0),b=g(c0+1,r0),d=g(c0,r0+1),e=g(c0+1,r0+1);
     return fc+fr<=1?a+(b-a)*fc+(d-a)*fr:e+(d-e)*(1-fc)+(b-e)*(1-fr);},
   srf(x,z,raw){ if(!raw&&this.inDam(x,z)){ const d=this.D,e=Math.min(x-d.x0,d.x0+d.w-x,z-d.z0,d.z0+d.h-z)/0.06,Y=this.y(this.dzAt(x,z)); if(e>=1)return Y; const k=e*e*(3-2*e); return Y*k+this.srf(x,z,true)*(1-k); } const W=META.width_m/1000,Hh=META.height_m/1000,q=this.low?2:1,mn=()=>this.y(this.tri((i,j)=>HGT[j*q*META.nx+i*q],(x+W/2)/W*(META.nx-1)/q,(z+Hh/2)/Hh*(META.ny-1)/q,Math.floor((META.nx-1)/q)+1,Math.floor((META.ny-1)/q)+1));
-    if(!this.inBox(x,z))return mn(); const B=this.B,b=this.b,u=(x-b.x0)/b.w,v=(z-b.z0)/b.h; let y=-1e9;
-    for(const st of this.low?[4]:[1,2]){const nx=Math.floor((B.nx-1)/st)+1,ny=Math.floor((B.ny-1)/st)+1; y=Math.max(y,this.tri((i,j)=>this.H[Math.min(B.ny-1,Math.round(j/(ny-1)*(B.ny-1)))*B.nx+Math.min(B.nx-1,Math.round(i/(nx-1)*(B.nx-1)))]/10,u*(nx-1),v*(ny-1),nx,ny));}
-    const k=Math.min(1,Math.min(u*b.w,(1-u)*b.w,v*b.h,(1-v)*b.h)/0.7); return k<1?this.y(y)*k+mn()*(1-k):this.y(y);},
+    if(!this.inBox(x,z))return mn(); const b=this.b,u=(x-b.x0)/b.w,v=(z-b.z0)/b.h,y=this.bh(x,z); const k=Math.min(1,Math.min(u*b.w,(1-u)*b.w,v*b.h,(1-v)*b.h)/0.7); return k<1?this.y(y)*k+mn()*(1-k):this.y(y);},
   /* polyline -> dense smooth line on the surface; a(i)=[x,z,...] returns values interpolated along it */
   dense(P){ const o=[],n=P.length,ph=innerWidth<=900?2:1; for(let i=0;i<n-1;i++){ const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(n-1,i+2)],L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]); if(L<1e-6)continue;
       const tg=(a,b)=>{const x=b[0]-a[0],z=b[1]-a[1],l=Math.hypot(x,z)||1; return [x/l*L,z/l*L];},m1=tg(p0,p2),m2=tg(p1,p3),k=Math.max(1,Math.ceil(L/((this.inBox(p1[0],p1[1])?0.02:0.05)*ph)));
@@ -49,15 +47,22 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
   redrape(){ this.low=true; { const g=this.dm.geometry; this.dm.geometry=this.damGeo(); g.dispose(); } for(const [g,up] of [[this.st.geometry,0.02],[this.rv.geometry,0.025]]){const a=g.attributes.position,m=g.attributes.n3; for(let i=0;i<a.count;i+=2){const x=a.array[i*3],z=a.array[i*3+2],[y,s]=this.lay(x,z,m.array[i*3+3],m.array[i*3+5-1],up,this.srf(x,z)); a.array[i*3+1]=a.array[i*3+4]=y; m.array[i*3+2]=-s; m.array[i*3+5]=s;} a.needsUpdate=m.needsUpdate=true;} },
   isWat(x,z){const i=texCache["data/block_dom.png"].image,b=this.b; if(!i)return false; if(!this.dg){const c=document.createElement("canvas"); c.width=i.width;c.height=i.height; const g=c.getContext("2d"); g.drawImage(i,0,0); this.dg=g.getImageData(0,0,c.width,c.height);}
     const c=Math.floor((x-b.x0)/b.w*this.dg.width),r=Math.floor((z-b.z0)/b.h*this.dg.height); return this.dg.data[(r*this.dg.width+c)*4]>127;},
-  blockGeo(st){ const B=this.B,b=this.b,nx=Math.floor((B.nx-1)/st)+1,ny=Math.floor((B.ny-1)/st)+1;
-    const pos=new Float32Array(nx*ny*3),uv=new Float32Array(nx*ny*2),guv=new Float32Array(nx*ny*2),ix=new Uint32Array((nx-1)*(ny-1)*6),W=META.width_m/1000,Hh=META.height_m/1000;
-    for(let r=0,i=0;r<ny;r++)for(let c=0;c<nx;c++,i++){ const u=c/(nx-1),v=r/(ny-1),x=b.x0+u*b.w,z=b.z0+v*b.h;
-      const cc=Math.min(B.nx-1,Math.round(u*(B.nx-1))),rr=Math.min(B.ny-1,Math.round(v*(B.ny-1)));
-      const e=Math.min(u*b.w,(1-u)*b.w,v*b.h,(1-v)*b.h), k=Math.min(1,e/0.7), y=this.y(this.H[rr*B.nx+cc]/10)*k+hMain(x,z)*(1-k);
-      pos[i*3]=x; pos[i*3+1]=-z; pos[i*3+2]=y; uv[i*2]=u; uv[i*2+1]=1-v; guv[i*2]=(x+W/2)/W; guv[i*2+1]=1-(z+Hh/2)/Hh; }
-    let k=0; for(let r=0;r<ny-1;r++)for(let c=0;c<nx-1;c++){const a=r*nx+c,d=a+nx; ix[k++]=a;ix[k++]=d;ix[k++]=a+1;ix[k++]=d;ix[k++]=d+1;ix[k++]=a+1;}
-    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3)); g.setAttribute("uv",new THREE.BufferAttribute(guv,2)); g.setAttribute("luv",new THREE.BufferAttribute(uv,2));
-    g.setIndex(new THREE.BufferAttribute(ix,1)); g.computeVertexNormals(); g.$n=[nx,ny]; return g; },
+  /* ground of the block. Grid points sit on the centres of the height cells, the same places the water uses. Coarse grid (st cells) everywhere, and every cell the lake or its shore can reach is split in four, so that the land and the water meet in one line. */
+  grid(st){ if(this.gr&&this.gr.st===st)return this.gr; const B=this.B,ax=n=>{const a=[]; for(let i=0;i<n-1;i+=st)a.push(i); a.push(n-1); return a;},X=ax(B.nx),Y=ax(B.ny),nx=X.length,ny=Y.length,f=new Uint8Array(nx*ny); if(st>1){ const H=this.H; for(let r=1;r<ny-2;r++)for(let c=1;c<nx-2;c++){ if(X[c+1]-X[c]!==st||Y[r+1]-Y[r]!==st)continue; let lo=9e4; for(let q=-st;q<=2*st;q+=1)for(let p=-st;p<=2*st;p+=1){ const k=Math.min(B.ny-1,Math.max(0,Y[r]+q))*B.nx+Math.min(B.nx-1,Math.max(0,X[c]+p)); if(H[k]<lo)lo=H[k]; } if(lo<8960)f[r*nx+c]=1; } } return this.gr={st,X,Y,nx,ny,f}; },
+
+  bx(i){const b=this.b,B=this.B; return i<=0?b.x0:i>=B.nx-1?b.x0+b.w:b.x0+(i+.5)/B.nx*b.w;}, bz(i){const b=this.b,B=this.B; return i<=0?b.z0:i>=B.ny-1?b.z0+b.h:b.z0+(i+.5)/B.ny*b.h;},
+  /* drawn height at a place of the block, m */
+  bh(x,z){ const G=this.gr||this.grid(this.low||innerWidth<=900?4:2),B=this.B,b=this.b,H=this.H,u=Math.max(0,Math.min(B.nx-1,(x-b.x0)/b.w*B.nx-.5)),v=Math.max(0,Math.min(B.ny-1,(z-b.z0)/b.h*B.ny-.5)),c=Math.min(G.nx-2,Math.floor(u/G.st)),r=Math.min(G.ny-2,Math.floor(v/G.st)); let s=G.f[r*G.nx+c]?G.st/2:G.st,x0=G.f[r*G.nx+c]?Math.min(G.X[c]+s,Math.floor(u/s)*s):G.X[c],y0=G.f[r*G.nx+c]?Math.min(G.Y[r]+s,Math.floor(v/s)*s):G.Y[r]; const x1=Math.min(B.nx-1,x0+s),y1=Math.min(B.ny-1,y0+s),fc=x1>x0?(u-x0)/(x1-x0):0,fr=y1>y0?(v-y0)/(y1-y0):0,h=(i,j)=>H[j*B.nx+i],e=h(x1,y1);
+    return (fc+fr<=1?h(x0,y0)*(1-fc-fr)+h(x1,y0)*fc+h(x0,y1)*fr:e+(h(x0,y1)-e)*(1-fc)+(h(x1,y0)-e)*(1-fr))/10; },
+  blockGeo(st){ const B=this.B,b=this.b,G=st===1?(g=>{const k=this.gr; this.gr=null; const q=this.grid(1); this.gr=k; return q;})():(this.gr&&this.gr.st!==st?(this.gr=null):0,this.grid(st)),{X,Y,nx,ny,f}=G,h2=st/2,W=META.width_m/1000,Hh=META.height_m/1000,pos=[],uv=[],guv=[],ix=[],M=new Map();
+    const put=(i,j)=>{ const x=this.bx(i),z=this.bz(j),e=Math.min(x-b.x0,b.x0+b.w-x,z-b.z0,b.z0+b.h-z),k=Math.max(0,Math.min(1,e/0.7)),y=this.y(this.H[j*B.nx+i]/10)*k+(k<1?hMain(x,z)*(1-k):0); pos.push(x,-z,y); uv.push((x-b.x0)/b.w,1-(z-b.z0)/b.h); guv.push((x+W/2)/W,1-(z+Hh/2)/Hh); return pos.length/3-1; };
+    for(let r=0;r<ny;r++)for(let c=0;c<nx;c++)put(X[c],Y[r]); const mid=(i,j)=>{const k=j*B.nx+i; let v=M.get(k); if(v===undefined)M.set(k,v=put(i,j)); return v;};
+    for(let r=0;r<ny-1;r++)for(let c=0;c<nx-1;c++){ const a=r*nx+c,p=a+1,d=a+nx,e=d+1; if(st<2){ ix.push(a,d,p,d,e,p); continue; }
+      if(f[a]){ const x=X[c],y=Y[r],n=mid(x+h2,y),w=mid(x,y+h2),m=mid(x+h2,y+h2),o=mid(x+st,y+h2),s=mid(x+h2,y+st); for(const [i,j,k,l] of [[a,n,w,m],[n,p,m,o],[w,m,d,s],[m,o,s,e]])ix.push(i,k,j,k,l,j); continue; }
+      const N=r&&f[a-nx],S=r<ny-2&&f[a+nx],V=c&&f[a-1],E=c<nx-2&&f[a+1]; if(!(N||S||V||E)){ ix.push(a,d,p,d,e,p); continue; }
+      const x=X[c],y=Y[r],L=[a]; if(V)L.push(mid(x,y+h2)); L.push(d); if(S)L.push(mid(x+h2,y+st)); L.push(e); if(E)L.push(mid(x+st,y+h2)); L.push(p); if(N)L.push(mid(x+h2,y)); const m=mid(x+h2,y+h2); for(let i=0;i<L.length;i++)ix.push(m,L[i],L[(i+1)%L.length]); }
+    const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(pos),3)); g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(guv),2)); g.setAttribute("luv",new THREE.BufferAttribute(new Float32Array(uv),2));
+    g.setIndex(new THREE.BufferAttribute(new Uint32Array(ix),1)); g.computeVertexNormals(); g.$n=[nx,ny]; return g; },
   init(frag,vert){
     this.b=this.box(); const B=this.B,b=this.b,U=mat.uniforms;
     this.damTex(); const hf=new Uint16Array(B.nx*B.ny), f32=new Float32Array(1),i32=new Int32Array(f32.buffer);
@@ -78,6 +83,7 @@ const SUV={B:null,H:null,lvl:880,to:880,man:false,on:false,fps:30,last:0,seg:nul
       void main(){ float dm=texture2D(dom,vL).r,bed=texture2D(bedT,vL).r+700.0; vec2 dq=(vL-damR.xy)/(damR.zw-damR.xy); if(dq.x>0.0&&dq.x<1.0&&dq.y>0.0&&dq.y<1.0){ vec4 k=texture2D(dbT,(vec2(dq.x,1.0-dq.y)*(dn-1.0)+0.5)/dn); bed=k.r+700.0; dm=k.g; } if(showWater<0.5||dm<0.4) discard; float d=level-bed; if(d<=0.0) discard;
         vec3 V=cameraPosition-vW; float dist=length(V); V/=dist; vec2 p=vW.xz; fp=length(fwidth(p)); float e=0.03, nr=clamp(20.0/dist-0.25,0.0,1.0)*lod(4.7), a=0.012+0.10*nr;
         float h0=wave(p); vec3 N=normalize(vec3((h0-wave(p+vec2(e,0.0)))*a/e,1.0,(h0-wave(p+vec2(0.0,e)))*a/e));
+        { float q=(1.0-smoothstep(0.25,1.6,dist))*lod(26.0); if(q>0.0){ float t=uTime; vec2 g=vec2(0.0); for(int i=0;i<3;i++){ float f=i==0?30.0:i==1?74.0:170.0,k=lod(f)*(i==0?1.0:i==1?0.75:0.55),s=i==1?-1.0:1.0; vec2 o=p*f*vec2(1.0,0.62)+vec2(t*0.9*s,t*0.6); float z0=vns(o); g+=k*vec2(vns(o+vec2(0.25,0.0))-z0,vns(o+vec2(0.0,0.25))-z0); } N=normalize(N+vec3(g.x,0.0,g.y)*0.42*q); h0+=(g.x+g.y)*0.55*q; } }      // small waves when the eye is close to the water
         float dn=clamp(d/45.0,0.0,1.0); vec3 c=mix(vec3(0.24,0.64,0.68),vec3(0.03,0.30,0.52),pow(dn,0.55));
         float fr=0.03+0.75*pow(1.0-max(dot(N,V),0.0),4.0); vec3 R=reflect(-V,N); vec3 sky=mix(vec3(0.72,0.84,0.93),vec3(0.28,0.52,0.80),clamp(R.y*1.3,0.0,1.0));
         c*=1.0+(h0-0.5)*0.36*(0.25+0.75*nr); c=mix(c,sky,clamp(fr,0.0,0.7));
