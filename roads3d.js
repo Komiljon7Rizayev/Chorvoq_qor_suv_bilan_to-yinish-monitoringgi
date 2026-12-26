@@ -9,7 +9,7 @@ Object.assign(SUV,{
     chain.sort((a,b)=>a.ty-b.ty);
     /* 2. dense smooth line, heights and side slopes */
     const H=new Map(),HK=(x,z)=>Math.floor(x/0.012)*100003+Math.floor(z/0.012),near=(x,z)=>{ let b=null,m=0.009; for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){ const a=H.get((Math.floor(x/0.012)+i)*100003+Math.floor(z/0.012)+j); if(a)for(const p of a){ const d=Math.hypot(p[0]-x,p[1]-z); if(d<m){m=d;b=p;} } } return b; };
-    const rp=[],ra=[],rs=[],rb=[],ri=[],bp=[],bc=[],bb=[],bi=[]; let rn=0,bn=0; this.rcars=[]; let len=0;
+    const rp=[],ra=[],rs=[],rb=[],ri=[],r2=[],bp=[],bc=[],bb=[],bi=[]; let rn=0,bn=0; this.rcars=[]; let len=0;
     for(const c of chain){ const q=c.q,n=q.length,hw=HW[c.ty]/1000,D=[],F=[]; if(n<2)continue;
       for(let j=0;j<n-1;j++){ const a=q[Math.max(0,j-1)],u=q[j],v=q[j+1],b=q[Math.min(n-1,j+2)],l=Math.hypot(v[0]-u[0],v[1]-u[1]); if(l<1e-6)continue; const br=u[2]&&v[2],st=(this.inBox(u[0],u[1])?(c.ty<2?0.010:c.ty<4?0.014:0.024):(c.ty<2?0.018:0.05))*(pc?1:1.7),m=br?Math.max(1,Math.ceil(l/0.02)):Math.max(1,Math.ceil(l/st));
         const tg=(p,o,r)=>{ const x=r[0]-p[0],z=r[1]-p[1],k=Math.hypot(x,z)||1,g=Math.min(l,Math.hypot(o[0]-p[0],o[1]-p[1])||l,Math.hypot(r[0]-o[0],r[1]-o[1])||l); return [x/k*g,z/k*g]; },m1=tg(a,u,v===u?b:v),m2=tg(u,v,b);
@@ -21,10 +21,11 @@ Object.assign(SUV,{
       const pin=[]; for(let i=0;i<N;i++)if(F[i]&&(i===0||!F[i-1])){ let e=i; while(e<N-1&&F[e+1])e++; const ya=g[i]+0.0016,yb=g[e]+0.0016; for(let k=i;k<=e;k++)y[k]=ya+(yb-ya)*(S[e]>S[i]?(S[k]-S[i])/(S[e]-S[i]):0); if(i)pin.push([i,-1,ya]); if(e<N-1)pin.push([e,1,yb]); i=e; }
       for(const [i,d,v] of pin){ let k=i+d; const r0=0.05; while(k>=0&&k<N&&!F[k]&&Math.abs(S[k]-S[i])<r0){ const f=1-Math.abs(S[k]-S[i])/r0; y[k]+=(v-g[i]+(g[i]-y[k])*0)*f; k+=d; } }
       for(const [i,d] of [[0,1],[N-1,-1]]){ if(F[i])continue; const p=near(D[i][0],D[i][1]); if(!p)continue; const e=p[2]-y[i]; let k=i; while(k>=0&&k<N&&!F[k]&&Math.abs(S[k]-S[i])<0.07){ y[k]+=e*(1-Math.abs(S[k]-S[i])/0.07); k+=d; } }
+      const nb=new Uint8Array(N); for(let i=0;i<N;i++)if(F[i]){ for(let k=i;k>=0&&S[i]-S[k]<0.03;k--)nb[k]=1; for(let k=i;k<N&&S[k]-S[i]<0.03;k++)nb[k]=1; }
       const B=new Float32Array(N),X=new Float32Array(N*3); let on=-1; for(let i=0;i<N;i++){ const a=D[Math.max(0,i-1)],b=D[Math.min(N-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l,[x,z]=D[i],Y=y[i],br=F[i]; const gl=br?Y:this.srf(x+nx*hw,z+nz*hw),gr=br?Y:this.srf(x-nx*hw,z-nz*hw),hi=Math.max(gl,gr,br?Y:g[i])-Y; B[i]=br?0.0006:Math.min(0.022,Math.max(0,hi)*1.7+0.0012);
         X[i*3]=x; X[i*3+1]=Y+0.0021; X[i*3+2]=z; if(i%2===0){ const k=HK(x,z); let h=H.get(k); if(!h)H.set(k,h=[]); h.push([x,z,Y]); }
         for(const e of [1,-1]){ rp.push(x,Y+0.0021,z); ra.push(nx*e,nz*e,(gl-gr)/2/hw*e,hw); rs.push(e,S[i]*1000,c.ty); rb.push(B[i]); }
-        if(i){ const k=rn+i*2; ri.push(k-2,k-1,k,k-1,k+1,k); }
+        if(i){ const k=rn+i*2; ri.push(k-2,k-1,k,k-1,k+1,k); if(nb[i]&&nb[i-1])r2.push(k-2,k-1,k,k-1,k+1,k); }
         if(br||(Math.abs(gl-Y)<0.0012&&Math.abs(gr-Y)<0.0012)){ on=-1; continue; }
         for(const [e,gg] of [[1,gl],[-1,gr]]){ const d=gg-Y,cut=d>0,o6=hw+0.007,ko=(this.srf(x+nx*e*o6,z+nz*e*o6)-gg)/0.007,q_=cut?Math.max(0.6,3.2-ko):Math.max(0.6,2.4+ko),E=Math.min(0.013,Math.abs(d)/q_+0.0007),o=hw+E,yo=this.srf(x+nx*e*o,z+nz*e*o)+0.0005;
           bp.push(x+nx*e*hw*0.97,Y+0.0019,z+nz*e*hw*0.97, x+nx*e*o,yo,z+nz*e*o); const s=nx*e*(cut?-1:1)*0.7,t=nz*e*(cut?-1:1)*0.7; for(const v of [1,0])bc.push(s,t,cut?1:0,v); const m=cut?Math.min(0.024,B[i]+0.0012):0.0008; bb.push(m,m); }
@@ -41,6 +42,8 @@ Object.assign(SUV,{
       fragmentShader:`uniform vec4 wx; varying vec3 vS; varying float vA; void main(){ float x=abs(vS.x),e=fwidth(vS.x)+0.02; vec3 c=vS.z>3.5?vec3(0.64,0.56,0.45):vS.z>2.5?vec3(0.56,0.55,0.52):vec3(0.41,0.42,0.43); if(vS.z>3.5) c=mix(c,vec3(0.52,0.50,0.36),(1.0-smoothstep(0.16,0.30,x))*0.7);
         else { c=mix(c,vec3(0.62,0.58,0.50),smoothstep(0.86,0.93,x)); float nr=1.0-smoothstep(0.10,0.35,fwidth(vS.x)); if(vS.z<1.5) c=mix(c,vec3(0.92),nr*(1.0-smoothstep(0.03,0.03+e,x))*step(fract(vS.y/12.0),0.42)); if(vS.z<0.5) c=mix(c,vec3(0.90),nr*(1.0-smoothstep(0.015,0.015+e,abs(x-0.80)))); }
         `+wx+` gl_FragColor=vec4(c,vA*(1.0-smoothstep(1.0-e,1.0,x)*0.8)); }`})),1);
+    /* bridges once more after the rivers: the deck lies over the water */
+    if(r2.length){ const g=new THREE.BufferGeometry(); for(const k in this.rd.geometry.attributes)g.setAttribute(k,this.rd.geometry.attributes[k]); g.setIndex(new THREE.BufferAttribute(new Uint32Array(r2),1)); this.r2=add(new THREE.Mesh(g,this.rd.material),2.5); }
     this.carsBuild(add,out,wx,Lw,pc); this.roadN={n:rn,banks:bn,chains:chain.length,cars:this.cr.length,ms:Math.round(performance.now()-t0)}; return rn; },
   carsBuild(add,out,wx,Lw,pc){ let q=12345; const R=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0; return q/4294967296;},CL=[[.93,.93,.92],[.93,.93,.92],[.90,.91,.92],[.62,.64,.66],[.13,.14,.16],[.55,.10,.10],[.12,.22,.42],[.30,.33,.32]]; this.cr=[];
     for(const r of this.rcars){ const gap=[0.17,0.42,0.55][r.ty]*(pc?1:2.2); for(let s=R()*gap;s<r.L;s+=gap*(0.35+1.3*R())){ const k=R(),big=r.ty<2&&k<0.10; this.cr.push({r,s,e:r.ow?1:(R()<0.5?1:-1),v:[0.0175,0.0135,0.0075][r.ty]*(big?0.8:0.85+0.3*R())*1,l:big?8.5:4.5,w:big?2.4:1.85,h:big?2.9:1.5,c:big?[.86,.87,.86]:CL[(k*97|0)%8],i:0}); } }
@@ -48,7 +51,7 @@ Object.assign(SUV,{
     box(-.5,.5,.16,.58,-.5,.5,0); box(-.34,.24,.58,1,-.46,.46,1,.10); for(const x of [-.32,.32])for(const z of [-.46,.46])box(x-.08,x+.08,0,.36,z-.06,z+.06,2);
     const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(p,3)); g.setAttribute("normal",new THREE.Float32BufferAttribute(nm,3)); g.setAttribute("pt",new THREE.Float32BufferAttribute(pt,1)); this.cc=new THREE.InstancedBufferAttribute(new Float32Array(N*4),4); g.setAttribute("cl",this.cc);
     this.cm=add(new THREE.InstancedMesh(g,new THREE.ShaderMaterial({side:THREE.DoubleSide,transparent:true,uniforms:this.nU,vertexShader:out+`attribute float pt; attribute vec4 cl; varying vec3 vC,vN; void main(){ vC=pt<0.5?cl.rgb:pt<1.5?vec3(0.10,0.14,0.18):vec3(0.07); vN=normalize(mat3(instanceMatrix)*normal); vec3 p=(instanceMatrix*vec4(position,1.0)).xyz; float bi=cl.a; ${`vec4 e_=modelViewMatrix*vec4(p,1.0); float d_=length(e_.xyz); e_.xyz*=1.0-clamp(min(bi*1.6/max(d_,1e-4),0.4),0.0,max(0.0,1.0+1.15*projectionMatrix[3][2]/(projectionMatrix[2][2]-1.0)/min(e_.z,-1e-5)));`} gl_Position=projectionMatrix*e_; if(out_(instanceMatrix[3].xz)) gl_Position=vec4(2.0,2.0,2.0,1.0); }`,
-      fragmentShader:`uniform vec3 light; uniform vec4 wx; varying vec3 vC,vN; void main(){ `+Lw+` vec3 c=vC*(0.60+0.55*max(dot(vN,Lw),0.0)); `+wx+` gl_FragColor=vec4(c,1.0); }`}),N),1.5); this.cm.count=0; },
+      fragmentShader:`uniform vec3 light; uniform vec4 wx; varying vec3 vC,vN; void main(){ `+Lw+` vec3 c=vC*(0.60+0.55*max(dot(vN,Lw),0.0)); `+wx+` gl_FragColor=vec4(c,1.0); }`}),N),2.6); this.cm.count=0; },
   /* only the cars near the camera are drawn; they stay in the right lane */
   carTick(dt){ if(!this.cm)return; const c=camera.position,sy=this.on?this.g.scale.y:1,A=this.cm.instanceMatrix.array,K=this.cc.array,pw=this.nU.pw.value; let n=0; const hi=c.y/sy-hAt(c.x,c.z)>4.5;
     for(const o of this.cr){ const r=o.r,S=r.S; o.s+=dt*o.v; if(o.s>=r.L){o.s-=r.L; o.i=0;} if(hi||n>=this.cN)continue; const s=o.e>0?o.s:r.L-o.s; let i=o.e>0?o.i:S.length-2-o.i; if(i<0)i=0; if(o.e>0)while(i<S.length-2&&S[i+1]<s)i++; else { i=Math.min(i,S.length-2); while(i>0&&S[i]>s)i--; } o.i=o.e>0?i:S.length-2-i;
