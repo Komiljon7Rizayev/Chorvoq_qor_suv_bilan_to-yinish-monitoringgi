@@ -6350,6 +6350,34 @@ null,
 "mo": 0.0
 },
 "veg_png": true
+},
+{
+"k": "2027-01",
+"y": 2027,
+"m": 1,
+"lvl": "SR",
+"n": 0,
+"prov": true,
+"snow_km2": 9741,
+"obs_pct": null,
+"zones": null,
+"snow_png": true,
+"water_km2": null,
+"water_date": null,
+"water_src": null,
+"water_png": true,
+"rgb": true,
+"snow_pct": 97.9,
+"gap": false,
+"share": [
+0,
+0,
+100
+],
+"veg": null,
+"veg_png": false,
+"cov": 100.0,
+"upto": 2
 }
 ],
 "toa_check": {
